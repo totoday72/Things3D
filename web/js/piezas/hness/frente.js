@@ -215,7 +215,7 @@ export function hEmblemaRedondo(r, t) { const d = redonda(); return d.cil(H.crom
 const RG = 35;
 export function hGuardaDelantero() {
   const d = new Moto();
-  arcoGuarda(d, H.mate, [DEL.x, DEL.y], RG, 38, 186, 12.6, 4.4, 40);
+  arcoGuarda(d, H.guardaDel, [DEL.x, DEL.y], RG, 38, 186, 12.6, 4.4, 40);
   d.cajas = [[DEL.x, DEL.y + 30, 0, 40, 10, 12], [40, 44, 0, 6, 20, 12]];
   return d;
 }

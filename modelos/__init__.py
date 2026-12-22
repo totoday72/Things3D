@@ -3,7 +3,7 @@
 Para agregar un modelo, crea un archivo con una funcion generar() que devuelva la
 misma estructura que casa.py (bloques sueltos) o case.py (piezas que se fijan unas a
 otras) y anotalo en su categoria. El menu se arma solo. Un modelo con "partes" muestra
-un submenu con una opcion por parte.
+un submenu con una opcion por parte y, si tiene "colores", un selector de color.
 """
 from . import apache, casa, case, computadora, crux, hness
 
@@ -16,9 +16,9 @@ CATEGORIAS = [
         {"id": "case", "nombre": "Case por piezas", "generar": case.generar},
     ]},
     {"nombre": "Vehículos", "modelos": [
-        {"id": "yamaha-crux", "nombre": "Motocicleta Yamaha Crux 110 (2022)", "partes": crux.PARTES},
-        {"id": "honda-hness", "nombre": "Motocicleta Honda H'ness CB350 (2025)", "partes": hness.PARTES},
-        {"id": "tvs-apache", "nombre": "Motocicleta TVS Apache RTR 200 4V (carburada)", "partes": apache.PARTES},
+        {"id": "yamaha-crux", "nombre": "Motocicleta Yamaha Crux 110 (2022)", "partes": crux.PARTES, "colores": crux.COLORES},
+        {"id": "honda-hness", "nombre": "Motocicleta Honda H'ness CB350 (2025)", "partes": hness.PARTES, "colores": hness.COLORES},
+        {"id": "tvs-apache", "nombre": "Motocicleta TVS Apache RTR 200 4V (carburada)", "partes": apache.PARTES, "colores": apache.COLORES},
     ]},
 ]
 
@@ -32,6 +32,7 @@ def catalogo():
         d = {"id": m["id"], "nombre": m["nombre"]}
         if "partes" in m:
             d["partes"] = [datos(p) for p in m["partes"]]
+            d["colores"] = m.get("colores", [])
         return d
     return [{"nombre": c["nombre"], "modelos": [datos(m) for m in c["modelos"]]}
             for c in CATEGORIAS]

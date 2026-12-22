@@ -29,6 +29,13 @@ h1, h2, p, dl, dd { margin: 0; }
 #menu .submenu { margin-top: 6px; }
 #menu .submenu summary { border: 1px solid var(--linea); border-radius: 6px; padding: 8px 12px; background: #fff; }
 #menu .submenu button { width: calc(100% - 12px); margin-left: 12px; padding: 7px 12px; font-size: 13px; }
+#menu .colores { border: 0; padding: 0; margin: 8px 0 2px 12px; min-width: 0; font-size: 13px; }
+#menu .colores legend { padding: 0; font-weight: 600; }
+#menu .colores div { display: flex; flex-wrap: wrap; gap: 8px; margin: 7px 0 6px 2px; }
+#menu .colores input { appearance: none; width: 26px; height: 26px; margin: 0; border-radius: 50%; border: 1px solid #8b959c; cursor: pointer; }
+#menu .colores input:checked { outline: 3px solid var(--verde); outline-offset: 1px; }
+#menu .colores input:focus-visible { box-shadow: 0 0 0 7px #2d7dd2; }
+#menu .colores span { color: var(--tenue); }
 #estado h2 { font-size: 16px; line-height: 1.2; margin-bottom: 4px; }
 #estado strong { font-variant-numeric: tabular-nums; }
 #barra { height: 6px; margin-top: 10px; border-radius: 3px; background: var(--linea); overflow: hidden; }

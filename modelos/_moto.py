@@ -119,3 +119,13 @@ def banco(dibujo, marco, ocultar=None):
     """Lo que sostiene el modelo. ocultar: pieza que, ya puesta, lo hace innecesario."""
     return {"dibujo": dibujo, "args": [], "marco": marco, "pos": [0, 0, 0], "giro": [0, 0, 0],
             "ocultar": ocultar}
+
+
+def variante(id, nombre, detalle, muestra, pinturas=None, tintas=None):
+    """Una version de color de la moto. La primera de la lista es la que se ve al empezar.
+
+    muestra: colores del boton. pinturas: cambios a los materiales registrados con pintable()
+    en web/js/piezas/. tintas: colores de las calcomanias. Lo que no se indica queda igual.
+    """
+    return {"id": id, "nombre": nombre, "detalle": detalle, "muestra": muestra,
+            "pinturas": pinturas or {}, "tintas": tintas or {}}
