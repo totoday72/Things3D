@@ -87,7 +87,7 @@ for i, s in enumerate((1, -1), 1):
           tipo="mordazaAbajo", cantidad=2)
 S = "Manubrio y controles"
 pieza("manubrio", "Manubrio", "manubrio", S,
-      ("Tubo de acero cromado y doblado.", "Con él se dirige la moto. Sostiene los controles.",
+      ("Tubo de acero negro y doblado.", "Con él se dirige la moto. Sostiene los controles.",
        "Se apoya en las dos bases del puente superior."), ["mordazaAbajo1", "mordazaAbajo2"], F, (), DIR)
 for i, s in enumerate((1, -1), 1):
     pieza(f"mordazaArriba{i}", f"Tapa del manubrio {i}", "soporteManubrio", "Dirección",
@@ -202,6 +202,6 @@ cable("cableFreno", "Cable del freno delantero", "control", S,
       ("Cable de acero con resorte, pasador y tuerca de ajuste.", "Lleva la fuerza de la mano al freno delantero.",
        "Va de la palanca derecha al brazo del freno."), ["palanca1", "palancaFrenoDel"], F)
 cable("cableVel", "Cable del velocímetro", "control", S,
-      [d(12.4, 91.4, 1), d(13, 86, -3), d(12.4, 76, -9), d(3, 62, -12), d(2, 48, -11.8), (60.6, 36, -8), (61.6, 30.6, -4.8)],
+      [d(13.6, 94.6, -5), d(10.6, 90.4, -8), d(8.4, 80, -12), d(6, 70, -12.4), d(3, 62, -12), d(2, 48, -11.8), (60.6, 36, -8), (61.6, 30.6, -4.8)],
       ("Cable que gira dentro de una funda.", "Lleva el giro de la rueda hasta el velocímetro.",
        "Va del plato del freno delantero al tablero."), ["sinfinVel", "velocimetro"], F)

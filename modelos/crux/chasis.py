@@ -23,7 +23,7 @@ pieza("ejePivote", "Eje del basculante", "ejePivote", S,
        "Atraviesa el cuadro y el basculante de lado a lado."),
       ["bujeBasculante1", "bujeBasculante2"], CT, pos=(-17.2, 31.5, 0), sujeta="1 tuerca de seguridad y arandelas")
 serie(2, "amortiguador", "Amortiguador trasero", "amortiguador", S,
-      ("Resorte cromado con un cilindro de aceite por dentro.",
+      ("Resorte de acero con un cilindro de aceite por dentro.",
        "Absorbe los golpes del camino y evita que la moto rebote.",
        "Une el basculante con el cuadro, uno a cada lado."),
       ["basculante", "ejePivote"], CT, pos=lambda i: (-57.5, 32.6, (12.6, -12.6)[i]),
@@ -69,8 +69,8 @@ for i, (s, lado) in enumerate(((1, "derecho"), (-1, "izquierdo")), 1):
           ("Placa pequeña de acero.", "Reparte la carga del soporte lateral sobre el cuadro.",
            "Va entre el cuadro y el protector del reposapiés."), ["cuadro"], C, (s,))
     pieza(f"protectorPie{i}", f"Protector y reposapiés trasero {lado}", "protectorPie", S,
-          ("Placa de acero con el reposapiés del acompañante.",
-           "Da apoyo al acompañante y aleja su pie de la rueda y del escape.",
+          ("Armazón de tubo negro.",
+           "Da apoyo a los pies del acompañante y los aleja de la rueda y del escape.",
            "Se atornilla al cuadro, detrás del conductor."), [f"refuerzoPie{i}"], C, (s,),
           sujeta="2 pernos con brida y 2 arandelas")
 pieza("pedalFreno", "Pedal de freno", "pedalFreno", S,
@@ -124,12 +124,12 @@ pieza("juntaEscape", "Empaque del escape", "juntaEscape", S,
       ("Aro de cobre y fibra.", "Sella la unión para que no se escapen los gases.",
        "Va entre la culata y el tubo de escape."), ["cuadro", "culata"], C, marco="cil", pos=(6.75, 16.3, 0), giro=(0, 90, 0))
 pieza("escape", "Escape (tubo y silenciador)", "escape", S,
-      ("Tubo cromado que termina en un silenciador negro.",
+      ("Tubo de acero negro que termina en el silenciador.",
        "Saca los gases quemados hacia atrás y reduce el ruido del motor.",
        "Sale del frente de la culata, pasa bajo el motor y corre por el lado derecho."),
       ["juntaEscape", "cuadro"], C, sujeta="3 tuercas y 1 perno con brida")
 pieza("protectorEscape", "Protector del silenciador", "protectorEscape", S,
-      ("Lámina cromada con ranuras.", "Evita quemaduras en la pierna del acompañante.",
+      ("Cubierta negra con ranuras.", "Evita quemaduras en la pierna del acompañante.",
        "Se atornilla sobre el silenciador."), ["escape"], C, sujeta="2 pernos con brida")
 serie(2, "gomaEscape", "Goma del silenciador", "taponGoma", S,
       ("Cilindro de hule.", "Aísla la vibración del escape.", "Va en el soporte del silenciador."),
@@ -156,7 +156,7 @@ pieza("tanque", "Tanque de gasolina (7.2 litros)", "tanque", S,
       ["gomaTanque1", "gomaTanque2", "gomaTanqueTras"], C, sujeta="pernos con brida, 2 collarines y arandelas")
 pieza("tapaTanque", "Tapa del tanque con llave", "tapaTanque", S,
       ("Tapa cromada con cerradura.", "Cierra el tanque y evita robos de gasolina.",
-       "Va arriba del tanque."), ["tanque"], C, pos=(15.5, 85.7, 0))
+       "Va arriba del tanque."), ["tanque"], C, pos=(10.6, 87.6, 0))
 pieza("grifo", "Llave de paso de gasolina", "grifo", S,
       ("Válvula manual de tres posiciones.", "ON deja pasar la gasolina, OFF la corta y RES usa la reserva.",
        "Va debajo del tanque, del lado izquierdo."), ["tanque"], C, pos=(4, 61.8, -5.6), sujeta="2 tornillos y 2 arandelas")
@@ -173,8 +173,8 @@ for i, (s, lado) in enumerate(((1, "derecha"), (-1, "izquierda")), 1):
           ("Lámina adhesiva impresa.", "Decora la moto e identifica su versión.",
            "Se pega sobre la cubierta del tanque."), [f"costado{i}"], C, (s,), cantidad=2)
     pieza(f"emblema{i}", f"Emblema Yamaha ({lado})", "emblema", S,
-          ("Rótulo de la marca.", "Identifica al fabricante.", "Va en la cubierta del tanque."),
-          [f"costado{i}"], C, (s,), acostar="y")
+          ("Disco con los tres diapasones de la marca.", "Identifica al fabricante.", "Va en la cubierta del tanque."),
+          [f"costado{i}"], C, (s,))
 pieza("cubiertaTanque", "Cubierta superior", "cubiertaSuperior", S,
       ("Pieza de plástico negro.", "Cubre el espacio entre el tanque y el manubrio.",
        "Se atornilla en la punta delantera del tanque."), ["tanque"], C, sujeta="2 tornillos")
@@ -189,8 +189,8 @@ pieza("asiento", "Asiento doble", "asiento", S,
       ("Base de plástico con espuma y forro de vinilo.", "Da comodidad al conductor y a un acompañante.",
        "Se apoya en el cuadro, detrás del tanque."),
       [f"almohadilla{i}" for i in range(1, 7)], C, sujeta="2 pernos con brida y 2 arandelas")
-pieza("agarradera", "Agarradera trasera", "agarradera", S,
-      ("Tubo cromado que rodea la cola.", "Da al acompañante de dónde sujetarse y ayuda a subir la moto al caballete.",
+pieza("agarradera", "Parrilla y agarradera trasera", "agarradera", S,
+      ("Armazón de tubo negro detrás del asiento.", "Lleva carga ligera, da al acompañante de dónde sujetarse y ayuda a subir la moto al caballete.",
        "Se atornilla a los lados del cuadro."), ["cuadro"], CT, sujeta="2 pernos con brida y 2 arandelas")
 S = "Costados"
 pieza("cajaBateria", "Caja de la batería", "cajaBateria", S,
@@ -202,11 +202,11 @@ pieza("herramientas", "Juego de herramientas", "herramientas", S,
        "Va detrás del panel izquierdo."), ["cuadro"], C, pos=(-41, 62.6, -9.8), giro=(0, 0, 0))
 for i, (s, lado) in enumerate(((-1, "izquierdo"), (1, "derecho")), 1):
     pieza(f"panel{i}", f"Panel {lado}", "tapaPanel", S,
-          ("Cubierta de plástico color plata.",
+          ("Cubierta de plástico negro con un inserto color plata.",
            "Tapa la batería, el fusible y las herramientas." if s < 0 else "Tapa el filtro de aire.",
            f"Va en el costado {lado}, bajo el asiento."), ["cuadro"], C, (s,), sujeta="2 tornillos y 1 goma guía")
-    pieza(f"graficoPanel{i}", f"Calcomanía Crux ({lado})", "graficoPanel", S,
-          ("Lámina adhesiva con el nombre del modelo.", "Identifica la versión de la moto.",
+    pieza(f"graficoPanel{i}", f"Calcomanía Yamaha del panel ({lado})", "graficoPanel", S,
+          ("Lámina adhesiva con el nombre de la marca.", "Identifica al fabricante.",
            f"Se pega en el panel {lado}."), [f"panel{i}"], C, (s,))
 pieza("chapa", "Cerradura del panel", "chapa", S,
       ("Cerradura pequeña con lengüeta.", "Impide abrir el panel sin la llave.",
