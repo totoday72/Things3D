@@ -30,7 +30,12 @@ Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
 cualquier momento, sin perder lo armado.
 
-En la computadora y las motocicletas, al seleccionar una pieza un cuadro explica qué es, para qué se
+- **Hogar › Bombilla LED**: una bombilla A60 de 9 W con casquillo E27. El submenú permite
+  armar toda la bombilla (61 piezas), el casquillo y el cuerpo (9), el controlador (25), la
+  placa de LEDs por capas (28) o un LED por dentro, ampliado (15). Al completarla, enciende.
+  Ver *Fuentes de la bombilla*.
+
+En todos los modelos, menos la casa, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
 
 El botón **Adherencia** decide qué pasa con las piezas sin apoyo. Activa: cada pieza se
@@ -42,7 +47,7 @@ El panel **Armar por pasos** funciona en todos los modelos. *Desde cero* desarma
 *Paso anterior* y *Siguiente paso* avanzan de una en una. Se puede elegir la velocidad y
 si la vista se acerca a cada pieza (en *Rápida* queda fija).
 
-El botón *Ver de cerca* de las motocicletas acerca la vista a la pieza seleccionada.
+El botón *Ver de cerca* de las motocicletas y la bombilla acerca la vista a la pieza seleccionada.
 
 ## Galería
 
@@ -75,6 +80,12 @@ El botón *Ver de cerca* de las motocicletas acerca la vista a la pieza seleccio
 | ![Lado derecho](docs/imagenes/apache.jpg) | ![Lado izquierdo](docs/imagenes/apache-izquierda.jpg) | ![Motor abierto](docs/imagenes/apache-motor.jpg) |
 
 ![Colores de la Apache](docs/imagenes/colores-apache.jpg)
+
+### Bombilla LED
+
+| Encendida | Controlador | Placa de LEDs | Un LED por dentro |
+| --- | --- | --- | --- |
+| ![Bombilla encendida](docs/imagenes/bombilla.jpg) | ![Controlador](docs/imagenes/bombilla-controlador.jpg) | ![Placa de LEDs](docs/imagenes/bombilla-placa.jpg) | ![Un LED por dentro](docs/imagenes/bombilla-led.jpg) |
 
 ### Armar por pasos
 
@@ -159,3 +170,16 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Aproximado: la forma y el lugar exactos de cada pieza, los dientes de los engranajes de
   la caja que no están publicados y los espejos, que no salen en la foto. Se omitieron los
   "piñones de arranque" de la figura 10, porque el catálogo no aclara cuáles son.
+
+## Fuentes de la bombilla
+
+- Es una bombilla de referencia, no la copia de una marca. Reúne las piezas descritas en
+  desarmes publicados: [EcoSmart, Sylvania y Feit](https://www.eeworldonline.com/led-bulbs-then-and-now-teardown-of-the-ecosmart-feit-and-sylvania-60-w-equivalent-led-bulbs/),
+  [Philips y TCP](https://news.sparkfun.com/1821) y [A19 con varistor y filtro](https://www.radiolocman.com/review/article.html?di=532893).
+- Medidas y luz (60 mm de diámetro, unos 112 mm de largo, 806 lm, 2700 K): similares a la
+  [LEDVANCE Classic A 60](https://www.ledvance.com/en/product-datasheet/6798/164104) de 8.5 W.
+- Controlador: reductor no aislado con integrado de tipo [BP2832A](https://datasheetspdf.com/datasheet/BP2832A.html)
+  (85 a 265 V, transistor de 500 V).
+- Aproximado: los valores de los componentes, el recorrido de las pistas y el lugar exacto
+  de cada pieza. En el LED ampliado, las capas del chip son mucho más gruesas que las reales
+  para que se puedan ver.

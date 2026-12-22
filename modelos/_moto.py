@@ -1,4 +1,4 @@
-"""Catalogo de componentes de una motocicleta y seleccion por parte.
+"""Catalogo de componentes de una motocicleta, o de otro producto, y seleccion por parte.
 
 Cada moto crea su Catalogo y le agrega piezas en el orden en que se arman. Los pernos,
 tuercas y arandelas se dibujan en la pieza que sujetan y se cuentan en su ficha. El lugar
@@ -9,8 +9,9 @@ DISPONIBLES = {"motor", "electrico", "frontal", "trasera", "chasis"}
 
 
 class Catalogo:
-    def __init__(self):
-        self.piezas = []
+    def __init__(self, grupos=DISPONIBLES, lugar="la moto"):
+        """grupos: partes en que se divide el producto. lugar: como lo nombra la ficha."""
+        self.piezas, self.grupos, self.lugar = [], set(grupos), lugar
 
     def pieza(self, clave, nombre, dibujo, seccion, info, apoyos=(), grupos=(), args=(), marco="moto",
               pos=(0, 0, 0), giro=(0, 0, 0), cantidad=1, sujeta=None, tipo=None, tapa=(),
@@ -23,8 +24,8 @@ class Catalogo:
         tipo: igual en las piezas intercambiables entre si.
         """
         grupos = {grupos} if isinstance(grupos, str) else set(grupos)
-        assert grupos and grupos <= DISPONIBLES, clave
-        original = f"{seccion}. Cantidad en la moto: {cantidad}."
+        assert grupos and grupos <= self.grupos, clave
+        original = f"{seccion}. Cantidad en {self.lugar}: {cantidad}."
         if sujeta:
             original += f" Se fija con {sujeta}."
         self.piezas.append({
