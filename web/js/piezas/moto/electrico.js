@@ -109,9 +109,9 @@ export function interruptorFreno(tipo) {
 export function cintaCables() { const d = new Moto(); return d.buje(P.hule, 1.35, 1.15, -0.4, 0.4).suave(P.hule, [0.8, 0.7, 0.9], [0, 1.5, 0], 0.15); }
 
 // ---------- Luz trasera (mira hacia atras) ----------
-const cola = (x, k) => anillo(x, 0, 17 * k, 3.6 * k, 4 * k, 3, 40);
+const cola = (x, k) => anillo(x, 0, 13.4 * k, 3.4 * k, 3.6 * k, 3, 40);
 export function baseTrasera() { const d = new Moto(); return d.piel(P.plastico, [cola(-0.6, 1.02), cola(1.2, 1.02), cola(4, 0.86), cola(6, 0.6)]).piel(P.cromoDoble, [cola(-0.7, 0.96), cola(1, 0.8), cola(2.4, 0.4)].reverse(), { tapas: false }); }
-export function micaTrasera() { const d = new Moto(); d.piel(P.micaRoja, [cola(-4.4, 0.5), cola(-4, 0.78), cola(-2.6, 0.95), cola(-0.7, 1)]); for (const s of [-1, 1]) d.cil(P.zinc, 0.35, 0.2, [-3.5, -0.4, s * 6.4], 'x', 12); return d.suave(P.mica, [2, 0.5, 6], [-1.8, -3.9, 0], 0.2); }
+export function micaTrasera() { const d = new Moto(); d.piel(P.micaRoja, [cola(-4.4, 0.5), cola(-4, 0.78), cola(-2.6, 0.95), cola(-0.7, 1)]); for (const s of [-1, 1]) d.cil(P.zinc, 0.35, 0.2, [-3.5, -0.4, s * 4.8], 'x', 12); return d.suave(P.mica, [2, 0.5, 6], [-1.8, -3.4, 0], 0.2); }
 export function juntaTrasera() { return new Moto().piel(P.hule, [cola(-0.12, 0.97), cola(-0.12, 1.02), cola(0.12, 1.02), cola(0.12, 0.97)], { tapas: false }); }
-export function cubiertaTrasera() { const d = new Moto(); return d.piel(P.pinturaRoja, [[-88.6, 73.6, 17.4, 1.6, 3], [-84, 74, 20, 2.4, 4.6], [-74, 73, 22, 2.2, 5], [-62, 71.6, 22.8, 1.8, 4.6], [-54, 70.8, 22.6, 1, 2.6]].map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 3.6, 44)), { tapas: true }); }
+export function cubiertaTrasera() { const d = new Moto(); return d.piel(P.plastico, [[-88.6, 73.6, 13.4, 2.8, 3], [-84, 73.8, 17, 3, 4], [-74, 73, 21, 2.2, 4.6], [-62, 71.6, 22.8, 1.8, 4.6], [-54, 70.8, 22.6, 1, 2.6]].map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 3.6, 44)), { tapas: true }); }
 export function cableLuz(puntos) { const d = new Moto(); [P.azul, P.negro, P.amarillo].forEach((m, i) => d.tubo(m, puntos.map(([x, y, z]) => [x, y + i * 0.2, z + i * 0.25]), 0.13)); const p = puntos.at(-1); return conector(d, ...p).cil(P.zinc, 0.9, 1.2, puntos[0], 'x', 18); }

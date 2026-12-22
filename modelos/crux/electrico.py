@@ -77,11 +77,11 @@ for i, z in enumerate((14.6, -14.6), 1):
 
 S = "Faro y tablero"
 pieza("cuerpoFaro", "Cuerpo del faro", "cuerpoFaro", S,
-      ("Carcasa de plástico con máscara pintada.", "Protege la parte trasera del faro y sus conexiones.",
+      ("Carcasa de plástico negro.", "Protege la parte trasera del faro y sus conexiones.",
        "Se atornilla al soporte del faro."), ["soporteFaro"], EF, (), "dir", sujeta="2 pernos, 2 tuercas de corona y 2 gomas")
 pieza("focoFaro", "Foco del faro HS1 35/35 W", "foco", S,
       ("Bombilla halógena con dos filamentos.", "Un filamento da la luz baja y el otro la alta.",
-       "Entra por detrás de la unidad del faro."), ["unidadFaro"], EF, ("faro",), "dir", (13.6, 82.9, 0), (0, 0, -116), acostar="y",
+       "Entra por detrás de la unidad del faro."), ["unidadFaro"], EF, ("faro",), "dir", (16.4, 88.7, 0), (0, 0, -116), acostar="y",
       sujeta="1 resorte y 1 tapa")
 pieza("unidadFaro", "Unidad del faro", "unidadFaro", S,
       ("Reflector con lente transparente.", "Dirige la luz del foco hacia el camino.",
@@ -97,11 +97,11 @@ pieza("velocimetro", "Velocímetro con odómetro", "velocimetro", S,
        "Muestra la velocidad, el recorrido, el neutro, la luz alta y las direccionales.",
        "Va dentro de la caja del tablero."), ["cajaTableroAbajo"], EF, (), "dir")
 for i in range(4):
-    x, z = -2 + i * 0.4, -4 + i * 2.6
+    x, z = 1.6, (-7, -3.6, 4, 7)[i]
     pieza(f"focoTablero{i + 1}", f"Foco del tablero {i + 1} (1.7 W)", "foco", S,
           ("Bombilla muy pequeña.", "Ilumina la carátula o una de las luces testigo.",
            "Entra por debajo del velocímetro."), ["velocimetro"], EF, ("tablero",), "dir",
-          (11.6 + x * 0.99, 98 + x * 0.1 - 1.7, z), (0, 0, 6), tipo="focoTablero", cantidad=4, acostar="x")
+          (13 + x * 0.99, 102 + x * 0.1 - 1.7, z), (0, 0, 6), tipo="focoTablero", cantidad=4, acostar="x")
 pieza("arnesTablero", "Arnés del tablero", "arnesTablero", S,
       ("Grupo de cables con cuatro portafocos.", "Lleva corriente a los focos del tablero.",
        "Va por debajo del velocímetro."), ["velocimetro"], EF, (), "dir")
@@ -111,7 +111,7 @@ pieza("cajaTableroArriba", "Caja superior del tablero", "cajaTablero", S,
 
 S = "Direccionales"
 for clave, zona, x, y, apoyo, grupos, volteo in (
-        ("Del", "delantera", 47, 74, "soporteFaro", EF, 0), ("Tras", "trasera", -85, 68.6, "guardabarrosTras", ET, 180)):
+        ("Del", "delantera", 44, 82.4, "soporteFaro", EF, 0), ("Tras", "trasera", -86, 65.4, "guardabarrosTras", ET, 180)):
     for lado, s in (("derecha", 1), ("izquierda", -1)):
         c = f"{clave}{'D' if s > 0 else 'I'}"
         q = s if not volteo else -s                      # al voltearla cambia de lado
@@ -136,7 +136,7 @@ for clave, zona, x, y, apoyo, grupos, volteo in (
 S = "Luz trasera"
 COLA = (-89.4, 73.6, 0)
 pieza("cubiertaTras", "Cubierta de la luz trasera", "cubiertaTrasera", S,
-      ("Cola de plástico pintada.", "Une el asiento con la luz trasera y cubre el cuadro.",
+      ("Cola de plástico negro.", "Une el asiento con la luz trasera y cubre el cuadro.",
        "Va debajo del asiento, hasta la punta."), ["cuadro"], ET, sujeta="tornillos y 3 gomas pasacables")
 pieza("baseTrasera", "Luz trasera (base)", "baseTrasera", S,
       ("Carcasa con reflector cromado.", "Sostiene el foco y refleja su luz hacia atrás.",
@@ -164,7 +164,7 @@ pieza("bocina", "Bocina", "bocina", S,
        "Va al frente, junto al tubo de dirección."), ["cuadro"], E, pos=(43.4, 56, -9.6), sujeta="1 perno con brida")
 cable("arnes", "Arnés principal", "arnes", S,
       [d(10, 80, 0), d(6, 76, 3.4), (36, 68, 4), (20, 69, 3.4), (4, 65, 3.2), (-12, 63.8, 3.6), (-30, 67, 1.6), (-50, 69.6, 3), (-66, 70.6, 1), None,
-       d(6, 76, 3.4), d(9, 84, 4), d(9, 89, 3), None,
+       d(6, 76, 3.4), d(9, 84, 4), d(12, 93, 2), None,
        (36, 68, 4), (40, 62, -4), (40.8, 56.6, -8.8), None,
        (20, 69, 3.4), (21, 66, 5.4), (21.6, 63.4, 4.8), None,
        (-12, 63.8, 3.6), (-13, 58, -2), (-10, 50, -7), en_motor(-8.4, 13, -9), en_motor(-6, 9.6, -10.4), None,
