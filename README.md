@@ -15,11 +15,19 @@ Modelos incluidos:
   moto (228 piezas), el motor (121), el sistema eléctrico (64), la parte frontal (93),
   la parte trasera (58) o el chasis (70). Las piezas y cantidades siguen el catálogo de
   repuestos de la YD110D-4. Lo que armes en el motor se ve en la moto completa.
+- **Vehículos › Motocicleta Honda H'ness CB350 (2025)**: el mismo submenú para toda la
+  moto (512 piezas), el motor (246), el sistema eléctrico (113), la parte frontal (185),
+  la parte trasera (151) o el chasis (166). Sigue el catálogo de repuestos de Honda; ver
+  *Fuentes de la H'ness*.
 
-En la computadora y la motocicleta, al seleccionar una pieza un cuadro explica qué es, para qué se
+En la computadora y las motocicletas, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
 
-El botón *Ver de cerca* de la motocicleta acerca la vista a la pieza seleccionada.
+El botón **Adherencia** decide qué pasa con las piezas sin apoyo. Activa: cada pieza se
+queda donde la dejas y nada se cae al quitar o arrastrar otra. Apagada: la física hace
+caer lo que se queda sin apoyo. La casa empieza apagada y los demás modelos, activa.
+
+El botón *Ver de cerca* de las motocicletas acerca la vista a la pieza seleccionada.
 
 ## Instalar y ejecutar (Windows)
 
@@ -50,7 +58,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
    (piezas detalladas que se fijan unas a otras).
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
-Un modelo con `partes` muestra un submenú; mira `modelos/crux/`.
+Un modelo con `partes` muestra un submenú; mira `modelos/crux/` y `modelos/hness/`.
 
 Las piezas detalladas se dibujan con una función en `web/js/piezas/`; el campo
 `dibujo` de cada pieza dice cuál.
@@ -62,3 +70,13 @@ El menú se actualiza solo al reiniciar el programa.
 - `app.py`: servidor web (Flask y Waitress).
 - `modelos/`: definición de los modelos y sus categorías.
 - `web/`: interfaz; el dibujo usa Three.js y la física Rapier, ambos incluidos en `web/lib/`.
+
+## Fuentes de la H'ness
+
+- Motor, frente, ruedas, tanque y escape: catálogo de repuestos Honda CB350 13K0ZT01
+  (septiembre de 2025), con nombres y cantidades.
+- Reposapiés, caballetes, basculante, guardabarros trasero, luces traseras, batería, arnés
+  y cuadro: láminas F-29 a F-39 del catálogo de la GB350. Esas láminas no dan
+  cantidades, así que las cantidades de esas piezas son una estimación.
+- Medidas generales: ficha técnica y folleto de Honda. La forma de cada pieza y su lugar
+  exacto son aproximados, porque los catálogos no traen planos.

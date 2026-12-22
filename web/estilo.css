@@ -71,7 +71,7 @@ button:focus-visible { outline: 3px solid #2d7dd2; outline-offset: 2px; }
 
 #acciones { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px; width: max-content; max-width: calc(100vw - 16px); background: var(--papel); border: 1px solid var(--linea); border-radius: 10px; }
 #acciones button { white-space: nowrap; }
-#fisica[aria-pressed="true"]:not(:disabled) { background: var(--verde); border-color: var(--verde); color: #fff; }
+#adherencia[aria-pressed="true"]:not(:disabled), #fisica[aria-pressed="true"]:not(:disabled) { background: var(--verde); border-color: var(--verde); color: #fff; }
 #fisica[aria-pressed="false"]:not(:disabled) { background: var(--teja); border-color: var(--teja); color: #fff; }
 
 #aviso { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: var(--tinta); color: #fff; border-radius: 6px; padding: 8px 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }

@@ -232,7 +232,7 @@ function laminaTanque(s, nx, ny, x0, x1, abajo, arriba, dz, uv) {
   return g;
 }
 // Lamina abombada con el contorno dado. Sigue el costado del tanque.
-function panel(d, material, pts, s, zBorde, zCentro, grueso = 0.5) {
+export function panel(d, material, pts, s, zBorde, zCentro, grueso = 0.5) {
   const n = 80, cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
   const borde = contorno(pts, 2.4).getSpacedPoints(n).slice(0, n);
   const anillos = [[1, -grueso - 1.6], [1, -0.5], [0.985, -0.12], [0.95, 0.1]].concat([0.8, 0.6, 0.4, 0.2, 0.04].map((k) => [k, null]));
