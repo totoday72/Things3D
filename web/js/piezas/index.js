@@ -7,11 +7,19 @@ import * as ruedas from './moto/ruedas.js';
 import * as chasis from './moto/chasis.js';
 import * as frente from './moto/frente.js';
 import * as electrico from './moto/electrico.js';
-import { MARCOS, Moto } from './moto/forma.js';
+import * as hnessMotor from './hness/motor.js';
+import * as hnessChasis from './hness/chasis.js';
+import * as hnessRuedas from './hness/ruedas.js';
+import * as hnessFrente from './hness/frente.js';
+import * as hnessElectrico from './hness/electrico.js';
+import { MARCOS_HNESS } from './hness/medidas.js';
+import { MARCOS as MARCOS_CRUX, Moto } from './moto/forma.js';
 import { cablePuesto, cableSuelto, guiaCable } from './cables.js';
 
 const DIBUJOS = { ...internas, ...externas };
-const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico };
+// Las piezas propias de la H'ness empiezan con h; las demas sirven para cualquier moto.
+const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hnessMotor, ...hnessChasis, ...hnessRuedas, ...hnessFrente, ...hnessElectrico };
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);
@@ -104,7 +112,9 @@ function motorArmado(datos, { modelo, puestas }, { escala, origen }) {
   const completo = unirPiezas(modelo.bloques, [0, 0, 0]);
   const caja = new THREE.Box3().setFromObject(completo), centro = caja.getCenter(new THREE.Vector3());
   liberar(completo);
-  const grupo = unirPiezas(modelo.bloques.filter((b) => puestas.has(b.id)), centro.toArray());
+  // Lo que ya quedo encerrado bajo una tapa puesta no se ve: no hace falta dibujarlo.
+  const visible = (b) => puestas.has(b.id) && !b.despejar.some((id) => puestas.has(id));
+  const grupo = unirPiezas(modelo.bloques.filter(visible), centro.toArray());
   datos.dim = caja.getSize(new THREE.Vector3()).multiplyScalar(escala).toArray();
   datos.pos = centro.clone().sub(new THREE.Vector3(...origen)).multiplyScalar(escala).toArray();
   datos.quat = new THREE.Quaternion();

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './../lib/addons/OrbitControls.js';
 import { OBB } from './../lib/addons/OBB.js';
 import { RoomEnvironment } from './../lib/addons/RoomEnvironment.js';
-import { crearMundo, crearCuerpo, fijarCuerpo, PASO } from './fisica.js';
+import { crearMundo, crearCuerpo, conectarCuerpo, inmovilizar, PASO } from './fisica.js';
 import { COLORES, claveForma, geometriaDe, materialDe } from './bloques.js';
 import { dibujarEntorno, dibujarPieza, giroDe, guiaDe, liberar } from './piezas/index.js';
 
@@ -82,6 +82,8 @@ let entorno = null;           // silueta y banco de trabajo, que no se arman
 let bloques = [];             // piezas que el usuario mueve
 let lugares = [];             // posiciones del modelo armado
 let fisicaActiva = true;
+let adherencia = false;       // cada pieza se queda donde esta aunque le falte apoyo
+let adherenciaElegida = false; // el usuario ya uso el boton: se respeta su eleccion
 let arrastre = null;
 let seleccionado = null;
 let animacion = null;
@@ -125,15 +127,15 @@ function crearBloque(datos, interior) {
 }
 
 // En un montaje, cada pieza colocada queda atornillada o enchufada mientras siga puesto
-// aquello que la sostiene. Si le falta, se suelta y cae.
+// aquello que la sostiene. Si le falta, se suelta y cae, salvo que la adherencia la sostenga.
 function fijarPiezas() {
-  if (!modelo?.montaje) return;
+  if (!modelo?.montaje) { bloques.forEach(sostener); return; }
   const firmes = new Set();
   let cambio = true;
   while (cambio) {
     cambio = false;
     for (const l of lugares) {
-      if (l.ocupante && !firmes.has(l.id) && l.apoyos.every((id) => firmes.has(id))) { firmes.add(l.id); cambio = true; }
+      if (l.ocupante && !firmes.has(l.id) && (adherencia || l.apoyos.every((id) => firmes.has(id)))) { firmes.add(l.id); cambio = true; }
     }
   }
   if (entorno?.banco) { // el banco se retira cuando la moto ya se sostiene sola
@@ -148,15 +150,21 @@ function fijarPiezas() {
   redibujar = true;
 }
 
+// Con adherencia, solo se mueve la pieza que el usuario lleva en la mano.
+function sostener(b) {
+  inmovilizar(b.cuerpo, b.fijo || (adherencia && b !== arrastre?.bloque));
+}
+
 function ponerFijo(b, lugar) {
-  if (b.fijo === !!lugar) return;
+  if (b.fijo === !!lugar) { sostener(b); return; }
   b.fijo = !!lugar;
   if (lugar) ponerPose(b, lugar.pos, lugar.quat);
   if (b.pieza.puesto !== b.pieza.suelto) {
     b.malla.remove(b.pieza.suelto, b.pieza.puesto);
     b.malla.add(b.fijo ? b.pieza.puesto : b.pieza.suelto);
   }
-  fijarCuerpo(b);
+  conectarCuerpo(b);
+  sostener(b);
   if (b === seleccionado) resaltar(b, true);
 }
 
@@ -252,7 +260,7 @@ function obbsDe(datos, pos, quat, margen) {
 function mostrarGuias() {
   for (const l of lugares) {
     l.guia.visible = !!arrastre && l.clave === arrastre.bloque.clave && !l.ocupante
-      && l.apoyos.every((id) => lugares[id].ocupante)
+      && (adherencia || l.apoyos.every((id) => lugares[id].ocupante))
       && (modelo.montaje ? !l.despejar.some((id) => lugares[id].ocupante)
         : !hayChoque(l.datos, l.pos, l.quat, 0.05, arrastre.bloque));
     l.guia.material = guiaNormal;
@@ -265,7 +273,7 @@ function explicarEspera(b) {
   const lugar = lugares.find((l) => l.clave === b.clave && !l.ocupante);
   if (!lugar) return;
   const nombres = (ids) => ids.map((id) => lugares[id].datos.nombre).join(', ');
-  const faltan = lugar.apoyos.filter((id) => !lugares[id].ocupante);
+  const faltan = adherencia ? [] : lugar.apoyos.filter((id) => !lugares[id].ocupante);
   const estorban = lugar.despejar.filter((id) => lugares[id].ocupante);
   if (faltan.length) avisar(`Antes coloca: ${nombres(faltan)}`);
   else if (estorban.length) avisar(`Antes quita: ${nombres(estorban)}`);
@@ -328,6 +336,7 @@ function armar() {
   revisarLugares();
   const puestos = new Set(lugares.map((l) => l.ocupante).filter(Boolean));
   const libres = bloques.filter((b) => !puestos.has(b));
+  const paso = Math.min(0.16, 20 / libres.length); // los modelos grandes no pasan de unos 20 segundos
   const destinos = [];
   const espera = [];
   for (const l of lugares) {
@@ -338,7 +347,7 @@ function armar() {
   }
   if (modelo.montaje) { // en el orden en que se arma de verdad
     let turno = 0;
-    lugares.forEach((l) => { if (!l.ocupante) espera[bloques.indexOf(destinoDe(l, destinos))] = turno++ * 0.16; });
+    lugares.forEach((l) => { if (!l.ocupante) espera[bloques.indexOf(destinoDe(l, destinos))] = turno++ * paso; });
   }
   vista = vistas.modelo;
   animarHacia(destinos, 0.7, (i) => espera[i]);
@@ -375,7 +384,8 @@ function desarmar() {
   }
   const alto = Math.max(...bloques.map((b) => b.malla.position.y));
   vista = vistas.piezas;
-  animarHacia(destinos, 0.8, (i) => (modelo.montaje ? (bloques.length - i) * 0.06 : (alto - bloques[i].malla.position.y) * 0.18));
+  const paso = Math.min(0.06, 8 / bloques.length);
+  animarHacia(destinos, 0.8, (i) => (modelo.montaje ? (bloques.length - i) * paso : (alto - bloques[i].malla.position.y) * 0.18));
 }
 
 // Pone lo mas voluminoso atras, hasta igualar el espacio que ocupa cada zona.
@@ -590,6 +600,7 @@ function empezarArrastre() {
     solido: false,
   };
   // Atraviesa a sus vecinos hasta quedar libre; despues ya puede empujar.
+  sostener(b);
   b.colision.setSensor(true);
   b.cuerpo.setGravityScale(0, false);
   b.cuerpo.enableCcd(true);
@@ -689,6 +700,8 @@ function soltar() {
     for (const l of lugares) {
       if (l.ocupante) ponerPose(l.ocupante, l.pos, giroEquivalente(l.ocupante.malla.quaternion, l).quat);
     }
+  } else if (adherencia) {
+    ponerPose(b, b.malla.position.clone(), b.malla.quaternion.clone()); // se queda donde la sueltan
   } else if (!solido) {
     const pos = b.malla.position.clone();
     buscarEspacio(b, pos, b.malla.quaternion);
@@ -748,6 +761,25 @@ $('fisica').onclick = () => {
   if (fisicaActiva) despertar();
   else avisar('En pausa las piezas no se caen');
 };
+$('adherencia').onclick = () => {
+  adherenciaElegida = true;
+  ponerAdherencia(!adherencia);
+  avisar(adherencia ? 'Las piezas se quedan donde están' : 'Las piezas sin apoyo se caen');
+};
+
+// Con la adherencia activa nada puede caerse, asi que pausar la fisica no tendria efecto.
+function ponerAdherencia(si) {
+  adherencia = si;
+  $('adherencia').setAttribute('aria-pressed', si);
+  $('adherencia').textContent = si ? 'Adherencia: activa' : 'Adherencia: apagada';
+  $('fisica').disabled = si;
+  $('fisica').title = si ? 'Apaga la adherencia para que las piezas puedan caerse' : '';
+  if (animacion) return; // al terminar, la animacion revisa cada pieza
+  revisarLugares();
+  if (arrastre) mostrarGuias();
+  if (!si) despertar();
+  redibujar = true;
+}
 $('ayuda-boton').onclick = (e) => {
   const abierta = e.currentTarget.getAttribute('aria-expanded') === 'true';
   e.currentTarget.setAttribute('aria-expanded', !abierta);
@@ -784,7 +816,7 @@ function pasoFisico() {
   if (modelo?.moto) calmar();
   let movimiento = false;
   for (const b of bloques) {
-    if (b.quitado || b.cuerpo.isSleeping()) continue;
+    if (b.quitado || b.cuerpo.isFixed() || b.cuerpo.isSleeping()) continue;
     movimiento = true;
     b.malla.position.copy(b.cuerpo.translation());
     b.malla.quaternion.copy(b.cuerpo.rotation());
@@ -909,7 +941,9 @@ async function cargarModelo(id) {
     $('total').textContent = lugares.length;
     $('estado').hidden = false;
     $('menu-ayuda').hidden = true;
-    for (const boton of ['armar', 'desarmar', 'fisica']) $(boton).disabled = false;
+    for (const boton of ['armar', 'desarmar', 'adherencia']) $(boton).disabled = false;
+    // La casa empieza con piezas que se caen, y los montajes con piezas que se sostienen.
+    ponerAdherencia(adherenciaElegida ? adherencia : !!modelo.montaje);
     for (const boton of $('menu-lista').querySelectorAll('button')) {
       boton.setAttribute('aria-current', boton.dataset.modelo === id);
     }
@@ -958,7 +992,7 @@ async function iniciar() {
   $('aviso').classList.remove('visible');
   render.setAnimationLoop(ciclo);
   // Acceso desde la consola del navegador, util para pruebas.
-  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares, cargarModelo, seleccionar,
+  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares, ponerAdherencia, cargarModelo, seleccionar,
     get bloques() { return bloques; }, get lugares() { return lugares; } };
 }
 

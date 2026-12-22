@@ -1,0 +1,95 @@
+"""Honda H'ness CB350 (2025): la moto completa y sus cinco partes armables."""
+from .._moto import banco
+from ._moto import HNESS, modelo
+
+# El orden de importacion es el orden de armado.
+from . import chasis, motor, frontal, electrico, trasera  # noqa: E402,F401  isort: skip
+
+NOMBRE = "Honda H'ness CB350"
+SILUETA_MOTOR = ("carterIzq", "carterDer", "cilindro", "culata", "tapaCulata", "tapaDer", "tapaIzq")
+RUEDAS = ("rinDel", "llantaDel", "rinTras", "llantaTras")
+HORQUILLA = ("botella1", "botella2", "barra1", "barra2", "puenteInf")
+
+
+def _de(grupo):
+    return lambda p: grupo in p["_grupos"]
+
+
+def generar_motor():
+    return modelo(
+        f"{NOMBRE}: motor", _de("motor"), escala=0.17, origen=(3, 14.5, 0),
+        vistas={"modelo": {"pos": [11, 8.5, 14], "centro": [0, 5, 0]},
+                "piezas": {"pos": [0, 25, 29], "centro": [0, 0.5, 2.6]}},
+        reparto={"ancho": 30, "adelante": 4.4, "atras": -4, "repartir": True}, sacar=3,
+        banco=banco("hBancoMotor", "hMotor"))
+
+
+def generar_electrico():
+    return modelo(
+        f"{NOMBRE}: sistema eléctrico", _de("electrico"), escala=0.085, origen=(-15, 0, 0),
+        vistas={"modelo": {"pos": [-7, 10, -18], "centro": [0, 5.4, 0]},
+                "piezas": {"pos": [0, 23, 27], "centro": [0, 1, 1.4]}},
+        reparto={"ancho": 28, "adelante": 4.4, "atras": -4.4, "repartir": True}, sacar=2,
+        fondo=("cuadro", "caballete", "tanque", "manubrio", "puenteSup", "basculante", "asiento", *HORQUILLA, *RUEDAS, *SILUETA_MOTOR))
+
+
+def generar_frontal():
+    return modelo(
+        f"{NOMBRE}: parte frontal", _de("frontal"), escala=0.105, origen=(50, 0, 0),
+        vistas={"modelo": {"pos": [13, 11, 17], "centro": [0, 6.8, 0]},
+                "piezas": {"pos": [0, 30, 36], "centro": [0, 1, 1.6]}},
+        reparto={"ancho": 32, "adelante": 4.8, "atras": -4.8, "repartir": True}, sacar=2.4,
+        fondo=("cuadro", "caballete", *SILUETA_MOTOR))
+
+
+def generar_trasera():
+    return modelo(
+        f"{NOMBRE}: parte trasera", _de("trasera"), escala=0.12, origen=(-65, 0, 0),
+        vistas={"modelo": {"pos": [-9, 10, 18], "centro": [0, 5, 0]},
+                "piezas": {"pos": [0, 25, 29], "centro": [0, 1, 1.6]}},
+        reparto={"ancho": 30, "adelante": 5, "atras": -5, "repartir": True}, sacar=2.4,
+        fondo=("cuadro", "caballete", "asiento", *SILUETA_MOTOR))
+
+
+def generar_chasis():
+    return modelo(
+        f"{NOMBRE}: chasis", _de("chasis"), escala=0.08, origen=(-22, 0, 0),
+        vistas={"modelo": {"pos": [9, 8.5, 17], "centro": [0, 4, 0]},
+                "piezas": {"pos": [0, 30, 36], "centro": [0, 1, 1.8]}},
+        reparto={"ancho": 32, "adelante": 4.4, "atras": -4.4, "repartir": True}, sacar=2,
+        fondo=(*RUEDAS, *HORQUILLA, *SILUETA_MOTOR), banco=banco("hBancoMoto", "moto", ocultar="caballete"))
+
+
+def generar_completa():
+    del_motor = [p for p in HNESS.piezas if "motor" in p["_grupos"]]
+    motor_armado = {
+        "clave": "motorArmado", "nombre": "Motor armado", "dibujo": "motorArmado", "args": [],
+        "marco": None, "pos": [0, 0, 0], "giro": [0, 0, 0], "tipo": "motorArmado",
+        "seccion": "Motor", "acostar": None, "abre": "hness-motor",
+        "abreTexto": f"Abrir y armar el motor ({len(del_motor)} piezas)",
+        "_apoyos": ["cuadro"], "_tapa": [], "_contiene": [p["clave"] for p in del_motor],
+        "info": {
+            "definicion": "Motor de 348.36 cc, 4 tiempos, un cilindro, enfriado por aire y con inyección. "
+                          "Diámetro por carrera: 70 × 90.5 mm. Compresión: 9.5 a 1.",
+            "uso": "Quema gasolina para producir la fuerza que mueve la moto: 15.5 kW (unos 21 caballos) a "
+                   "5500 vueltas por minuto y 30 Nm a 3000. Incluye la caja de 5 velocidades.",
+            "conexion": "Se atornilla al centro del cuadro. Puedes abrirlo y armarlo por separado.",
+            "original": f"Conjunto de {len(del_motor)} piezas.",
+        },
+    }
+    return modelo(
+        f"{NOMBRE} completa", lambda p: "motor" not in p["_grupos"], escala=0.07, origen=(-2, 0, 0),
+        vistas={"modelo": {"pos": [10, 8.4, 17], "centro": [0, 4.2, 0]},
+                "piezas": {"pos": [0, 36, 42], "centro": [0, 0, 2]}},
+        reparto={"ancho": 44, "adelante": 4, "atras": -4, "repartir": True}, sacar=2,
+        banco=banco("hBancoMoto", "moto", ocultar="caballete"), conjunto=motor_armado)
+
+
+PARTES = [
+    {"id": "hness", "nombre": "Armar toda la motocicleta", "generar": generar_completa},
+    {"id": "hness-motor", "nombre": "Armar el motor", "generar": generar_motor},
+    {"id": "hness-electrico", "nombre": "Armar el sistema eléctrico", "generar": generar_electrico},
+    {"id": "hness-frontal", "nombre": "Armar la parte frontal", "generar": generar_frontal},
+    {"id": "hness-trasera", "nombre": "Armar la parte trasera", "generar": generar_trasera},
+    {"id": "hness-chasis", "nombre": "Armar el chasis", "generar": generar_chasis},
+]

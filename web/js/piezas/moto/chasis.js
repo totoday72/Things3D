@@ -200,7 +200,7 @@ export function cubiertaSuperior() { // plastico entre el tanque y la direccion
 }
 const COSTADO = [[38.6, 77.4], [37, 80.8], [29, 81.6], [19, 79], [8, 74.4], [6, 71.6], [14, 67.6], [22.4, 60.6], [28.6, 58.2], [33, 61.6], [36.4, 69]];
 // Lamina abombada con el contorno dado. Sigue el costado del tanque.
-function panel(d, material, pts, s, zBorde, zCentro, grueso = 0.5) {
+export function panel(d, material, pts, s, zBorde, zCentro, grueso = 0.5) {
   const n = 80, cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
   const borde = contorno(pts, 2.4).getSpacedPoints(n).slice(0, n);
   const anillos = [[1, -grueso - 1.6], [1, -0.5], [0.985, -0.12], [0.95, 0.1]].concat([0.8, 0.6, 0.4, 0.2, 0.04].map((k) => [k, null]));
