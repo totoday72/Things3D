@@ -1,8 +1,18 @@
 # Things3D
 
-Programa en Python con interfaz web para armar y desarmar modelos 3D hechos de
-bloques sólidos. Cada bloque se puede mover, y si se quita uno la física afecta
-al resto.
+Programa en Python con interfaz web para armar y desarmar modelos 3D. Cada pieza
+se puede mover, y si se quita una la física afecta al resto.
+
+Modelos incluidos:
+
+- **Edificios › Casa**: bloques sólidos apilados.
+- **Tecnología › Computadora**: el equipo completo sobre un escritorio, con sus cables.
+- **Tecnología › Case por piezas**: el interior del case, con 22 piezas. También se
+  abre desde la Computadora: selecciona el case y presiona *Abrir y armar el case*.
+  Lo que armes ahí se ve en la Computadora; el monitor enciende al completar todo.
+
+En la computadora, al seleccionar una pieza un cuadro explica qué es, para qué se
+utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
 
 ## Instalar y ejecutar (Windows)
 
@@ -18,18 +28,23 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 
 | Acción | Resultado |
 | --- | --- |
-| Arrastrar un bloque | Moverlo; los huecos donde encaja se marcan en azul |
-| Rueda al arrastrar | Alejar o acercar el bloque |
-| Q / E al arrastrar | Girar el bloque |
-| Doble clic o Supr | Quitar el bloque |
+| Clic en una pieza | Seleccionarla y ver su explicación |
+| Arrastrar una pieza | Moverlo; los huecos donde encaja se marcan en azul |
+| Rueda al arrastrar | Alejar o acercar la pieza |
+| Q / E al arrastrar | Girar la pieza |
+| Doble clic o Supr | Quitar la pieza |
 | Ctrl+Z | Deshacer |
 | Arrastrar el fondo, rueda, clic derecho | Girar, acercar y desplazar la vista |
 
 ## Agregar un modelo
 
 1. Crea `modelos/mi_modelo.py` con una función `generar()` que devuelva la misma
-   estructura que `modelos/casa.py`.
+   estructura que `modelos/casa.py` (bloques que se apilan) o `modelos/case.py`
+   (piezas detalladas que se fijan unas a otras).
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
+
+Las piezas detalladas se dibujan con una función en `web/js/piezas/`; el campo
+`dibujo` de cada pieza dice cuál.
 
 El menú se actualiza solo al reiniciar el programa.
 
