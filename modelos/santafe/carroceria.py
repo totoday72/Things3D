@@ -76,30 +76,34 @@ par("molduraGuarda", "Moldura del guardabarros", "sfMolduraGuarda", S,
     ("Pieza de plástico del tono de las molduras.", "Protege la parte baja de los golpes de piedras.", "Va detrás de la rueda delantera."),
     ["guardabarros*"], sujeta="tornillos y grapas", **C)
 pieza("defensaDel", "Cubierta de la defensa delantera", "sfDefensaDel", S,
-      ("Cubierta de plástico pintada del color de la carrocería, con el porta placa.", "Da forma al frente y tapa la viga.",
-       "Va entre los dos guardabarros."), ["viga", "absorbedor", "guardabarrosDer", "guardabarrosIzq"], tapa=["viga", "absorbedor"],
+      ("Cubierta plástica gris de una sola pieza, con la toma de aire al centro y un hueco para cada antiniebla.",
+       "Da forma al frente, tapa la viga y protege de golpes leves.", "Va de una rueda delantera a la otra, bajo los faros."),
+      ["viga", "absorbedor", "guardabarrosDer", "guardabarrosIzq"], tapa=["viga", "absorbedor"],
       sujeta="pernos, tornillos y grapas", mira=FRENTE, **C)
-pieza("faldonDel", "Parte inferior de la defensa delantera", "sfFaldonDel", S,
-      ("Parte baja de la defensa, en el tono de las molduras.", "Lleva la toma de aire y los huecos de los faros antiniebla.",
-       "Va debajo de la cubierta."), ["defensaDel"], mira=FRENTE, **C)
-pieza("tomaInferior", "Malla de la toma inferior", "sfTomaInferior", S,
-      ("Malla plástica.", "Deja pasar aire al radiador y detiene hojas y piedras.", "Va en el hueco bajo de la defensa."),
-      ["faldonDel"], mira=FRENTE, **C)
+pieza("faldonDel", "Cubierta inferior delantera", "sfFaldonDel", S,
+      ("Lámina de plástico negro.", "Protege el motor del agua y las piedras, y guía el aire por debajo.",
+       "Va debajo de la defensa."), ["defensaDel"], sujeta="tornillos y grapas", mira=FRENTE, **C)
+pieza("tomaInferior", "Malla de la defensa", "sfTomaInferior", S,
+      ("Malla plástica negra, con un escalón al centro para el soporte de la placa.", "Deja pasar aire al radiador y detiene hojas y piedras.",
+       "Va en la abertura central de la defensa."), ["defensaDel"], mira=FRENTE, **C)
 pieza("mallaParrilla", "Malla de la parrilla", "sfMallaParrilla", "Parrilla",
       ("Malla de rombos, introducida con el rediseño de 2005.", "Deja entrar el aire que enfría el radiador.",
        "Va detrás del marco de la parrilla."), ["soporteRadiador"], mira=FRENTE, **C)
-for i, y in enumerate((74.2, 82.8)):
+for i, y in enumerate((75.8, 83)):
     pieza(f"refuerzoMalla{i + 1}", ("Refuerzo inferior", "Refuerzo superior")[i] + " de la malla", "sfRefuerzoMalla", "Parrilla",
           ("Tira de plástico.", "Mantiene la malla recta.", "Va detrás de la malla."), ["mallaParrilla"], args=(y,), mira=FRENTE, **C)
 pieza("parrilla", "Marco de la parrilla", "sfParrilla", "Parrilla",
-      ("Marco del color de la carrocería.", "Da forma a la boca de aire del frente.", "Va entre los dos faros, sobre la defensa."),
+      ("Marco plástico gris oscuro.", "Da forma a la boca de aire del frente.", "Va entre los dos faros, sobre la defensa."),
       ["mallaParrilla", "soporteRadiador"], sujeta="6 pernos", mira=FRENTE, **C)
-pieza("barraParrilla", "Barra cromada de la parrilla", "sfBarraParrilla", "Parrilla",
-      ("Tira cromada horizontal.", "Adorna la parrilla y sostiene el emblema.", "Cruza la parrilla de lado a lado."),
+pieza("molduraParrilla", "Moldura de la parrilla", "sfMolduraParrilla", "Parrilla",
+      ("Arco del color de la carrocería.", "Remata el borde del cofre y separa la parrilla de los faros.", "Rodea la parrilla por arriba y por los lados."),
+      ["parrilla"], sujeta="tornillos y grapas", mira=FRENTE, **C)
+pieza("barraParrilla", "Barra central de la parrilla", "sfBarraParrilla", "Parrilla",
+      ("Barra horizontal gris.", "Divide la parrilla en dos y sostiene el emblema.", "Cruza la parrilla de lado a lado."),
       ["parrilla"], mira=FRENTE, **C)
 pieza("emblemaDel", "Emblema delantero", "sfEmblema", "Parrilla",
       ("Letra H inclinada dentro de un óvalo.", "Identifica la marca.", "Va al centro de la barra de la parrilla."),
-      ["barraParrilla"], args=(7.4,), pos=(214.4, 79, 0), mira=FRENTE, **C)
+      ["barraParrilla"], args=(7.8,), pos=(213.2, 79.4, 0), mira=FRENTE, **C)
 
 # ---------- Cofre ----------
 S = "Cofre"
@@ -166,10 +170,10 @@ for cual, pref, donde, x, xs in ((0, "del", "delantera", 82, (90, 60)), (1, "tra
         ("Tira de hule con felpa.", "Seca el vidrio y no deja entrar agua a la puerta.", "Va al pie de la ventana."), [f"puerta{pref.title()}*"],
         args=(cual,), puerta=P, **C)
     par(f"moldura{pref.title()}", f"Moldura de la puerta {donde}", "sfMolduraPuerta", S,
-        ("Revestimiento plástico acanalado, del tono de las molduras.", "Protege la puerta de golpes y piedras.", "Va en la parte baja de la puerta."),
+        ("Revestimiento plástico liso, del tono de las molduras.", "Protege la puerta de golpes y piedras.", "Va en la parte baja de la puerta."),
         [f"puerta{pref.title()}*"], args=(cual,), genero="a", sujeta="tornillos y grapas", puerta=P, **C)
     par(f"manija{pref.title()}", f"Manija exterior de la puerta {donde}", "sfManijaPuerta", S,
-        ("Manija del color de la carrocería.", "Abre la puerta desde afuera.", "Va arriba, en el borde trasero de la puerta."), [f"puerta{pref.title()}*"],
+        ("Manija cromada sobre un hueco ovalado.", "Abre la puerta desde afuera.", "Va arriba, en el borde trasero de la puerta."), [f"puerta{pref.title()}*"],
         args=(cual,), genero="a", sujeta="2 pernos", puerta=P, **C)
     par(f"cerradura{pref.title()}", f"Cerradura de la puerta {donde}",
         [["caja", "galvanizado", [3, 10, 6], [0, 0, 0], 0.5], ["caja", "plastico", [6, 8, 3], [4, -1, -1], 0.6], ["caja", "negroMate", [0.4, 3, 3.6], [-1.6, 0, 0], 0]], S,
@@ -228,13 +232,9 @@ pieza("vigaTras", "Viga de la defensa trasera", "sfTravesanoTras", S,
 pieza("absorbedorTras", "Absorbedor de la defensa trasera", "sfAbsorbedor", S,
       ("Bloque de espuma rígida.", "Absorbe los golpes leves.", "Va detrás de la cubierta."), ["vigaTras"], args=(True,), mira=ATRAS, **C)
 pieza("defensaTras", "Cubierta de la defensa trasera", "sfDefensaTras", S,
-      ("Cubierta de plástico del color de la carrocería, con escalón.", "Tapa la viga y sirve de apoyo para cargar.",
-       "Va debajo del portón, entre los guardafangos."), ["vigaTras", "absorbedorTras", "costadoDer", "costadoIzq"], tapa=["vigaTras", "absorbedorTras"],
+      ("Cubierta plástica gris de una sola pieza, con escalón.", "Tapa la viga y sirve de apoyo para cargar.",
+       "Va debajo del portón, de una rueda trasera a la otra."), ["vigaTras", "absorbedorTras", "costadoDer", "costadoIzq"], tapa=["vigaTras", "absorbedorTras"],
       sujeta="tornillos y grapas", mira=ATRAS, **C)
-pieza("faldonTras", "Parte inferior de la defensa trasera", "sfFaldonTras", S,
-      ("Parte baja de la defensa, en el tono de las molduras.", "Protege de golpes y piedras.", "Va debajo de la cubierta."), ["defensaTras"], mira=ATRAS, **C)
-par("reflectivo", "Reflector trasero", "sfReflectivo", S,
-    ("Pieza roja que devuelve la luz.", "Hace visible el vehículo de noche aunque esté apagado.", "Va en la parte baja de la defensa."), ["faldonTras"], mira=ATRAS, **C)
 par("salpicaderaTras", "Guardapolvo trasero", "sfSalpicadera", S,
     ("Forro de plástico en forma de arco.", "Protege el paso de rueda del agua y las piedras.", "Va dentro del arco de la rueda trasera."),
     ["costadoInt*"], args=(True,), sujeta="tornillos y grapas", **C)
@@ -248,11 +248,7 @@ par("molduraEstribo", "Moldura del estribo", "sfMolduraEstribo", S,
     ("Revestimiento largo de plástico.", "Protege el estribo de las piedras.", "Va debajo de las puertas."), ["estribo*"],
     genero="a", sujeta="7 ojales, 9 grapas y tornillos", tapa=[], **C)
 par("riel", "Barra del portaequipaje", "sfRielTecho", S,
-    ("Barra negra con tres apoyos.", "Permite amarrar carga en el techo.", "Va a lo largo del techo."), ["techo"], genero="a", sujeta="tornillos en cada apoyo", mira=ARRIBA, **C)
-for i, x in enumerate((-44, -118)):
-    pieza(f"travesanoCarga{i + 1}", f"Travesaño del portaequipaje {i + 1}", "sfTravesanoPortaequipaje", S,
-          ("Barra que cruza el techo.", "Sostiene el equipaje.", "Va de una barra lateral a la otra."), ["rielDer", "rielIzq"],
-          args=(x,), cantidad=2, mira=ARRIBA, **C)
+    ("Barra negra en arco, con dos pies y un apoyo al centro.", "Permite amarrar carga en el techo.", "Va a lo largo del techo."), ["techo"], genero="a", sujeta="tornillos en cada apoyo", mira=ARRIBA, **C)
 par("guardafangoDel", "Faldilla delantera", "sfGuardafango", S,
     ("Lámina de hule.", "Evita que la rueda lance lodo hacia atrás.", "Va detrás de la rueda delantera."), ["guardabarros*"], args=(87,), genero="a", mira=DERECHA, **C)
 par("guardafangoTras", "Faldilla trasera", "sfGuardafango", S,

@@ -36,9 +36,9 @@ Modelos incluidos:
   (167), la parte trasera (107) o el chasis (241). Sigue el catálogo de repuestos de la
   versión con carburador; ver *Fuentes de la Apache*.
 - **Vehículos › Hyundai Santa Fe (2006)**: primera generación, V6 de 2.7 litros, automática y
-  4x4. Un submenú para armar todo el vehículo (618 piezas; el motor cuenta como una), el motor
+  4x4. Un submenú para armar todo el vehículo (616 piezas; el motor cuenta como una), el motor
   (343), la transmisión 4x4 (102), la suspensión, dirección, frenos y ruedas (230), la carrocería
-  (155), el interior (127) o el sistema eléctrico y las luces (99). Son 960 piezas distintas.
+  (155), el interior (127) o el sistema eléctrico y las luces (101). Son 958 piezas distintas.
   *Abrir puertas* abre las cuatro puertas, el cofre y el portón. Ver *Fuentes del Santa Fe*.
 
 Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
@@ -223,7 +223,7 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 
 - Piezas y nombres: catálogo de repuestos de Hyundai para el Santa Fe 2006 de carrocería anterior,
   en hyundaipartsdeal.com. Se consultaron bloque, árboles de levas, tapa delantera, admisión,
-  suspensión, freno delantero, parrilla, molduras, diferencial trasero, tablero y portón. Muchas de
+  suspensión, freno delantero, parrilla, defensas, luces, molduras, diferencial trasero, tablero y portón. Muchas de
   esas láminas no traen cantidades: las que faltan son una estimación.
 - Cigüeñal, culata, frenos traseros, escape, soportes, asientos y transferencia: no se pudieron
   consultar sus láminas. Siguen la construcción habitual de este tipo de vehículo.
@@ -232,8 +232,10 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
   (auto-data.net); frenos, llantas 225/70 R16 y colores (Cars.com).
 - Colores: los ocho nombres de 2006 de Cars.com, con códigos de AutomotiveTouchup y PaintScratch.
   Los tonos y qué moldura e interior acompañan a cada color son aproximados.
-- Aproximado: la forma de la carrocería y del interior, y el lugar exacto de cada pieza. No se
-  trabajó sobre planos ni fotos.
+- Exterior: foto de una unidad plateada con defensas y parte baja gris oscuro, y fotos de repuestos
+  originales (faro, farol trasero, parrilla y defensa delantera) del mismo catálogo.
+- Aproximado: las medidas de cada panel, la forma del interior y el lugar exacto de cada pieza. No
+  se trabajó sobre planos.
 
 ## Fuentes de la bombilla
 
