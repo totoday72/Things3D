@@ -11,8 +11,15 @@ Modelos incluidos:
   abre desde la Computadora: selecciona el case y presiona *Abrir y armar el case*.
   Lo que armes ahí se ve en la Computadora; el monitor enciende al completar todo.
 
-En la computadora, al seleccionar una pieza un cuadro explica qué es, para qué se
+- **Vehículos › Motocicleta Yamaha Crux 110 (2022)**: un submenú para armar toda la
+  moto (228 piezas), el motor (121), el sistema eléctrico (64), la parte frontal (93),
+  la parte trasera (58) o el chasis (70). Las piezas y cantidades siguen el catálogo de
+  repuestos de la YD110D-4. Lo que armes en el motor se ve en la moto completa.
+
+En la computadora y la motocicleta, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
+
+El botón *Ver de cerca* de la motocicleta acerca la vista a la pieza seleccionada.
 
 ## Instalar y ejecutar (Windows)
 
@@ -29,7 +36,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 | Acción | Resultado |
 | --- | --- |
 | Clic en una pieza | Seleccionarla y ver su explicación |
-| Arrastrar una pieza | Moverlo; los huecos donde encaja se marcan en azul |
+| Arrastrar una pieza | Moverla; los huecos donde encaja se marcan en azul |
 | Rueda al arrastrar | Alejar o acercar la pieza |
 | Q / E al arrastrar | Girar la pieza |
 | Doble clic o Supr | Quitar la pieza |
@@ -42,6 +49,8 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
    estructura que `modelos/casa.py` (bloques que se apilan) o `modelos/case.py`
    (piezas detalladas que se fijan unas a otras).
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
+
+Un modelo con `partes` muestra un submenú; mira `modelos/crux/`.
 
 Las piezas detalladas se dibujan con una función en `web/js/piezas/`; el campo
 `dibujo` de cada pieza dice cuál.

@@ -34,6 +34,10 @@ export function crearCuerpo(mundo, datos, pos, quat) {
 
   // Pieza de un montaje: puede ser hueca (varias cajas) y muy delgada.
   cuerpo.enableCcd(true);
+  if (datos.redonda && !datos.cajas) {
+    const c = crear(RAPIER.ColliderDesc.cylinder(Math.max(hy - 0.004, 0.01), Math.max(hx - 0.004, 0.01)));
+    return { cuerpo, colision: c };
+  }
   const cajas = (datos.cajas ?? [[0, 0, 0, ...datos.dim]]).map(([cx, cy, cz, ...dim]) =>
     crear(RAPIER.ColliderDesc.cuboid(...dim.map((d) => Math.max(d / 2 - 0.004, 0.01))).setTranslation(cx, cy, cz)));
   return { cuerpo, colision: { setSensor: (si) => cajas.forEach((c) => c.setSensor(si)) } };

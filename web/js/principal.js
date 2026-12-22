@@ -4,7 +4,7 @@ import { OBB } from './../lib/addons/OBB.js';
 import { RoomEnvironment } from './../lib/addons/RoomEnvironment.js';
 import { crearMundo, crearCuerpo, fijarCuerpo, PASO } from './fisica.js';
 import { COLORES, claveForma, geometriaDe, materialDe } from './bloques.js';
-import { dibujarPieza, giroDe, guiaDe, liberar } from './piezas/index.js';
+import { dibujarEntorno, dibujarPieza, giroDe, guiaDe, liberar } from './piezas/index.js';
 
 const $ = (id) => document.getElementById(id);
 const EJE_Y = new THREE.Vector3(0, 1, 0);
@@ -78,6 +78,7 @@ function ponerAmbiente(taller) {
 // ---------- Estado ----------
 let mundo;
 let modelo = null;            // datos del modelo cargado
+let entorno = null;           // silueta y banco de trabajo, que no se arman
 let bloques = [];             // piezas que el usuario mueve
 let lugares = [];             // posiciones del modelo armado
 let fisicaActiva = true;
@@ -94,9 +95,11 @@ const guiaNormal = new THREE.MeshBasicMaterial({ color: '#2d7dd2', transparent: 
 const guiaActiva = new THREE.MeshBasicMaterial({ color: '#2f9d6b', transparent: true, opacity: 0.6, depthWrite: false });
 
 function crearBloque(datos, interior) {
-  const pieza = modelo.montaje ? dibujarPieza(datos, modelo.escala, interior) : null;
+  const pieza = modelo.montaje ? dibujarPieza(datos, modelo, interior) : null;
   const malla = pieza ? new THREE.Group() : new THREE.Mesh(geometriaDe(datos), materialDe(datos));
   if (pieza) malla.add(pieza.suelto);
+  // En la motocicleta hay cientos de piezas: las pequeñas no proyectan sombra.
+  if (modelo.moto && Math.hypot(...datos.dim) < 0.6) malla.traverse((o) => { o.castShadow = false; });
   else { malla.castShadow = datos.material !== 'vidrio'; malla.receiveShadow = true; }
   const pos = new THREE.Vector3(...datos.pos);
   const quat = pieza ? giroDe(datos)
@@ -112,7 +115,7 @@ function crearBloque(datos, interior) {
   escena.add(guia);
 
   // En un montaje solo son intercambiables las piezas iguales, como las dos RAM.
-  const clave = pieza ? `${datos.dibujo}:${datos.dibujo === 'cable' ? datos.id : datos.dim.join('x')}` : claveForma(datos);
+  const clave = datos.tipo ?? (pieza ? `${datos.dibujo}:${datos.dibujo === 'cable' ? datos.id : datos.dim.join('x')}` : claveForma(datos));
   const bloque = { datos, clave, malla, pieza, fijo: false, quitado: false, ...crearCuerpo(mundo, datos, pos, quat) };
   const lugar = { id: datos.id, datos, clave, pos, quat, guia, apoyos: datos.apoyos, despejar: datos.despejar ?? [], ocupante: null };
   malla.userData.bloque = bloque;
@@ -132,6 +135,10 @@ function fijarPiezas() {
     for (const l of lugares) {
       if (l.ocupante && !firmes.has(l.id) && l.apoyos.every((id) => firmes.has(id))) { firmes.add(l.id); cambio = true; }
     }
+  }
+  if (entorno?.banco) { // el banco se retira cuando la moto ya se sostiene sola
+    const apoyo = lugares.find((l) => l.datos.clave === modelo.banco.ocultar);
+    entorno.banco.visible = !(apoyo && firmes.has(apoyo.id));
   }
   const lugarDe = new Map(lugares.filter((l) => firmes.has(l.id)).map((l) => [l.ocupante, l]));
   for (const b of bloques) ponerFijo(b, lugarDe.get(b));
@@ -189,18 +196,25 @@ function giroEquivalente(quat, lugar) {
 }
 
 function revisarLugares() {
-  let llenos = 0;
+  // Hay piezas iguales muy juntas (los dos fusibles): cada una ocupa solo su lugar mas cercano.
+  const pares = [];
   for (const l of lugares) {
     l.ocupante = null;
     for (const b of bloques) {
       if (b.quitado || b === arrastre?.bloque || b.clave !== l.clave) continue;
-      if (b.malla.position.distanceToSquared(l.pos) > TOLERANCIA ** 2) continue;
+      const distancia = b.malla.position.distanceToSquared(l.pos);
+      if (distancia > TOLERANCIA ** 2) continue;
       if (giroEquivalente(b.malla.quaternion, l).angulo > 0.12) continue;
-      l.ocupante = b;
-      llenos++;
-      break;
+      pares.push({ l, b, distancia });
     }
   }
+  const usados = new Set();
+  for (const { l, b } of pares.sort((x, y) => x.distancia - y.distancia)) {
+    if (l.ocupante || usados.has(b)) continue;
+    l.ocupante = b;
+    usados.add(b);
+  }
+  const llenos = usados.size;
   if (!animacion) fijarPiezas();
   $('colocados').textContent = llenos;
   $('avance').style.transform = `scaleX(${lugares.length ? llenos / lugares.length : 0})`;
@@ -341,6 +355,7 @@ function desarmar() {
     { z: adelante, signo: 1, lista: bloques.filter((b) => !vaAtras(b) && !b.datos.base) },
     { z: atras, signo: -1, lista: bloques.filter(vaAtras) },
   ];
+  if (modelo.reparto?.repartir) repartirZonas(zonas);
   // La base del montaje no se mueve; si estaba quitada, vuelve a su lugar.
   bloques.forEach((b, i) => {
     if (b.datos.base) destinos[i] = { pos: lugares[i].pos, quat: lugares[i].quat, quitado: false };
@@ -361,6 +376,14 @@ function desarmar() {
   const alto = Math.max(...bloques.map((b) => b.malla.position.y));
   vista = vistas.piezas;
   animarHacia(destinos, 0.8, (i) => (modelo.montaje ? (bloques.length - i) * 0.06 : (alto - bloques[i].malla.position.y) * 0.18));
+}
+
+// Pone lo mas voluminoso atras, hasta igualar el espacio que ocupa cada zona.
+function repartirZonas([frente, fondo]) {
+  const area = (b) => (b.datos.dim[0] + 0.35) * (b.datos.dim[2] + 0.35);
+  frente.lista.sort((a, b) => area(b) - area(a));
+  const mitad = frente.lista.reduce((t, b) => t + area(b), 0) / 2;
+  for (let t = 0; t < mitad;) { const b = frente.lista.shift(); t += area(b); fondo.lista.push(b); }
 }
 
 const vaAtras = (b) => b.datos.zona === 'atras' || ['madera', 'teja', 'relleno'].includes(b.datos.material);
@@ -449,9 +472,22 @@ function mostrarFicha(b) {
   $('ficha-definicion').textContent = info.definicion;
   $('ficha-uso').textContent = info.uso;
   $('ficha-conexion').textContent = info.conexion;
+  $('ficha-original').parentElement.hidden = !info.original;
+  $('ficha-original').textContent = info.original ?? '';
+  $('ficha-cerca').hidden = !modelo.moto || b.quitado;
+  $('ficha-cerca').onclick = () => verDeCerca(b);
   $('ficha-abrir').hidden = !b.datos.abre;
+  $('ficha-abrir').textContent = b.datos.abreTexto ?? 'Abrir y armar el case';
   $('ficha-abrir').onclick = () => cargarModelo(b.datos.abre);
   $('ficha').scrollTop = 0;
+}
+
+// Acerca la camara sin cambiar el angulo desde el que se mira.
+function verDeCerca(b) {
+  const centro = b.malla.position.clone();
+  const lejos = Math.max(control.minDistance, Math.hypot(...b.datos.dim) * 1.9);
+  const hacia = camara.position.clone().sub(control.target).setLength(lejos);
+  vista = { pos: centro.clone().add(hacia), centro };
 }
 
 let filas = [];
@@ -464,7 +500,19 @@ function crearListaPiezas() {
     boton.onclick = () => { if (!animacion && !arrastre) seleccionar(b); };
     return { b, boton, estado };
   }) : [];
-  $('piezas-lista').replaceChildren(...filas.map((f) => f.boton));
+  // Con muchas piezas, la lista va por secciones.
+  const secciones = new Map();
+  for (const f of filas) {
+    const s = f.b.datos.seccion;
+    if (!secciones.has(s)) secciones.set(s, []);
+    secciones.get(s).push(f.boton);
+  }
+  $('piezas-lista').replaceChildren(...[...secciones].flatMap(([nombre, botones]) => {
+    if (!nombre) return botones;
+    const titulo = document.createElement('h3');
+    titulo.textContent = nombre;
+    return [titulo, ...botones];
+  }));
 }
 
 function mostrarPiezas() {
@@ -664,7 +712,7 @@ function faltanEnCase() {
 
 function avisarCompleto() {
   const faltan = faltanEnCase();
-  if (faltan) avisar(`Todo conectado, pero al case le ${faltan === 1 ? 'falta 1 pieza' : `faltan ${faltan} piezas`}`);
+  if (faltan) avisar(`Todo conectado, pero ${modelo.moto ? 'al motor' : 'al case'} le ${faltan === 1 ? 'falta 1 pieza' : `faltan ${faltan} piezas`}`);
   else avisar(modelo.montaje ? `${modelo.nombre}: armado completo` : 'Modelo completo');
 }
 
@@ -717,10 +765,23 @@ function avisar(texto, fijo = false) {
 // ---------- Ciclo principal ----------
 let anterior = 0, sobrante = 0, cuadro = 0;
 
+// Las piezas de la moto van unas dentro de otras. Al soltarse el motor fisico las separa
+// de golpe: se limita su velocidad para que caigan y se acomoden, sin salir disparadas.
+function calmar() {
+  for (const b of bloques) {
+    if (b.quitado || b.fijo || b === arrastre?.bloque || b.cuerpo.isSleeping()) continue;
+    const v = b.cuerpo.linvel(), lado = Math.hypot(v.x, v.z), k = lado > 1.5 ? 1.5 / lado : 1;
+    if (k < 1 || v.y > 1) b.cuerpo.setLinvel({ x: v.x * k, y: Math.min(v.y, 1), z: v.z * k }, false);
+    const w = b.cuerpo.angvel(), giro = Math.hypot(w.x, w.y, w.z);
+    if (giro > 6) b.cuerpo.setAngvel({ x: w.x * 6 / giro, y: w.y * 6 / giro, z: w.z * 6 / giro }, false);
+  }
+}
+
 function pasoFisico() {
   if (arrastre) moverArrastrado(PASO);
   if (!fisicaActiva) return !!arrastre;
   mundo.step();
+  if (modelo?.moto) calmar();
   let movimiento = false;
   for (const b of bloques) {
     if (b.quitado || b.cuerpo.isSleeping()) continue;
@@ -793,6 +854,8 @@ function vaciarEscena() {
     } else b.malla.material.dispose();
     mundo.removeRigidBody(b.cuerpo);
   });
+  for (const o of [entorno?.silueta, entorno?.banco]) if (o) { escena.remove(o); liberar(o); }
+  entorno = null;
   bloques = [];
   lugares = [];
   historial.length = 0;
@@ -827,6 +890,11 @@ async function cargarModelo(id) {
     interior?.puestas.add(0); // el chasis siempre se ve, para poder tomarlo
     modelo.bloques.forEach((b) => crearBloque(b, interior));
     if (cuenta) Object.assign(bloques.find((b) => b.datos.abre), cuenta);
+    if (modelo.moto) {
+      entorno = dibujarEntorno(modelo);
+      escena.add(...[entorno.silueta, entorno.banco].filter(Boolean));
+    }
+    control.minDistance = modelo.moto ? 0.8 : 3;
     crearListaPiezas();
     const avance = avances.get(id);
     if (avance) {
@@ -862,13 +930,22 @@ function mostrarMenu(categorias) {
     grupo.open = true;
     const titulo = document.createElement('summary');
     titulo.textContent = nombre;
-    grupo.append(titulo, ...modelos.map((m) => {
+    const opcion = (m) => {
+      if (m.partes) { // submenu: el modelo completo y cada una de sus partes
+        const sub = document.createElement('details');
+        sub.className = 'submenu';
+        const s = document.createElement('summary');
+        s.textContent = m.nombre;
+        sub.append(s, ...m.partes.map(opcion));
+        return sub;
+      }
       const boton = document.createElement('button');
       boton.textContent = m.nombre;
       boton.dataset.modelo = m.id;
       boton.onclick = () => cargarModelo(m.id);
       return boton;
-    }));
+    };
+    grupo.append(titulo, ...modelos.map(opcion));
     return grupo;
   }));
 }
