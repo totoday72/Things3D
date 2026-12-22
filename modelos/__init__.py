@@ -2,9 +2,10 @@
 
 Para agregar un modelo, crea un archivo con una funcion generar() que devuelva la
 misma estructura que casa.py (bloques sueltos) o case.py (piezas que se fijan unas a
-otras) y anotalo en su categoria. El menu se arma solo.
+otras) y anotalo en su categoria. El menu se arma solo. Un modelo con "partes" muestra
+un submenu con una opcion por parte.
 """
-from . import casa, case, computadora
+from . import casa, case, computadora, crux
 
 CATEGORIAS = [
     {"nombre": "Edificios", "modelos": [
@@ -14,15 +15,21 @@ CATEGORIAS = [
         {"id": "computadora", "nombre": "Computadora", "generar": computadora.generar},
         {"id": "case", "nombre": "Case por piezas", "generar": case.generar},
     ]},
+    {"nombre": "Vehículos", "modelos": [
+        {"id": "yamaha-crux", "nombre": "Motocicleta Yamaha Crux 110 (2022)", "partes": crux.PARTES},
+    ]},
 ]
 
-MODELOS = {m["id"]: m["generar"] for c in CATEGORIAS for m in c["modelos"]}
+MODELOS = {p["id"]: p["generar"]
+           for c in CATEGORIAS for m in c["modelos"] for p in m.get("partes", [m])}
 
 
 def catalogo():
     """Categorias y modelos, sin las funciones, para el menu de la web."""
-    return [
-        {"nombre": c["nombre"],
-         "modelos": [{"id": m["id"], "nombre": m["nombre"]} for m in c["modelos"]]}
-        for c in CATEGORIAS
-    ]
+    def datos(m):
+        d = {"id": m["id"], "nombre": m["nombre"]}
+        if "partes" in m:
+            d["partes"] = [datos(p) for p in m["partes"]]
+        return d
+    return [{"nombre": c["nombre"], "modelos": [datos(m) for m in c["modelos"]]}
+            for c in CATEGORIAS]
