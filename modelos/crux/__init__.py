@@ -1,6 +1,7 @@
 """Yamaha Crux 110 (YD110D-4): la moto completa y sus cinco partes armables."""
 from .._moto import banco
 from . import _moto
+from .colores import COLORES  # noqa: F401
 
 # El orden de importacion es el orden de armado.
 from . import chasis, motor, frontal, trasera, electrico  # noqa: E402,F401  isort: skip

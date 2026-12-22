@@ -113,7 +113,7 @@ serie(8, "arandelaOilT", "Arandela de cobre trasera", "arandela", S, ("Aro de co
 
 # ---------- Guardabarros ----------
 S = "Guardabarros trasero"
-pieza("guardaTras", "Guardabarros trasero", "hGuardaTrasero", S, ("Cubierta larga de plástico negro.", "Detiene el agua y el lodo que lanza la rueda.", "Se atornilla al cuadro, encima de la rueda."), ["cuadro"], T, sujeta="pernos y collarines")
+pieza("guardaTras", "Guardabarros trasero", "hGuardaTrasero", S, ("Cubierta larga. Según la versión es negra, del color del tanque o cromada.", "Detiene el agua y el lodo que lanza la rueda.", "Se atornilla al cuadro, encima de la rueda."), ["cuadro"], T, sujeta="pernos y collarines")
 for i, (x, z) in enumerate(((-58, 9.7), (-58, -10.5), (-64, 9.7), (-64, -10.5)), 1):
     pieza(f"collarGuarda{i}", f"Collarín del guardabarros {i}", "hAnillo", S, ("Tubo corto de acero.", "Impide que el perno aplaste el plástico.", "Va en los puntos de fijación."), ["guardaTras"], T, ("zinc", 0.7, 0.35, 0.8), pos=(x, 70, z), tipo="collarGuarda", cantidad=4)
 for i, s in enumerate((1, -1), 1):

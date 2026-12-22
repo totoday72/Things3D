@@ -1,6 +1,7 @@
 // Cuadro, suspension trasera, apoyos y carroceria. Coordenadas de la moto completa.
 import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
+import { tinta } from './../pintura.js';
 import { Moto, P, contorno, rect, circulo, hueco, conHuecos, encoger, polar, anillo, aMoto, rad, EJE_TRASERO } from './forma.js';
 
 export const PIVOTE = [-17.2, 31.5];
@@ -252,27 +253,35 @@ export function costadoTanque(s) {
   const borde = (dz) => orilla.map(([x, y]) => [x, y, s * (costadoZ(x, y) - dz)]);
   return d.piel(P.pintura, [borde(0), borde(0.9)], { tapas: false });
 }
-const grafico = (clave, w, h, pintar) => impreso(`moto-g-${clave}`, w, h, pintar, { transparent: true, metalness: 0.1, roughness: 0.35, alphaTest: 0.02, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+const grafico = (clave, w, h, pintar) => impreso(`moto-g-${clave}`, w, h, pintar, { repintable: true, transparent: true, metalness: 0.1, roughness: 0.35, alphaTest: 0.02, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
 const GX = 1, GY = 61, GW = 29, GH = 26;     // zona del costado que ocupa la calcomania, en cm
 export function graficoTanque(s) {
   const E = 40;
   const m = grafico(`crux-tanque${s}`, GW * E, GH * E, (c, w) => {
     const X = (x) => (s > 0 ? (x - GX) * E : w - (x - GX) * E), Y = (y) => (GY + GH - y) * E;
     const zona = (color, pts) => { c.fillStyle = color; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); c.closePath(); c.fill(); };
+    const rotulo = (t, x, y, alto, color) => { c.save(); c.translate(X(x), Y(y)); c.rotate(s * 0.19); c.transform(1, 0, -0.12, 1, 0, 0); texto(c, t, 0, 0, alto * E, color, { alinear: 'center', peso: 'italic 900' }); c.restore(); };
+    const lima = tinta('franja', '#c9d23c'), clara = tinta('clara', '#dfe9ee');
+    if (tinta('filos', false)) { // version negra: dos filos amarillos, sin bloque inferior
+      zona(lima, [[22.6, 82.4], [25.4, 79.4], [29.6, 73.4], [21.4, 75], [26.2, 75.4]]);
+      zona(lima, [[13.4, 70.6], [18, 67.8], [24.6, 66.4], [20.6, 63.4], [9, 64.6], [16.4, 66.2]]);
+      rotulo('CRUX', 22.8, 72, 3, lima);
+      rotulo('REV', 25.4, 69.2, 1.5, '#dfe3e6');
+      return;
+    }
     // Franjas de arriba
-    zona('#0b2c44', [[5, 86.4], [13, 85.6], [22, 82], [27.6, 76.4], [22, 80.4], [14, 83.6]]);
-    zona('#c9d23c', [[6, 85.8], [14, 84.6], [23, 80.6], [14, 83.9]]);
-    zona('#dfe9ee', [[8, 84.6], [15, 83.4], [23.6, 79.6], [16, 82.2]]);
-    zona('#dfe9ee', [[17.6, 75.2], [23.4, 74.8], [28.6, 72.6], [23.4, 74]]);
+    zona(tinta('sombra', '#0b2c44'), [[5, 86.4], [13, 85.6], [22, 82], [27.6, 76.4], [22, 80.4], [14, 83.6]]);
+    zona(lima, [[6, 85.8], [14, 84.6], [23, 80.6], [14, 83.9]]);
+    zona(clara, [[8, 84.6], [15, 83.4], [23.6, 79.6], [16, 82.2]]);
+    zona(clara, [[17.6, 75.2], [23.4, 74.8], [28.6, 72.6], [23.4, 74]]);
     // Bloque inferior
     zona('#14161c', [[19.4, 74], [29.4, 71.6], [26.2, 66.2], [20.4, 62.8], [8.6, 64.6], [14, 69.2]]);
-    zona('#d6dc3e', [[17.8, 71.8], [24.8, 69.8], [24.4, 69.2], [17.2, 71.2]]);
+    zona(lima, [[17.8, 71.8], [24.8, 69.8], [24.4, 69.2], [17.2, 71.2]]);
     zona('#aeb4b8', [[16, 70.2], [27.4, 67.6], [25.4, 65.8], [12.8, 68]]);
-    zona('#d6dc3e', [[12, 67.2], [25, 65], [24.4, 64.5], [11.2, 66.6]]);
+    zona(lima, [[12, 67.2], [25, 65], [24.4, 64.5], [11.2, 66.6]]);
     zona('#14161c', [[14.4, 69.2], [17, 67.4], [17.4, 69.6]]);
     for (let i = 0; i < 4; i++) { const x = 16.4 + i * 2.5, y = 69.8 - i * 0.55; zona('#2b2440', [[x, y], [x + 1.4, y - 0.3], [x + 0.9, y - 2.4], [x - 0.2, y - 2.1]]); zona('#eef1f2', [[x + 1.6, y - 0.4], [x + 2, y - 0.5], [x + 1.4, y - 2.4], [x + 1, y - 2.3]]); }
     for (let i = 0; i < 9; i++) zona('#8d9398', [[11.6 + i * 1.3, 65.8 - i * 0.22], [12.4 + i * 1.3, 65.66 - i * 0.22], [12 + i * 1.3, 64.7 - i * 0.22], [11.2 + i * 1.3, 64.8 - i * 0.22]]);
-    const rotulo = (t, x, y, alto, color) => { c.save(); c.translate(X(x), Y(y)); c.rotate(s * 0.19); c.transform(1, 0, -0.12, 1, 0, 0); texto(c, t, 0, 0, alto * E, color, { alinear: 'center', peso: 'italic 900' }); c.restore(); };
     rotulo('CRUX', 23.8, 71.9, 3, '#f5f7f8');
     rotulo('REV', 26.2, 69.2, 1.4, '#f5f7f8');
   });
@@ -324,7 +333,7 @@ const CUNA = [[-24, 58.4], [-5.8, 62.2], [-7.6, 52.4], [-12.2, 46]];     // inse
 export function tapaPanel(s) {
   const d = new Moto();
   panel(d, P.plastico, LATERAL, s, 12, 13.2);
-  panel(d, P.plata, CUNA, s, 12.9, 13.9);
+  panel(d, P.cuna, CUNA, s, 12.9, 13.9);
   if (s < 0) d.cil(P.cromo, 0.95, 0.6, [-39, 61, -12.8], 'z', 22).caja(P.negroMate, [0.9, 0.2, 0.1], [-39, 61, -13.15]);
   for (const [x, y] of [[-18, 44.6], [-28, 62.6]]) d.cil(P.zinc, 0.5, 0.4, [x, y, s * 12.75], 'z', 14);
   return d;

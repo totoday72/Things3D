@@ -6,12 +6,12 @@ import { Moto, A, lados } from './medidas.js';
 const redonda = () => { const d = new Moto(); d.redonda = true; return d; };
 export const ARO = 21.6;       // radio del rin de 17 pulgadas
 
-// Rin de aluminio de 10 brazos delgados, en pares, con filete rojo.
+// Rin de aluminio de 10 brazos delgados, en pares, con filete de color.
 export function aRin(delantero) {
   const d = redonda(), R = ARO, a = delantero ? 3 : 4.5, m = A.rinNegro;
   d.torno(m, [[R - 2, -a + 0.7], [R + 0.9, -a - 0.3], [R + 1.05, -a + 0.15], [R, -a + 0.7], [R - 1.2, -1], [R - 1.2, 1], [R, a - 0.7], [R + 1.05, a - 0.15], [R + 0.9, a + 0.3],
     [R - 2, a - 0.7], [R - 2.5, a - 1.5], [R - 2.5, -a + 1.5], [R - 2, -a + 0.7]], [0, 0, 0], 'z', 112);
-  lados((s) => d.torno(A.rojoP, [[R - 0.35, s * (a + 0.02)], [R + 0.35, s * (a + 0.26)]], [0, 0, 0], 'z', 112));
+  lados((s) => d.torno(A.filete, [[R - 0.35, s * (a + 0.02)], [R + 0.35, s * (a + 0.26)]], [0, 0, 0], 'z', 112));
   const r0 = delantero ? 3 : 5.4;
   for (let i = 0; i < 5; i++) lados((s) => d.en([0, 0, 0], [0, 0, i * 72 + 90 + s * 11], (q) => {
     const k = s * -1.3;   // cada par se abre hacia el aro
