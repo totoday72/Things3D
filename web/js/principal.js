@@ -1,0 +1,668 @@
+import * as THREE from 'three';
+import { OrbitControls } from './../lib/addons/OrbitControls.js';
+import { OBB } from './../lib/addons/OBB.js';
+import { crearMundo, crearCuerpo, PASO } from './fisica.js';
+import { COLORES, claveForma, geometriaDe, materialDe } from './bloques.js';
+
+const $ = (id) => document.getElementById(id);
+const EJE_Y = new THREE.Vector3(0, 1, 0);
+const TOLERANCIA = 0.12;      // distancia maxima para contar un bloque "en su lugar"
+const VEL_MAX = 9;            // velocidad del bloque que se arrastra
+const MAX_HISTORIAL = 40;
+
+// ---------- Escena ----------
+const lienzo = $('escena');
+const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+render.setPixelRatio(Math.min(devicePixelRatio, 2));
+render.shadowMap.enabled = true;
+render.shadowMap.type = THREE.PCFShadowMap;
+
+const escena = new THREE.Scene();
+escena.background = new THREE.Color('#dbe6ea');
+escena.fog = new THREE.Fog('#dbe6ea', 45, 95);
+const camara = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const VISTAS = {
+  modelo: { pos: new THREE.Vector3(10.5, 7.5, 15), centro: new THREE.Vector3(0, 2.6, 0) },
+  piezas: { pos: new THREE.Vector3(11, 21, 25), centro: new THREE.Vector3(0, 0, 1) },
+};
+camara.position.copy(VISTAS.modelo.pos);
+
+const control = new OrbitControls(camara, lienzo);
+control.target.copy(VISTAS.modelo.centro);
+control.maxPolarAngle = Math.PI / 2 - 0.03;
+control.minDistance = 3;
+control.maxDistance = 45;
+control.addEventListener('start', () => { vista = null; });
+control.addEventListener('change', () => { redibujar = true; });
+
+escena.add(new THREE.HemisphereLight('#f4f9ff', '#8b9470', 1.7));
+const sol = new THREE.DirectionalLight('#fff1d6', 2.6);
+sol.position.set(12, 20, 14);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 60 });
+sol.shadow.normalBias = 0.03;
+escena.add(sol);
+
+const suelo = new THREE.Mesh(
+  new THREE.CircleGeometry(100, 64).rotateX(-Math.PI / 2),
+  new THREE.MeshStandardMaterial({ color: '#a9b98a', roughness: 1 }));
+suelo.receiveShadow = true;
+escena.add(suelo);
+
+// ---------- Estado ----------
+let mundo;
+let bloques = [];             // piezas que el usuario mueve
+let lugares = [];             // posiciones del modelo armado
+let fisicaActiva = true;
+let arrastre = null;
+let seleccionado = null;
+let animacion = null;
+let vista = null;              // posicion hacia la que viaja la camara
+let redibujar = true;
+const historial = [];
+
+const guiaNormal = new THREE.MeshBasicMaterial({ color: '#2d7dd2', transparent: true, opacity: 0.28, depthWrite: false });
+const guiaActiva = new THREE.MeshBasicMaterial({ color: '#2f9d6b', transparent: true, opacity: 0.6, depthWrite: false });
+
+function crearBloque(datos) {
+  const malla = new THREE.Mesh(geometriaDe(datos), materialDe(datos));
+  malla.castShadow = datos.material !== 'vidrio';
+  malla.receiveShadow = true;
+  const pos = new THREE.Vector3(...datos.pos);
+  const quat = new THREE.Quaternion().setFromAxisAngle(EJE_Y, THREE.MathUtils.degToRad(datos.giro));
+  malla.position.copy(pos);
+  malla.quaternion.copy(quat);
+  escena.add(malla);
+
+  const guia = new THREE.Mesh(malla.geometry, guiaNormal);
+  guia.position.copy(pos);
+  guia.quaternion.copy(quat);
+  guia.visible = false;
+  escena.add(guia);
+
+  const bloque = { datos, clave: claveForma(datos), malla, quitado: false, ...crearCuerpo(mundo, datos, pos, quat) };
+  const lugar = { id: datos.id, datos, clave: bloque.clave, pos, quat, guia, apoyos: datos.apoyos, ocupante: null };
+  malla.userData.bloque = bloque;
+  guia.userData.lugar = lugar;
+  bloques.push(bloque);
+  lugares.push(lugar);
+}
+
+// ---------- Poses ----------
+function ponerPose(b, pos, quat) {
+  b.malla.position.copy(pos);
+  b.malla.quaternion.copy(quat);
+  b.cuerpo.setTranslation(pos, false);
+  b.cuerpo.setRotation(quat, false);
+  b.cuerpo.setLinvel({ x: 0, y: 0, z: 0 }, false);
+  b.cuerpo.setAngvel({ x: 0, y: 0, z: 0 }, false);
+}
+
+function ponerQuitado(b, quitado) {
+  if (b.quitado === quitado) return;
+  b.quitado = quitado;
+  b.malla.visible = !quitado;
+  b.cuerpo.setEnabled(!quitado);
+}
+
+const despertar = () => bloques.forEach((b) => { if (!b.quitado) b.cuerpo.wakeUp(); });
+
+// ---------- Bloques en su lugar ----------
+const SIMETRIAS = [[0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]].map((q) => new THREE.Quaternion(...q));
+const qTmp = new THREE.Quaternion();
+
+// Una caja girada 180 grados se ve igual: devuelve el giro equivalente mas cercano.
+function giroEquivalente(quat, lugar) {
+  const opciones = lugar.datos.forma === 'cuna' ? 1 : 4;
+  let mejor = null, angulo = Infinity;
+  for (let i = 0; i < opciones; i++) {
+    qTmp.copy(lugar.quat).multiply(SIMETRIAS[i]);
+    const a = quat.angleTo(qTmp);
+    if (a < angulo) { angulo = a; mejor = qTmp.clone(); }
+  }
+  return { quat: mejor, angulo };
+}
+
+function revisarLugares() {
+  let llenos = 0;
+  for (const l of lugares) {
+    l.ocupante = null;
+    for (const b of bloques) {
+      if (b.quitado || b === arrastre?.bloque || b.clave !== l.clave) continue;
+      if (b.malla.position.distanceToSquared(l.pos) > TOLERANCIA ** 2) continue;
+      if (giroEquivalente(b.malla.quaternion, l).angulo > 0.12) continue;
+      l.ocupante = b;
+      llenos++;
+      break;
+    }
+  }
+  $('colocados').textContent = llenos;
+  $('avance').style.transform = `scaleX(${lugares.length ? llenos / lugares.length : 0})`;
+  return llenos;
+}
+
+function obbDe(datos, pos, quat, margen) {
+  const m = new THREE.Matrix4().makeRotationFromQuaternion(quat);
+  return new OBB(pos.clone(),
+    new THREE.Vector3(...datos.dim).multiplyScalar(0.5).subScalar(margen),
+    new THREE.Matrix3().setFromMatrix4(m));
+}
+
+function hayChoque(datos, pos, quat, margen, excepto) {
+  const caja = obbDe(datos, pos, quat, margen);
+  const radio = Math.hypot(...datos.dim) / 2;
+  return bloques.some((b) => {
+    if (b === excepto || b.quitado) return false;
+    const r = radio + Math.hypot(...b.datos.dim) / 2;
+    if (b.malla.position.distanceToSquared(pos) > r * r) return false;
+    return caja.intersectsOBB(obbDe(b.datos, b.malla.position, b.malla.quaternion, margen));
+  });
+}
+
+// Muestra donde puede encajar el bloque arrastrado: huecos libres y con apoyo.
+function mostrarGuias() {
+  for (const l of lugares) {
+    l.guia.visible = !!arrastre && l.clave === arrastre.bloque.clave && !l.ocupante
+      && l.apoyos.every((id) => lugares[id].ocupante)
+      && !hayChoque(l.datos, l.pos, l.quat, 0.05, arrastre.bloque);
+    l.guia.material = guiaNormal;
+  }
+}
+
+// ---------- Historial ----------
+function guardarHistorial() {
+  historial.push(bloques.map((b) => ({
+    pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), quitado: b.quitado })));
+  if (historial.length > MAX_HISTORIAL) historial.shift();
+  $('deshacer').disabled = false;
+}
+
+function deshacer() {
+  if (animacion || arrastre || !historial.length) return;
+  const estado = historial.pop();
+  $('deshacer').disabled = !historial.length;
+  animarHacia(estado, 0.35);
+}
+
+// ---------- Animaciones de armar, desarmar y deshacer ----------
+function animarHacia(destinos, duracion, demora = () => 0) {
+  seleccionar(null);
+  const piezas = bloques.map((b, i) => {
+    const d = destinos[i];
+    if (!d.quitado) ponerQuitado(b, false);
+    return { b, d, pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), demora: demora(i) };
+  });
+  const total = duracion + Math.max(...piezas.map((p) => p.demora));
+  animacion = { piezas, duracion, total, t: 0 };
+}
+
+function avanzarAnimacion(dt) {
+  const a = animacion;
+  a.t += dt;
+  for (const { b, d, pos, quat, demora } of a.piezas) {
+    const k = THREE.MathUtils.smoothstep(a.t - demora, 0, a.duracion);
+    b.malla.position.lerpVectors(pos, d.pos, k);
+    b.malla.position.y += Math.sin(Math.PI * k) * Math.min(1.5, pos.distanceTo(d.pos) * 0.2);
+    b.malla.quaternion.slerpQuaternions(quat, d.quat, k);
+  }
+  if (a.t < a.total) return;
+  animacion = null;
+  for (const { b, d } of a.piezas) {
+    ponerPose(b, d.pos, d.quat);
+    ponerQuitado(b, d.quitado);
+  }
+  revisarLugares();
+  despertar();
+  mostrarQuitados();
+}
+
+function armar() {
+  if (animacion || arrastre) return;
+  guardarHistorial();
+  // Los bloques que ya estan en un lugar se quedan; los demas llenan los huecos.
+  revisarLugares();
+  const puestos = new Set(lugares.map((l) => l.ocupante).filter(Boolean));
+  const libres = bloques.filter((b) => !puestos.has(b));
+  const destinos = [];
+  const espera = [];
+  for (const l of lugares) {
+    const b = l.ocupante ?? libres.splice(libres.findIndex((x) => x.clave === l.clave), 1)[0];
+    const i = bloques.indexOf(b);
+    destinos[i] = { pos: l.pos, quat: giroEquivalente(b.malla.quaternion, l).quat, quitado: false };
+    espera[i] = l.ocupante ? 0 : l.pos.y * 0.22;
+  }
+  vista = VISTAS.modelo;
+  animarHacia(destinos, 0.7, (i) => espera[i]);
+}
+
+function desarmar() {
+  if (animacion || arrastre) return;
+  guardarHistorial();
+  // Muros al frente y techo atras, en filas ordenadas por tipo.
+  const destinos = [];
+  const zonas = [
+    { z: 4.2, signo: 1, lista: bloques.filter((b) => !esTecho(b)) },
+    { z: -4.8, signo: -1, lista: bloques.filter(esTecho) },
+  ];
+  for (const { z, signo, lista } of zonas) {
+    lista.sort((a, b) => b.datos.dim[2] - a.datos.dim[2] || a.clave.localeCompare(b.clave));
+    let x = -12, fila = z, fondo = 0;
+    for (const b of lista) {
+      const [dx, dy, dz] = b.datos.dim;
+      if (x + dx > 12) { x = -12; fila += signo * (fondo + 0.35); fondo = 0; }
+      destinos[bloques.indexOf(b)] = {
+        pos: new THREE.Vector3(x + dx / 2, dy / 2, fila + signo * dz / 2),
+        quat: new THREE.Quaternion(), quitado: false };
+      x += dx + 0.35;
+      fondo = Math.max(fondo, dz);
+    }
+  }
+  const alto = Math.max(...bloques.map((b) => b.malla.position.y));
+  vista = VISTAS.piezas;
+  animarHacia(destinos, 0.8, (i) => (alto - bloques[i].malla.position.y) * 0.18);
+}
+
+const esTecho = (b) => ['madera', 'teja', 'relleno'].includes(b.datos.material);
+
+// ---------- Quitar y devolver ----------
+function quitar(b) {
+  if (!b || b.quitado || animacion || arrastre) return;
+  guardarHistorial();
+  seleccionar(null);
+  ponerQuitado(b, true);
+  despertar();
+  revisarLugares();
+  mostrarQuitados();
+  redibujar = true;
+}
+
+function devolver(b) {
+  if (animacion || arrastre) return;
+  guardarHistorial();
+  const pos = new THREE.Vector3(0, b.datos.dim[1] / 2 + 0.05, 5.5);
+  const quat = new THREE.Quaternion();
+  buscarEspacio(b, pos, quat);
+  ponerPose(b, pos, quat);
+  ponerQuitado(b, false);
+  seleccionar(b);
+  despertar();
+  mostrarQuitados();
+  redibujar = true;
+}
+
+function buscarEspacio(b, pos, quat) {
+  while (hayChoque(b.datos, pos, quat, 0.01, b)) pos.y += 0.1;
+}
+
+function mostrarQuitados() {
+  const grupos = new Map();
+  for (const b of bloques) {
+    if (b.quitado) grupos.set(b.clave, [...(grupos.get(b.clave) ?? []), b]);
+  }
+  $('quitados').hidden = !grupos.size;
+  $('quitados-lista').replaceChildren(...[...grupos.values()].map((lista) => {
+    const { nombre, material, dim } = lista[0].datos;
+    const boton = document.createElement('button');
+    const muestra = document.createElement('i');
+    muestra.style.background = COLORES[material];
+    const cuenta = document.createElement('span');
+    cuenta.textContent = `× ${lista.length}`;
+    boton.append(muestra, nombre === 'Relleno' ? `${nombre} ${dim[2]} m` : nombre, cuenta);
+    boton.onclick = () => devolver(lista.at(-1));
+    return boton;
+  }));
+}
+
+function seleccionar(b) {
+  seleccionado?.malla.material.emissive.set('#000000');
+  seleccionado = b;
+  b?.malla.material.emissive.set('#5a3c10');
+  $('quitar').disabled = !b;
+  redibujar = true;
+}
+
+// ---------- Arrastrar ----------
+const rayo = new THREE.Raycaster();
+const puntero = new THREE.Vector2();
+const golpe = new THREE.Vector3();
+const planoSuelo = new THREE.Plane();
+
+function apuntar(e) {
+  puntero.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+  rayo.setFromCamera(puntero, camara);
+}
+
+function bloqueBajoCursor(excepto) {
+  const mallas = bloques.filter((b) => !b.quitado && b !== excepto).map((b) => b.malla);
+  return rayo.intersectObjects(mallas, false)[0];
+}
+
+let pulsado = null; // bloque presionado que todavia no se arrastra
+
+// En fase de captura, para apagar la camara antes de que reciba el evento.
+lienzo.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || !e.isPrimary || animacion || !mundo) return;
+  apuntar(e);
+  const toque = bloqueBajoCursor();
+  if (!toque) { seleccionar(null); return; }
+  control.enabled = false;
+  vista = null;
+  lienzo.setPointerCapture(e.pointerId);
+  const b = toque.object.userData.bloque;
+  seleccionar(b);
+  pulsado = { b, punto: toque.point.clone(), x: e.clientX, y: e.clientY };
+}, true);
+
+lienzo.addEventListener('pointermove', (e) => {
+  if (!e.isPrimary || !mundo) return;
+  apuntar(e);
+  if (pulsado && !arrastre && Math.hypot(e.clientX - pulsado.x, e.clientY - pulsado.y) > 5) empezarArrastre();
+  if (arrastre) { redibujar = true; return; }
+  if (e.pointerType === 'mouse' && !e.buttons) {
+    lienzo.classList.toggle('sobre-bloque', !!bloqueBajoCursor());
+  }
+});
+
+function empezarArrastre() {
+  const { b, punto } = pulsado;
+  guardarHistorial();
+  const euler = new THREE.Euler().setFromQuaternion(b.malla.quaternion, 'YXZ');
+  arrastre = {
+    bloque: b,
+    distancia: punto.clone().sub(camara.position).dot(camara.getWorldDirection(new THREE.Vector3())),
+    agarre: b.malla.position.clone().sub(punto),
+    // El bloque se endereza al tomarlo, al cuarto de vuelta mas cercano.
+    giro: Math.round(euler.y / (Math.PI / 2)) * (Math.PI / 2),
+    quat: new THREE.Quaternion(),
+    destino: b.malla.position.clone(),
+    lugar: null,
+    solido: false,
+  };
+  // Atraviesa a sus vecinos hasta quedar libre; despues ya puede empujar.
+  b.colision.setSensor(true);
+  b.cuerpo.setGravityScale(0, false);
+  b.cuerpo.enableCcd(true);
+  despertar();
+  revisarLugares();
+  mostrarGuias();
+  lienzo.classList.add('moviendo');
+}
+
+function actualizarArrastre() {
+  const a = arrastre;
+  const frente = camara.getWorldDirection(new THREE.Vector3());
+  const medio = a.bloque.datos.dim[1] / 2;
+
+  // Un hueco solo cuenta si se ve, es decir, si no lo tapa otro bloque.
+  const guias = lugares.filter((l) => l.guia.visible);
+  const toque = rayo.intersectObjects(guias.map((l) => l.guia), false)[0];
+  const tapa = toque && bloqueBajoCursor(a.bloque);
+  a.lugar = toque && (!tapa || toque.distance < tapa.distance + 0.1) ? toque.object.userData.lugar : null;
+  for (const l of guias) l.guia.material = l === a.lugar ? guiaActiva : guiaNormal;
+
+  if (a.lugar) {
+    a.destino.copy(a.lugar.pos);
+    a.quat.copy(giroEquivalente(a.bloque.malla.quaternion, a.lugar).quat);
+  } else {
+    const alturaAgarre = medio - a.agarre.y + 0.02;
+    const t = a.distancia / rayo.ray.direction.dot(frente);
+    rayo.ray.at(t, golpe);
+    if (golpe.y < alturaAgarre) {
+      // Bajo el horizonte del plano, el bloque se desliza sobre el suelo.
+      planoSuelo.set(EJE_Y, -alturaAgarre);
+      if (!rayo.ray.intersectPlane(planoSuelo, golpe)) rayo.ray.at(t, golpe);
+    }
+    a.destino.copy(golpe).add(a.agarre);
+    a.destino.y = Math.max(a.destino.y, medio + 0.02);
+    a.destino.x = THREE.MathUtils.clamp(a.destino.x, -30, 30);
+    a.destino.z = THREE.MathUtils.clamp(a.destino.z, -30, 30);
+    a.quat.setFromAxisAngle(EJE_Y, a.giro);
+  }
+
+  const { malla } = a.bloque;
+  const solido = !a.lugar && fisicaActiva
+    && (a.solido || !hayChoque(a.bloque.datos, malla.position, malla.quaternion, -0.03, a.bloque));
+  if (solido !== a.solido) {
+    a.solido = solido;
+    a.bloque.colision.setSensor(!solido);
+  }
+}
+
+// Lleva el bloque hacia el cursor con velocidad limitada, para que empuje sin explotar.
+function moverArrastrado(dt) {
+  const { bloque, destino, quat } = arrastre;
+  const { malla, cuerpo } = bloque;
+  const v = destino.clone().sub(malla.position).multiplyScalar(Math.min(0.35 / dt, 21)).clampLength(0, VEL_MAX);
+  if (!fisicaActiva) {
+    malla.position.addScaledVector(v, dt);
+    malla.quaternion.slerp(quat, 0.3);
+    cuerpo.setTranslation(malla.position, false);
+    cuerpo.setRotation(malla.quaternion, false);
+    return;
+  }
+  cuerpo.setLinvel(v, true);
+  const dq = quat.clone().multiply(malla.quaternion.clone().invert());
+  if (dq.w < 0) dq.set(-dq.x, -dq.y, -dq.z, -dq.w);
+  const angulo = 2 * Math.acos(Math.min(1, dq.w));
+  const w = new THREE.Vector3(dq.x, dq.y, dq.z);
+  if (w.lengthSq() > 1e-10) w.setLength(Math.min(angulo * 15, 12)); else w.set(0, 0, 0);
+  cuerpo.setAngvel(w, true);
+}
+
+function soltar() {
+  control.enabled = true;
+  pulsado = null;
+  if (!arrastre) return;
+  const { bloque: b, lugar, solido } = arrastre;
+  lienzo.classList.remove('moviendo');
+  b.cuerpo.setGravityScale(1, false);
+  b.cuerpo.enableCcd(false);
+  b.colision.setSensor(false);
+
+  if (lugar) {
+    ponerPose(b, lugar.pos, arrastre.quat);
+    // Acomoda los vecinos que se corrieron un poco, para que todo calce.
+    for (const l of lugares) {
+      if (l.ocupante) ponerPose(l.ocupante, l.pos, giroEquivalente(l.ocupante.malla.quaternion, l).quat);
+    }
+  } else if (!solido) {
+    const pos = b.malla.position.clone();
+    buscarEspacio(b, pos, b.malla.quaternion);
+    ponerPose(b, pos, b.malla.quaternion);
+  } else {
+    const v = new THREE.Vector3().copy(b.cuerpo.linvel()).clampLength(0, 3);
+    b.cuerpo.setLinvel(v, true);
+    b.cuerpo.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  }
+  arrastre = null;
+  mostrarGuias();
+  despertar();
+  if (revisarLugares() === lugares.length && lugar) avisar('Modelo completo');
+  redibujar = true;
+}
+
+lienzo.addEventListener('pointerup', (e) => { if (e.isPrimary) soltar(); });
+lienzo.addEventListener('pointercancel', soltar);
+addEventListener('blur', soltar);
+
+lienzo.addEventListener('wheel', (e) => {
+  if (!arrastre) return;
+  e.preventDefault();
+  arrastre.distancia = THREE.MathUtils.clamp(arrastre.distancia - Math.sign(e.deltaY) * 0.4, 2, 50);
+}, { passive: false });
+
+lienzo.addEventListener('dblclick', () => quitar(seleccionado));
+
+addEventListener('keydown', (e) => {
+  const tecla = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && tecla === 'z') { e.preventDefault(); deshacer(); }
+  else if (tecla === 'delete' || tecla === 'backspace') quitar(seleccionado);
+  else if (arrastre && tecla === 'q') arrastre.giro += Math.PI / 2;
+  else if (arrastre && tecla === 'e') arrastre.giro -= Math.PI / 2;
+});
+
+// ---------- Botones ----------
+$('armar').onclick = armar;
+$('desarmar').onclick = desarmar;
+$('deshacer').onclick = deshacer;
+$('quitar').onclick = () => quitar(seleccionado);
+$('fisica').onclick = () => {
+  fisicaActiva = !fisicaActiva;
+  $('fisica').setAttribute('aria-pressed', fisicaActiva);
+  $('fisica').textContent = fisicaActiva ? 'Física: activa' : 'Física: en pausa';
+  if (fisicaActiva) despertar();
+  else avisar('En pausa los bloques no se caen');
+};
+$('ayuda-boton').onclick = (e) => {
+  const abierta = e.currentTarget.getAttribute('aria-expanded') === 'true';
+  e.currentTarget.setAttribute('aria-expanded', !abierta);
+};
+if (innerWidth <= 760) $('ayuda-boton').click();
+
+let relojAviso;
+function avisar(texto, fijo = false) {
+  $('aviso').textContent = texto;
+  $('aviso').classList.add('visible');
+  clearTimeout(relojAviso);
+  if (!fijo) relojAviso = setTimeout(() => $('aviso').classList.remove('visible'), 2200);
+}
+
+// ---------- Ciclo principal ----------
+let anterior = 0, sobrante = 0, cuadro = 0;
+
+function pasoFisico() {
+  if (arrastre) moverArrastrado(PASO);
+  if (!fisicaActiva) return !!arrastre;
+  mundo.step();
+  let movimiento = false;
+  for (const b of bloques) {
+    if (b.quitado || b.cuerpo.isSleeping()) continue;
+    movimiento = true;
+    b.malla.position.copy(b.cuerpo.translation());
+    b.malla.quaternion.copy(b.cuerpo.rotation());
+  }
+  return movimiento;
+}
+
+function avanzar(dt) {
+  if (animacion) { avanzarAnimacion(dt); redibujar = true; return; }
+  if (arrastre) actualizarArrastre();
+  sobrante = Math.min(sobrante + dt, PASO * 3); // en equipos lentos va mas despacio, sin saltos
+  let movimiento = false;
+  while (sobrante >= PASO) {
+    movimiento = pasoFisico() || movimiento;
+    sobrante -= PASO;
+  }
+  if (movimiento) {
+    redibujar = true;
+    if (++cuadro % 12 === 0) { revisarLugares(); if (arrastre) mostrarGuias(); }
+  }
+}
+
+function ciclo(ahora) {
+  avanzar(Math.min((ahora - anterior) / 1000, 0.1));
+  anterior = ahora;
+  if (vista) {
+    camara.position.lerp(vista.pos, 0.07);
+    control.target.lerp(vista.centro, 0.07);
+    if (camara.position.distanceTo(vista.pos) < 0.05) vista = null;
+  }
+  control.update();
+  if (redibujar) { redibujar = false; render.render(escena, camara); }
+}
+
+function ajustarTamano() {
+  render.setSize(innerWidth, innerHeight, false);
+  camara.aspect = innerWidth / innerHeight;
+  camara.fov = camara.aspect < 1 ? 62 : 42;
+  camara.updateProjectionMatrix();
+  redibujar = true;
+}
+addEventListener('resize', ajustarTamano);
+
+// ---------- Menu y carga de modelos ----------
+async function pedir(ruta) {
+  const respuesta = await fetch(ruta);
+  if (!respuesta.ok) throw new Error(`El servidor respondió ${respuesta.status}`);
+  return respuesta.json();
+}
+
+function vaciarEscena() {
+  soltar();
+  seleccionar(null);
+  animacion = null;
+  bloques.forEach((b, i) => {
+    escena.remove(b.malla, lugares[i].guia);
+    b.malla.material.dispose();
+    mundo.removeRigidBody(b.cuerpo);
+  });
+  bloques = [];
+  lugares = [];
+  historial.length = 0;
+  $('deshacer').disabled = true;
+  mostrarQuitados();
+}
+
+let cargaActual = 0; // si se eligen dos modelos seguidos, solo cuenta el ultimo
+
+async function cargarModelo(id) {
+  const carga = ++cargaActual;
+  avisar('Cargando…', true);
+  try {
+    const modelo = await pedir(`/api/modelos/${encodeURIComponent(id)}`);
+    if (carga !== cargaActual) return;
+    vaciarEscena();
+    modelo.bloques.forEach(crearBloque);
+    $('titulo').textContent = modelo.nombre;
+    $('total').textContent = lugares.length;
+    $('estado').hidden = false;
+    $('menu-ayuda').hidden = true;
+    for (const boton of ['armar', 'desarmar', 'fisica']) $(boton).disabled = false;
+    for (const boton of $('menu-lista').querySelectorAll('button')) {
+      boton.setAttribute('aria-current', boton.dataset.modelo === id);
+    }
+    revisarLugares();
+    vista = VISTAS.modelo;
+    redibujar = true;
+    $('aviso').classList.remove('visible');
+  } catch (error) {
+    console.error(error);
+    if (carga === cargaActual) avisar(`No se pudo cargar el modelo: ${error.message}`, true);
+  }
+}
+
+function mostrarMenu(categorias) {
+  $('menu-lista').replaceChildren(...categorias.map(({ nombre, modelos }) => {
+    const grupo = document.createElement('details');
+    grupo.open = true;
+    const titulo = document.createElement('summary');
+    titulo.textContent = nombre;
+    grupo.append(titulo, ...modelos.map((m) => {
+      const boton = document.createElement('button');
+      boton.textContent = m.nombre;
+      boton.dataset.modelo = m.id;
+      boton.onclick = () => cargarModelo(m.id);
+      return boton;
+    }));
+    return grupo;
+  }));
+}
+
+async function iniciar() {
+  const [categorias, m] = await Promise.all([pedir('/api/modelos'), crearMundo()]);
+  mundo = m;
+  mostrarMenu(categorias);
+  ajustarTamano();
+  $('aviso').classList.remove('visible');
+  render.setAnimationLoop(ciclo);
+  // Acceso desde la consola del navegador, util para pruebas.
+  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares,
+    get bloques() { return bloques; }, get lugares() { return lugares; } };
+}
+
+avisar('Cargando…', true);
+iniciar().catch((error) => {
+  console.error(error);
+  avisar(`No se pudo iniciar: ${error.message}`, true);
+});
