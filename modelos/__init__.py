@@ -5,7 +5,7 @@ misma estructura que casa.py (bloques sueltos) o case.py (piezas que se fijan un
 otras) y anotalo en su categoria. El menu se arma solo. Un modelo con "partes" muestra
 un submenu con una opcion por parte.
 """
-from . import casa, case, computadora, crux
+from . import casa, case, computadora, crux, hness
 
 CATEGORIAS = [
     {"nombre": "Edificios", "modelos": [
@@ -17,6 +17,7 @@ CATEGORIAS = [
     ]},
     {"nombre": "Vehículos", "modelos": [
         {"id": "yamaha-crux", "nombre": "Motocicleta Yamaha Crux 110 (2022)", "partes": crux.PARTES},
+        {"id": "honda-hness", "nombre": "Motocicleta Honda H'ness CB350 (2025)", "partes": hness.PARTES},
     ]},
 ]
 

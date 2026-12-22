@@ -43,8 +43,12 @@ export function crearCuerpo(mundo, datos, pos, quat) {
   return { cuerpo, colision: { setSensor: (si) => cajas.forEach((c) => c.setSensor(si)) } };
 }
 
-// Atornilla la pieza en su lugar o la suelta. Un cable conectado no choca con nada.
-export function fijarCuerpo({ cuerpo, colision, datos, fijo }) {
-  cuerpo.setBodyType(fijo ? RAPIER.RigidBodyType.Fixed : RAPIER.RigidBodyType.Dynamic, true);
+// Un cable conectado no choca con nada.
+export function conectarCuerpo({ colision, datos, fijo }) {
   colision.setSensor(fijo && datos.dibujo === 'cable');
+}
+
+// Deja el cuerpo clavado en su sitio, o libre para que la fisica lo mueva.
+export function inmovilizar(cuerpo, si) {
+  if (cuerpo.isFixed() !== si) cuerpo.setBodyType(si ? RAPIER.RigidBodyType.Fixed : RAPIER.RigidBodyType.Dynamic, true);
 }
