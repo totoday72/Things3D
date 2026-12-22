@@ -132,8 +132,8 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
   Dominicana. El azul y el negro siguen fotos. Del rojo solo se confirmó el nombre de fábrica
   (Deep Red Metallic K); sus calcomanías son las del azul.
 - H'ness: las ocho combinaciones de 2025, según BikeDekho, Rushlane y 91Wheels, y el rojo con
-  guardabarros gris de la foto de referencia, anterior a esa lista. La forma de las franjas del
-  tanque de la DLX Pro Chrome es aproximada.
+  guardabarros gris de la foto de referencia, anterior a esa lista. Las franjas de la DLX Pro
+  Chrome siguen las fotos de Rushlane.
 - Apache: los cinco esquemas de 2018 y cuatro colores mate de 2016, según BikeDekho, BikeWale y
   Motoroids. Solo la negra mate sigue una foto; en las demás, el reparto de los colores entre
   los paneles es aproximado.

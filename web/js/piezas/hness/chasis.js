@@ -216,26 +216,27 @@ const corte = (x) => {
 };
 // Distancia del centro a la superficie del tanque en (x, y): para pegar el rotulo.
 const piso = (x, y) => { const [, c, w, a, b] = corte(x), h = Math.abs(y - c) / (y > c ? a : b); return w / 2 * Math.max(0, 1 - h ** EXP) ** (1 / EXP); };
-// Franjas pintadas del tanque: solo las lleva la version DLX Pro Chrome.
-const FX = [-16, 33], FV = [0.02, 0.66];       // zona: largo, y alto como fraccion de la seccion
-const franjas = () => impreso('hness-franjas', 2048, 512, (c, w, h) => {
-  const tonos = tinta('franjas', null);
-  if (!tonos) return;
-  const Y = (v) => h * (1 - (v - FV[0]) / (FV[1] - FV[0]));
-  let v = 0.36;
-  tonos.forEach((color, i) => { // se angostan hacia el asiento
-    const alto = 0.09 - i * 0.012;
-    c.fillStyle = color; c.beginPath(); c.moveTo(w * 0.05, Y(0.3 + i * 0.03));
-    c.bezierCurveTo(w * 0.3, Y(v), w * 0.6, Y(v), w * 0.97, Y(v));
-    c.lineTo(w * 0.97, Y(v + alto)); c.bezierCurveTo(w * 0.6, Y(v + alto), w * 0.3, Y(v + alto), w * 0.05, Y(0.32 + i * 0.03)); c.fill();
-    v += alto + 0.02;
-  });
-}, { repintable: true, transparent: true, metalness: 0.3, roughness: 0.3, alphaTest: 0.05, side: THREE.DoubleSide });
+// Franjas pintadas del tanque: solo las lleva la version DLX Pro Chrome. Forman una C abierta en
+// el emblema y se afinan hacia el asiento. Curvas en (x, altura): x en centimetros y la altura
+// de -1 (fondo del tanque) a 1 (lomo). k: 0 en el borde de afuera y 1 en el de adentro.
+const FX = [-16, 29], FV = [-0.92, 0.92];
+const CURVAS = [
+  (k) => [[26.7 - 7 * k, 0.22], [25.6 - 6 * k, 0.5 - 0.05 * k], [22 - 4 * k, 0.72 - 0.14 * k], [14 - 3 * k, 0.7 - 0.13 * k], [4, 0.67 - 0.08 * k], [-2, 0.56], [-7, 0.42]],
+  (k) => [[26.7 - 7 * k, -0.46], [25 - 6 * k, -0.64], [20 - 3 * k, -0.84 + 0.12 * k], [13 - 3 * k, -0.86 + 0.12 * k], [3, -0.88 + 0.07 * k], [-6, -0.86], [-14, -0.8]]];
+const franjas = () => impreso('hness-franjas', 2048, 1024, (c, w, h) => {
+  const P = ([x, v]) => [w * (x - FX[0]) / (FX[1] - FX[0]), h * (FV[1] - v) / (FV[1] - FV[0])];
+  const seguir = (pts) => { for (let i = 1; i < pts.length; i += 3) c.bezierCurveTo(...P(pts[i]), ...P(pts[i + 1]), ...P(pts[i + 2])); };
+  for (const curva of CURVAS) for (const [color, k] of tinta('franjas', [])) { // cada color cubre hasta el borde de adentro
+    c.fillStyle = color; c.beginPath(); c.moveTo(...P(curva(k)[0])); seguir(curva(k));
+    const vuelta = curva(1).reverse();
+    c.lineTo(...P(vuelta[0])); seguir(vuelta); c.fill();
+  }
+}, { repintable: true, transparent: true, metalness: 0.2, roughness: 0.3, alphaTest: 0.05, side: THREE.DoubleSide });
 function laminaFranjas(s) {
-  const g = new THREE.PlaneGeometry(1, 1, 60, 16), p = g.attributes.position, u = g.attributes.uv;
+  const g = new THREE.PlaneGeometry(1, 1, 60, 40), p = g.attributes.position, u = g.attributes.uv;
   for (let i = 0; i < p.count; i++) {
-    const k = p.getX(i) + 0.5, v = p.getY(i) + 0.5, x = FX[0] + (FX[1] - FX[0]) * k, [, c, , a] = corte(x);
-    const y = c + a * (FV[0] + (FV[1] - FV[0]) * v);
+    const k = p.getX(i) + 0.5, v = p.getY(i) + 0.5, x = FX[0] + (FX[1] - FX[0]) * k, [, c, , a, b] = corte(x);
+    const alto = FV[0] + (FV[1] - FV[0]) * v, y = c + alto * (alto > 0 ? a : b);
     p.setXYZ(i, x, y, s * (piso(x, y) + 0.1));
     u.setXY(i, k, v);
   }
