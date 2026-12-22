@@ -26,6 +26,9 @@ h1, h2, p, dl, dd { margin: 0; }
 #menu summary:focus-visible { outline: 3px solid #2d7dd2; outline-offset: 2px; }
 #menu details button { display: block; width: 100%; text-align: left; margin-top: 6px; }
 #menu details button[aria-current="true"] { border-color: var(--verde); background: #e6f1ea; font-weight: 600; }
+#menu .submenu { margin-top: 6px; }
+#menu .submenu summary { border: 1px solid var(--linea); border-radius: 6px; padding: 8px 12px; background: #fff; }
+#menu .submenu button { width: calc(100% - 12px); margin-left: 12px; padding: 7px 12px; font-size: 13px; }
 #estado h2 { font-size: 16px; line-height: 1.2; margin-bottom: 4px; }
 #estado strong { font-variant-numeric: tabular-nums; }
 #barra { height: 6px; margin-top: 10px; border-radius: 3px; background: var(--linea); overflow: hidden; }
@@ -44,8 +47,11 @@ h1, h2, p, dl, dd { margin: 0; }
 #ficha h3 { font-size: 13px; color: var(--verde); margin: 12px 0 2px; }
 #ficha-abrir { width: 100%; margin-top: 14px; background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 600; }
 
+#ficha-cerca { width: 100%; margin-top: 14px; }
+
 #piezas summary { font-weight: 600; cursor: pointer; }
 #piezas-lista { margin: 8px -8px -6px; max-height: max(150px, calc(100vh - 550px)); overflow-y: auto; }
+#piezas-lista h3 { font-size: 12px; color: var(--tenue); margin: 10px 8px 2px; }
 #piezas-lista button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; padding: 4px 8px; text-align: left; font-size: 13px; line-height: 1.3; background: none; border-color: transparent; }
 #piezas-lista button[aria-pressed="true"] { background: #f6e7c8; }
 #piezas-lista span { color: var(--teja); font-size: 12px; }

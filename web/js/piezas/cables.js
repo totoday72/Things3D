@@ -15,6 +15,11 @@ const ESTILOS = {
   poder: { hilos: [M.negro], filas: 1, r: 0.42, paso: 0, punta: [2.6, 2, 3.4, M.negro] },
   hdmi: { hilos: [M.negro], filas: 1, r: 0.34, paso: 0, punta: [2.1, 1.1, 3.4, M.negro], metal: [1.4, 0.45] },
   usb: { hilos: [M.negro], filas: 1, r: 0.2, paso: 0, punta: [1.6, 0.8, 2.6, M.negro], metal: [1.2, 0.45] },
+  // Motocicleta. ramal: radio de los ramales que salen del tronco.
+  control: { hilos: [M.negro], filas: 1, r: 0.3, paso: 0, punta: [0.8, 0.8, 2, M.niquel] },
+  manguera: { hilos: [M.negroMate], filas: 1, r: 0.48, paso: 0, punta: [1.3, 1.3, 0.7, M.acero] },
+  tierra: { hilos: [M.negro], filas: 1, r: 0.32, paso: 0, punta: [1.3, 0.4, 1.8, M.niquel] },
+  arnes: { hilos: [M.negroMate], filas: 1, r: 0.8, ramal: 0.34, paso: 0, punta: [2.6, 1.5, 2.2, M.blanco] },
   audio: { hilos: [M.negro], filas: 1, r: 0.17, paso: 0, punta: [0.9, 0.9, 2, M.verde], metal: [0.35, 0.35] },
 };
 
@@ -74,7 +79,7 @@ export function cablePuesto(datos, escala) {
   ramales(datos.ruta).forEach((r, i) => {
     const c = r.map((p) => V(p).sub(origen));
     const a = r.map(abertura);
-    mazo(d, e, c, a, r.length * 9);
+    mazo(d, i && e.ramal ? { ...e, r: e.ramal } : e, c, a, r.length * 9);
     if (datos.estilo === 'sataPoder') { // un conector en cada equipo
       const x = new THREE.Vector3(1, 0, 0);
       for (const k of [4, 6, 7]) {
