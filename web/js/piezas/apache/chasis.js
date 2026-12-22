@@ -2,12 +2,15 @@
 // de aceite y escape de la Apache RTR 200 4V. Coordenadas de la moto completa, salvo que se indique.
 import * as THREE from 'three';
 import { contorno, rect, circulo, hueco, conHuecos, polar, anillo, rad } from './../moto/forma.js';
+import { tinta } from './../pintura.js';
 import { entre } from './../hness/chasis.js';
 import { Moto, A, TRAS, PIVOTE, AMORT, deDir, lados, orden, lado, superficie, rotulo } from './medidas.js';
 
 const tubo = (d, pts, r, m = A.cuadro) => d.tubo(m, pts, r, pts.length * 9, 16);
 const redonda = () => { const d = new Moto(); d.redonda = true; return d; };
-const ROJO = '#d2121b', GRIS = '#4a4d52', PLATA = '#d6d9dc';
+// Colores de las calcomanias, segun la version.
+const acento = () => tinta('acento', '#d2121b'), sombra = () => tinta('sombra', '#17181a'), gris = () => tinta('gris', '#4a4d52'), clara = () => tinta('clara', '#e8eaec');
+const realce = () => tinta('realce', acento()); // lo que va sobre cubiertas siempre negras
 
 // ---------- Chasis ----------
 export function aChasis() { // doble cuna partida
@@ -185,7 +188,7 @@ const corte = (x) => { const i = Math.max(1, SECC.findIndex((t) => t[0] >= x)), 
 const pisoTanque = (x, y) => { const [, c, w, a, b] = corte(x), h = Math.min(1, Math.abs(y - c) / (y > c ? a : b)); return w / 2 * (1 - h ** EXP) ** (1 / EXP); };
 export function aTanque() {
   const d = new Moto(), tunel = (x) => 78.6 + Math.max(0, x + 4) * 0.115;
-  d.piel(A.negroMateP, SECC.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, EXP, 72).map(([, v, z], i) => [x, Math.abs(i - 54) <= 5 ? Math.max(v, Math.min(tunel(x), y + a * 0.5)) : v, z])));
+  d.piel(A.cuerpo, SECC.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, EXP, 72).map(([, v, z], i) => [x, Math.abs(i - 54) <= 5 ? Math.max(v, Math.min(tunel(x), y + a * 0.5)) : v, z])));
   d.caja(A.cuadro, [4.6, 0.5, 6], [-16.6, 80, 0]);
   d.cajas = [[8, 86, 10, 42, 18, 9], [8, 86, -10, 42, 18, 9], [6, 92, 0, 36, 9, 14]];
   return d;
@@ -218,7 +221,7 @@ export function aLogoCaballo(s) { // caballo plateado de TVS
   const d = new Moto(), C = [2.6, 93.4], W = 6.4, zona = [C[0] - W / 2, C[1] - W * 0.34, C[0] + W / 2, C[1] + W * 0.34];
   const m = rotulo('caballo', s, zona, (r) => {
     const p = [[-2.9, -0.5], [-2.2, -0.1], [-1.5, 0.7], [-0.4, 0.9], [0.6, 0.9], [1.2, 1.5], [1.7, 1.8], [2.1, 1.7], [2.8, 1.2], [2.6, 0.9], [2, 1], [1.7, 0.5], [2.1, -0.1], [2.9, 0], [2.7, -0.4], [1.8, -0.5], [1.2, -0.1], [0.5, -0.4], [-0.3, -0.3], [-1, -0.4], [-1.3, -1.1], [-2.2, -1.5], [-2.3, -1.2], [-1.7, -0.9], [-1.6, -0.2], [-2.2, -0.7]];
-    r.poli('#e8eaec', p.map(([x, y]) => [C[0] + x, C[1] + y]));
+    r.poli(clara(), p.map(([x, y]) => [C[0] + x, C[1] + y]));
   }, 60);
   return pegar(d, m, zona, s);
 }
@@ -230,7 +233,7 @@ function pegar(d, m, [x0, y0, x1, y1], s, fuera = 0.1) { // lamina pegada a la c
 }
 export function aCalcaRTR(s) {
   const z = [-7, 80.6, 14.6, 92];
-  return pegar(new Moto(), rotulo('rtr', s, z, (r) => r.letra('RTR', [3.8, 86.4], 8.6, ROJO, { fuente: '"Arial Black", Arial, sans-serif', hueca: 0.34, ancho: 17, giro: -5 }), 40), z, s);
+  return pegar(new Moto(), rotulo('rtr', s, z, (r) => r.letra('RTR', [3.8, 86.4], 8.6, acento(), { fuente: '"Arial Black", Arial, sans-serif', hueca: 0.34, ancho: 17, giro: -5 }), 40), z, s);
 }
 
 // ---------- Cubiertas del tanque ----------
@@ -242,17 +245,17 @@ export const COSTADO = [
   [[26.6, 67.4, 15], [29.6, 66.8, 15.8], [33.4, 66, 15.9], [36.8, 65.4, 15.2], [39.2, 64.8, 14]],
   [[30.6, 60.8, 13.4], [32.2, 60, 13.7], [34.2, 59.4, 13.7], [35.8, 59, 13.4], [37.2, 58.6, 12.8]]];
 export function aCubiertaCostado(s) {
-  const d = new Moto().manto(A.negroMateP, COSTADO, s);
+  const d = new Moto().manto(A.cuerpo, COSTADO, s);
   d.cajas = [[27, 84, s * 14, 26, 22, 9], [34, 66, s * 14, 10, 14, 4]];
   return d;
 }
 export function aCalcaCostado(s) { // franjas rojas y grises
   const z = [6, 57, 43, 100];
   return new Moto().calcomania(rotulo('costado', s, z, (r) => {
-    r.poli(ROJO, [[10, 99], [16.6, 99], [26, 84.5], [33, 72], [38.6, 57], [30, 57], [28.4, 66], [22, 77], [16, 88]]);
-    r.poli('#17181a', [[14.4, 99], [15.6, 99], [24.4, 85.6], [31, 74], [30.4, 73.6], [23, 86]]);
-    r.poli(GRIS, [[18, 99], [27, 98], [33, 88], [37, 74], [38.6, 62], [33.6, 73.4], [27, 85.6]]);
-    r.letra('4V', [35.6, 86], 3, PLATA, { giro: -14 });
+    r.poli(acento(), [[10, 99], [16.6, 99], [26, 84.5], [33, 72], [38.6, 57], [30, 57], [28.4, 66], [22, 77], [16, 88]]);
+    r.poli(sombra(), [[14.4, 99], [15.6, 99], [24.4, 85.6], [31, 74], [30.4, 73.6], [23, 86]]);
+    r.poli(gris(), [[18, 99], [27, 98], [33, 88], [37, 74], [38.6, 62], [33.6, 73.4], [27, 85.6]]);
+    r.letra('4V', [35.6, 86], 3, clara(), { giro: -14 });
   }), COSTADO, s, z);
 }
 const enc = (filas, dz, k = 0) => filas.map((f) => f.map(([x, y, z], i) => [x + (i === 0 ? k : i === f.length - 1 ? -k : 0), y, z + dz]));
@@ -274,7 +277,7 @@ export function aCalcaApache(s) {
   const z = [-33, 60, 3, 78];
   return new Moto().calcomania(rotulo('apache', s, z, (r) => {
     r.letra('Apache', [-16, 69], 6.2, '#eceef0', { fuente: '"Brush Script MT", "Segoe Script", cursive', peso: 'italic 700', ancho: 19, giro: -12 });
-    r.linea(ROJO, 0.4, [[-26.6, 64.6], [-14, 62.4], [-5, 59.4]]);
+    r.linea(realce(), 0.4, [[-26.6, 64.6], [-14, 62.4], [-5, 59.4]]);
   }), TAPA_LAT, s, z);
 }
 export function aRejillaTapa(s) { // malla de ventilacion, arriba de la tapa lateral
@@ -294,16 +297,16 @@ const COLA = [
   [[-86.6, 92.8, 4.6], [-73, 88.6, 10.6], [-58, 83.4, 13.2], [-44, 78.6, 13.8], [-29, 75.4, 12.8]],
   [[-85, 90.4, 4.2], [-72, 85.4, 9.8], [-58, 79.6, 12.4], [-45, 74.4, 13.2], [-30, 71.4, 13]],
   [[-81, 89, 2.6], [-70, 83, 7.4], [-58, 77, 10.4], [-46, 71.4, 12], [-33, 67.6, 12.4]]];
-export function aCola(s) { const d = new Moto().manto(A.negroP, COLA, s); d.cajas = [[-58, 82, s * 11, 54, 12, 5]]; return d; }
+export function aCola(s) { const d = new Moto().manto(A.cola, COLA, s); d.cajas = [[-58, 82, s * 11, 54, 12, 5]]; return d; }
 export function aCalcaCola(s, parte) {
   const z = [-88, 66, -28, 97];
   return new Moto().calcomania(rotulo(`cola-${parte}`, s, z, (r) => {
-    if (parte === 'inf') r.poli(ROJO, [[-76, 87.4], [-58, 80.4], [-44, 75], [-31, 71.8], [-31, 67], [-46, 71.6], [-58, 77.4]]);
-    else { r.letra('RTR', [-74, 90.6], 2.6, '#e8eaec', { giro: -18 }); r.letra('200', [-66.4, 88], 2.6, ROJO, { giro: -18 }); r.linea(ROJO, 0.35, [[-58, 87], [-44, 82], [-34, 79]]); }
+    if (parte === 'inf') r.poli(acento(), [[-76, 87.4], [-58, 80.4], [-44, 75], [-31, 71.8], [-31, 67], [-46, 71.6], [-58, 77.4]]);
+    else { r.letra('RTR', [-74, 90.6], 2.6, clara(), { giro: -18 }); r.letra('200', [-66.4, 88], 2.6, acento(), { giro: -18 }); r.linea(acento(), 0.35, [[-58, 87], [-44, 82], [-34, 79]]); }
   }), COLA, s, z);
 }
 export function aColaCentral() { // une los dos costados detras del sillin
-  return new Moto().piel(A.negroP, [[-87.6, 93.4, 6, 1.2, 1.6], [-86, 94, 8, 1.8, 2.4], [-80, 94, 13, 1.8, 2.4], [-73.6, 92.6, 16, 1.4, 2]].map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 3.4, 40)));
+  return new Moto().piel(A.cola, [[-87.6, 93.4, 6, 1.2, 1.6], [-86, 94, 8, 1.8, 2.4], [-80, 94, 13, 1.8, 2.4], [-73.6, 92.6, 16, 1.4, 2]].map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 3.4, 40)));
 }
 export function aRejillaCola(s) { const d = new Moto(); for (let i = 0; i < 5; i++) d.suave(A.negroMate, [4.6, 0.5, 0.5], [-63 + i * 3.1, 80.7 - i * 1.15, s * (12.4 + i * 0.16)], 0.15, [0, 0, -20]); return d; }
 export function aAgarradera() {
@@ -382,7 +385,7 @@ export function aQuilla(s) { // cubierta de abajo del motor
 }
 export function aCalcaQuilla(s) {
   const z = [-13, 15, 36, 44], filas = QUILLA.map((f) => f.map(([x, y, w], i) => [x, y, w + (s > 0 && i < 4 ? 3.2 : 0)]));
-  return new Moto().calcomania(rotulo('quilla', s, z, (r) => { r.poli(ROJO, [[-8, 20], [6, 19.2], [18, 21.4], [28, 26.4], [34.4, 32], [32.4, 25], [24, 19], [14, 16.4], [2, 16], [-9, 16.8]]); r.letra('ART', [19.6, 25.4], 2.4, '#e8eaec', { giro: 16 }); }), filas, s, z);
+  return new Moto().calcomania(rotulo('quilla', s, z, (r) => { r.poli(realce(), [[-8, 20], [6, 19.2], [18, 21.4], [28, 26.4], [34.4, 32], [32.4, 25], [24, 19], [14, 16.4], [2, 16], [-9, 16.8]]); r.letra('ART', [19.6, 25.4], 2.4, '#e8eaec', { giro: 16 }); }), filas, s, z);
 }
 export function aQuillaCentral() { return new Moto().piel(A.plastico, [[-9, 17.2, 19], [2, 16.4, 20], [14, 16.8, 20], [25, 20.4, 17], [31, 26, 12]].map(([x, y, w]) => anillo(x, y, w, 0.4, 0.4, 5, 32))); }
 export function aDefensa() { // barra que protege el motor si la moto se cae

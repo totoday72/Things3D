@@ -244,7 +244,7 @@ pieza("resorteChapa", "Resorte de la cerradura", "hResorteChapa", S, ("Lámina e
 pieza("placaChapa", "Placa de la cerradura", "hPlacaMontaje", S, ("Lámina de acero.", "Es donde engancha la cerradura.", "Va en el cuadro."), ["cuadro"], C, (3, 2.4), pos=(-24, 54.4, 11.8))
 pieza("collarTapa", "Collarín de la tapa", "hAnillo", S, (COLLAR, "Da un apoyo firme a la tapa.", "Va en el punto de abajo."), ["cuadro"], C, ("zinc", 0.8, 0.52, 1), pos=(-29, 55, 11.9))
 for i, (s, _, lado) in enumerate(DER_IZQ, 1):
-    pieza(f"tapaLat{i}", f"Tapa lateral {lado}", "hTapaLateral", S, ("Panel de plástico pintado de rojo.", "Cubre el filtro de aire y la batería.", f"Va bajo el asiento, del lado {lado[:-1]}o."),
+    pieza(f"tapaLat{i}", f"Tapa lateral {lado}", "hTapaLateral", S, ("Panel de plástico pintado del color de la moto.", "Cubre el filtro de aire y la batería.", f"Va bajo el asiento, del lado {lado[:-1]}o."),
           ["cuadro"] + (["gromTapaA", "gromTapaB", "tapaInterior"] if s > 0 else ["gromTapa1", "gromTapa2"]), C, (s,))
     pieza(f"insignia{i}", f"Insignia H'ness {lado}", "hInsignia", S, ("Placa cromada con el nombre del modelo.", "Identifica la moto: H'ness CB350.", "Va al centro de la tapa lateral."), [f"tapaLat{i}"], C, (s,),
           pos=(-35.6, 64.4, s * 16.3), giro=(0, 0, 0))

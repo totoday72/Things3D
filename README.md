@@ -26,6 +26,10 @@ Modelos incluidos:
   (167), la parte trasera (107) o el chasis (241). Sigue el catálogo de repuestos de la
   versión con carburador; ver *Fuentes de la Apache*.
 
+Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
+Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
+cualquier momento, sin perder lo armado.
+
 En la computadora y las motocicletas, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
 
@@ -54,17 +58,23 @@ El botón *Ver de cerca* de las motocicletas acerca la vista a la pieza seleccio
 | --- | --- | --- |
 | ![Moto completa](docs/imagenes/crux.jpg) | ![Motor](docs/imagenes/crux-motor.jpg) | ![Sistema eléctrico](docs/imagenes/crux-electrico.jpg) |
 
+![Colores de la Crux](docs/imagenes/colores-crux.jpg)
+
 ### Honda H'ness CB350
 
 | Lado izquierdo | Motor abierto |
 | --- | --- |
 | ![Lado izquierdo](docs/imagenes/hness-izquierda.jpg) | ![Motor abierto](docs/imagenes/hness-motor.jpg) |
 
+![Colores de la H'ness](docs/imagenes/colores-hness.jpg)
+
 ### TVS Apache RTR 200 4V
 
 | Lado derecho | Lado izquierdo | Motor abierto |
 | --- | --- | --- |
 | ![Lado derecho](docs/imagenes/apache.jpg) | ![Lado izquierdo](docs/imagenes/apache-izquierda.jpg) | ![Motor abierto](docs/imagenes/apache-motor.jpg) |
+
+![Colores de la Apache](docs/imagenes/colores-apache.jpg)
 
 ### Armar por pasos
 
@@ -111,6 +121,23 @@ El menú se actualiza solo al reiniciar el programa.
 - `app.py`: servidor web (Flask y Waitress).
 - `modelos/`: definición de los modelos y sus categorías.
 - `web/`: interfaz; el dibujo usa Three.js y la física Rapier, ambos incluidos en `web/lib/`.
+
+Para darle colores a una moto, agrega un `colores.py` como el de `modelos/crux/` y pasa su lista
+en `colores`, dentro de `CATEGORIAS`. Los materiales que cambian se registran con `pintable()` y
+los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/pintura.js`.
+
+## Fuentes de los colores
+
+- Crux: azul, rojo y negro, según los distribuidores de Yamaha en Honduras y República
+  Dominicana. El azul y el negro siguen fotos. Del rojo solo se confirmó el nombre de fábrica
+  (Deep Red Metallic K); sus calcomanías son las del azul.
+- H'ness: las ocho combinaciones de 2025, según BikeDekho, Rushlane y 91Wheels, más el
+  rojo y el verde mate con guardabarros gris de las fotos de referencia, anteriores a esa
+  lista. Las franjas de la DLX Pro Chrome siguen las fotos de Rushlane.
+- Apache: los cinco esquemas de 2018 y cuatro colores mate de 2016, según BikeDekho, BikeWale y
+  Motoroids. Solo la negra mate sigue una foto; en las demás, el reparto de los colores entre
+  los paneles es aproximado.
+- Los tonos exactos son aproximados: los fabricantes no publican sus códigos de pintura.
 
 ## Fuentes de la H'ness
 

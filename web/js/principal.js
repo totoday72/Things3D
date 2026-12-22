@@ -5,6 +5,7 @@ import { RoomEnvironment } from './../lib/addons/RoomEnvironment.js';
 import { crearMundo, crearCuerpo, conectarCuerpo, inmovilizar, PASO } from './fisica.js';
 import { COLORES, claveForma, geometriaDe, materialDe } from './bloques.js';
 import { dibujarEntorno, dibujarPieza, giroDe, guiaDe, liberar } from './piezas/index.js';
+import { aplicarVariante } from './piezas/pintura.js';
 
 const $ = (id) => document.getElementById(id);
 const EJE_Y = new THREE.Vector3(0, 1, 0);
@@ -1047,6 +1048,41 @@ function vaciarEscena() {
 const vistasDe = (v) => Object.fromEntries(Object.entries(v).map(([k, { pos, centro }]) =>
   [k, { pos: new THREE.Vector3(...pos), centro: new THREE.Vector3(...centro) }]));
 
+// ---------- Color de las motocicletas ----------
+const motoDe = new Map();      // id de cada parte -> motocicleta del menu
+const colorDe = new Map();     // motocicleta -> color elegido
+
+const pintar = () => { aplicarVariante(colorDe.get(motoDe.get(modelo.id)), escena); redibujar = true; };
+
+// Botones con los colores de la moto. El cambio se ve al momento, sin perder lo armado.
+function selectorColor(moto) {
+  const caja = document.createElement('fieldset');
+  caja.className = 'colores';
+  const titulo = document.createElement('legend');
+  titulo.textContent = 'Elige el color';
+  const muestras = document.createElement('div');
+  const texto = document.createElement('p');
+  const nombre = document.createElement('strong');
+  const detalle = document.createElement('span');
+  texto.append(nombre, ' ', detalle);
+  const elegir = (v) => {
+    colorDe.set(moto, v);
+    nombre.textContent = `${v.nombre}.`;
+    detalle.textContent = v.detalle;
+  };
+  muestras.append(...moto.colores.map((v, i) => {
+    const opcion = document.createElement('input');
+    Object.assign(opcion, { type: 'radio', name: `color-${moto.id}`, value: v.id, title: v.nombre, checked: i === 0 });
+    opcion.setAttribute('aria-label', v.nombre);
+    opcion.style.background = `linear-gradient(135deg, ${v.muestra[0]} 58%, ${v.muestra[1]} 58%)`;
+    opcion.onchange = () => { elegir(v); if (modelo && motoDe.get(modelo.id) === moto) pintar(); };
+    return opcion;
+  }));
+  elegir(moto.colores[0]);
+  caja.append(titulo, muestras, texto);
+  return caja;
+}
+
 let cargaActual = 0; // si se eligen dos modelos seguidos, solo cuenta el ultimo
 
 async function cargarModelo(id) {
@@ -1060,6 +1096,7 @@ async function cargarModelo(id) {
     if (carga !== cargaActual) return;
     vaciarEscena();
     modelo = { ...nuevo, id };
+    pintar();
     ponerAmbiente(!!modelo.montaje);
     vistas = modelo.vistas ? vistasDe(modelo.vistas) : VISTAS_CASA;
     let interior = null;
@@ -1119,7 +1156,8 @@ function mostrarMenu(categorias) {
         sub.className = 'submenu';
         const s = document.createElement('summary');
         s.textContent = m.nombre;
-        sub.append(s, ...m.partes.map(opcion));
+        m.partes.forEach((p) => motoDe.set(p.id, m));
+        sub.append(s, ...(m.colores.length ? [selectorColor(m)] : []), ...m.partes.map(opcion));
         return sub;
       }
       const boton = document.createElement('button');
