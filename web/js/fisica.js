@@ -28,7 +28,19 @@ export function crearCuerpo(mundo, datos, pos, quat) {
     ? RAPIER.ColliderDesc.convexHull(new Float32Array([
       -x, -hy, -z, x, -hy, -z, -x, -hy, z, x, -hy, z, -x, hy, -z, x, hy, -z]))
     : RAPIER.ColliderDesc.cuboid(x, hy, z);
-  const colision = mundo.createCollider(
-    forma.setDensity(datos.densidad).setFriction(0.75).setRestitution(0.02), cuerpo);
-  return { cuerpo, colision };
+  const crear = (f) => mundo.createCollider(
+    f.setDensity(datos.densidad).setFriction(0.75).setRestitution(0.02), cuerpo);
+  if (!datos.info) return { cuerpo, colision: crear(forma) };
+
+  // Pieza de un montaje: puede ser hueca (varias cajas) y muy delgada.
+  cuerpo.enableCcd(true);
+  const cajas = (datos.cajas ?? [[0, 0, 0, ...datos.dim]]).map(([cx, cy, cz, ...dim]) =>
+    crear(RAPIER.ColliderDesc.cuboid(...dim.map((d) => Math.max(d / 2 - 0.004, 0.01))).setTranslation(cx, cy, cz)));
+  return { cuerpo, colision: { setSensor: (si) => cajas.forEach((c) => c.setSensor(si)) } };
+}
+
+// Atornilla la pieza en su lugar o la suelta. Un cable conectado no choca con nada.
+export function fijarCuerpo({ cuerpo, colision, datos, fijo }) {
+  cuerpo.setBodyType(fijo ? RAPIER.RigidBodyType.Fixed : RAPIER.RigidBodyType.Dynamic, true);
+  colision.setSensor(fijo && datos.dibujo === 'cable');
 }

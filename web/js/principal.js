@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from './../lib/addons/OrbitControls.js';
 import { OBB } from './../lib/addons/OBB.js';
-import { crearMundo, crearCuerpo, PASO } from './fisica.js';
+import { RoomEnvironment } from './../lib/addons/RoomEnvironment.js';
+import { crearMundo, crearCuerpo, fijarCuerpo, PASO } from './fisica.js';
 import { COLORES, claveForma, geometriaDe, materialDe } from './bloques.js';
+import { dibujarPieza, giroDe, guiaDe, liberar } from './piezas/index.js';
 
 const $ = (id) => document.getElementById(id);
 const EJE_Y = new THREE.Vector3(0, 1, 0);
@@ -21,21 +23,23 @@ const escena = new THREE.Scene();
 escena.background = new THREE.Color('#dbe6ea');
 escena.fog = new THREE.Fog('#dbe6ea', 45, 95);
 const camara = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
-const VISTAS = {
+const VISTAS_CASA = {
   modelo: { pos: new THREE.Vector3(10.5, 7.5, 15), centro: new THREE.Vector3(0, 2.6, 0) },
   piezas: { pos: new THREE.Vector3(11, 21, 25), centro: new THREE.Vector3(0, 0, 1) },
 };
-camara.position.copy(VISTAS.modelo.pos);
+let vistas = VISTAS_CASA;
+camara.position.copy(vistas.modelo.pos);
 
 const control = new OrbitControls(camara, lienzo);
-control.target.copy(VISTAS.modelo.centro);
+control.target.copy(vistas.modelo.centro);
 control.maxPolarAngle = Math.PI / 2 - 0.03;
 control.minDistance = 3;
 control.maxDistance = 45;
 control.addEventListener('start', () => { vista = null; });
 control.addEventListener('change', () => { redibujar = true; });
 
-escena.add(new THREE.HemisphereLight('#f4f9ff', '#8b9470', 1.7));
+const cielo = new THREE.HemisphereLight('#f4f9ff', '#8b9470', 1.7);
+escena.add(cielo);
 const sol = new THREE.DirectionalLight('#fff1d6', 2.6);
 sol.position.set(12, 20, 14);
 sol.castShadow = true;
@@ -50,8 +54,30 @@ const suelo = new THREE.Mesh(
 suelo.receiveShadow = true;
 escena.add(suelo);
 
+// Al aire libre para los edificios; un taller con reflejos para las piezas de metal y plastico.
+let reflejos = null;
+function ponerAmbiente(taller) {
+  const fondo = taller ? '#d9dcde' : '#dbe6ea';
+  escena.background.set(fondo);
+  escena.fog.color.set(fondo);
+  suelo.material.color.set(taller ? '#8f979c' : '#a9b98a');
+  if (taller && !reflejos) {
+    const pmrem = new THREE.PMREMGenerator(render);
+    reflejos = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+  }
+  escena.environment = taller ? reflejos : null;
+  escena.environmentIntensity = 0.6;
+  cielo.intensity = taller ? 0.25 : 1.7;
+  sol.color.set(taller ? '#fff6ea' : '#fff1d6');
+  sol.intensity = taller ? 1.6 : 2.6;
+  sol.position.set(taller ? 7 : 12, 20, 14);
+  render.toneMapping = taller ? THREE.NeutralToneMapping : THREE.NoToneMapping;
+}
+
 // ---------- Estado ----------
 let mundo;
+let modelo = null;            // datos del modelo cargado
 let bloques = [];             // piezas que el usuario mueve
 let lugares = [];             // posiciones del modelo armado
 let fisicaActiva = true;
@@ -61,32 +87,70 @@ let animacion = null;
 let vista = null;              // posicion hacia la que viaja la camara
 let redibujar = true;
 const historial = [];
+// Como quedo cada modelo de montaje, para seguir donde se dejo al volver.
+const avances = new Map();
 
 const guiaNormal = new THREE.MeshBasicMaterial({ color: '#2d7dd2', transparent: true, opacity: 0.28, depthWrite: false });
 const guiaActiva = new THREE.MeshBasicMaterial({ color: '#2f9d6b', transparent: true, opacity: 0.6, depthWrite: false });
 
-function crearBloque(datos) {
-  const malla = new THREE.Mesh(geometriaDe(datos), materialDe(datos));
-  malla.castShadow = datos.material !== 'vidrio';
-  malla.receiveShadow = true;
+function crearBloque(datos, interior) {
+  const pieza = modelo.montaje ? dibujarPieza(datos, modelo.escala, interior) : null;
+  const malla = pieza ? new THREE.Group() : new THREE.Mesh(geometriaDe(datos), materialDe(datos));
+  if (pieza) malla.add(pieza.suelto);
+  else { malla.castShadow = datos.material !== 'vidrio'; malla.receiveShadow = true; }
   const pos = new THREE.Vector3(...datos.pos);
-  const quat = new THREE.Quaternion().setFromAxisAngle(EJE_Y, THREE.MathUtils.degToRad(datos.giro));
+  const quat = pieza ? giroDe(datos)
+    : new THREE.Quaternion().setFromAxisAngle(EJE_Y, THREE.MathUtils.degToRad(datos.giro));
   malla.position.copy(pos);
   malla.quaternion.copy(quat);
   escena.add(malla);
 
-  const guia = new THREE.Mesh(malla.geometry, guiaNormal);
+  const guia = new THREE.Mesh(pieza ? guiaDe(datos, modelo.escala) : malla.geometry, guiaNormal);
   guia.position.copy(pos);
   guia.quaternion.copy(quat);
   guia.visible = false;
   escena.add(guia);
 
-  const bloque = { datos, clave: claveForma(datos), malla, quitado: false, ...crearCuerpo(mundo, datos, pos, quat) };
-  const lugar = { id: datos.id, datos, clave: bloque.clave, pos, quat, guia, apoyos: datos.apoyos, ocupante: null };
+  // En un montaje solo son intercambiables las piezas iguales, como las dos RAM.
+  const clave = pieza ? `${datos.dibujo}:${datos.dibujo === 'cable' ? datos.id : datos.dim.join('x')}` : claveForma(datos);
+  const bloque = { datos, clave, malla, pieza, fijo: false, quitado: false, ...crearCuerpo(mundo, datos, pos, quat) };
+  const lugar = { id: datos.id, datos, clave, pos, quat, guia, apoyos: datos.apoyos, despejar: datos.despejar ?? [], ocupante: null };
   malla.userData.bloque = bloque;
   guia.userData.lugar = lugar;
   bloques.push(bloque);
   lugares.push(lugar);
+}
+
+// En un montaje, cada pieza colocada queda atornillada o enchufada mientras siga puesto
+// aquello que la sostiene. Si le falta, se suelta y cae.
+function fijarPiezas() {
+  if (!modelo?.montaje) return;
+  const firmes = new Set();
+  let cambio = true;
+  while (cambio) {
+    cambio = false;
+    for (const l of lugares) {
+      if (l.ocupante && !firmes.has(l.id) && l.apoyos.every((id) => firmes.has(id))) { firmes.add(l.id); cambio = true; }
+    }
+  }
+  const lugarDe = new Map(lugares.filter((l) => firmes.has(l.id)).map((l) => [l.ocupante, l]));
+  for (const b of bloques) ponerFijo(b, lugarDe.get(b));
+  mostrarPiezas();
+  const monitor = bloques.find((b) => b.pieza.suelto.userData.encender);
+  if (monitor) monitor.pieza.suelto.userData.encender(firmes.size === lugares.length && !faltanEnCase());
+  redibujar = true;
+}
+
+function ponerFijo(b, lugar) {
+  if (b.fijo === !!lugar) return;
+  b.fijo = !!lugar;
+  if (lugar) ponerPose(b, lugar.pos, lugar.quat);
+  if (b.pieza.puesto !== b.pieza.suelto) {
+    b.malla.remove(b.pieza.suelto, b.pieza.puesto);
+    b.malla.add(b.fijo ? b.pieza.puesto : b.pieza.suelto);
+  }
+  fijarCuerpo(b);
+  if (b === seleccionado) resaltar(b, true);
 }
 
 // ---------- Poses ----------
@@ -114,7 +178,7 @@ const qTmp = new THREE.Quaternion();
 
 // Una caja girada 180 grados se ve igual: devuelve el giro equivalente mas cercano.
 function giroEquivalente(quat, lugar) {
-  const opciones = lugar.datos.forma === 'cuna' ? 1 : 4;
+  const opciones = lugar.datos.forma === 'caja' ? 4 : 1;
   let mejor = null, angulo = Infinity;
   for (let i = 0; i < opciones; i++) {
     qTmp.copy(lugar.quat).multiply(SIMETRIAS[i]);
@@ -137,6 +201,7 @@ function revisarLugares() {
       break;
     }
   }
+  if (!animacion) fijarPiezas();
   $('colocados').textContent = llenos;
   $('avance').style.transform = `scaleX(${lugares.length ? llenos / lugares.length : 0})`;
   return llenos;
@@ -145,19 +210,28 @@ function revisarLugares() {
 function obbDe(datos, pos, quat, margen) {
   const m = new THREE.Matrix4().makeRotationFromQuaternion(quat);
   return new OBB(pos.clone(),
-    new THREE.Vector3(...datos.dim).multiplyScalar(0.5).subScalar(margen),
+    new THREE.Vector3(...datos.dim).multiplyScalar(0.5).subScalar(margen).clampScalar(0.004, 1e3),
     new THREE.Matrix3().setFromMatrix4(m));
 }
 
 function hayChoque(datos, pos, quat, margen, excepto) {
-  const caja = obbDe(datos, pos, quat, margen);
+  const cajas = obbsDe(datos, pos, quat, margen);
   const radio = Math.hypot(...datos.dim) / 2;
   return bloques.some((b) => {
     if (b === excepto || b.quitado) return false;
+    if (b.fijo && b.datos.dibujo === 'cable') return false; // un cable conectado no estorba
     const r = radio + Math.hypot(...b.datos.dim) / 2;
     if (b.malla.position.distanceToSquared(pos) > r * r) return false;
-    return caja.intersectsOBB(obbDe(b.datos, b.malla.position, b.malla.quaternion, margen));
+    const otras = obbsDe(b.datos, b.malla.position, b.malla.quaternion, margen);
+    return cajas.some((c) => otras.some((o) => c.intersectsOBB(o)));
   });
+}
+
+// Una pieza hueca, como el case, se compone de varias cajas.
+function obbsDe(datos, pos, quat, margen) {
+  if (!datos.cajas) return [obbDe(datos, pos, quat, margen)];
+  return datos.cajas.map(([x, y, z, ...dim]) =>
+    obbDe({ dim }, new THREE.Vector3(x, y, z).applyQuaternion(quat).add(pos), quat, margen));
 }
 
 // Muestra donde puede encajar el bloque arrastrado: huecos libres y con apoyo.
@@ -165,9 +239,22 @@ function mostrarGuias() {
   for (const l of lugares) {
     l.guia.visible = !!arrastre && l.clave === arrastre.bloque.clave && !l.ocupante
       && l.apoyos.every((id) => lugares[id].ocupante)
-      && !hayChoque(l.datos, l.pos, l.quat, 0.05, arrastre.bloque);
+      && (modelo.montaje ? !l.despejar.some((id) => lugares[id].ocupante)
+        : !hayChoque(l.datos, l.pos, l.quat, 0.05, arrastre.bloque));
     l.guia.material = guiaNormal;
   }
+}
+
+// Si la pieza tomada todavia no puede colocarse, dice que hay que hacer antes.
+function explicarEspera(b) {
+  if (!modelo.montaje || lugares.some((l) => l.guia.visible)) return;
+  const lugar = lugares.find((l) => l.clave === b.clave && !l.ocupante);
+  if (!lugar) return;
+  const nombres = (ids) => ids.map((id) => lugares[id].datos.nombre).join(', ');
+  const faltan = lugar.apoyos.filter((id) => !lugares[id].ocupante);
+  const estorban = lugar.despejar.filter((id) => lugares[id].ocupante);
+  if (faltan.length) avisar(`Antes coloca: ${nombres(faltan)}`);
+  else if (estorban.length) avisar(`Antes quita: ${nombres(estorban)}`);
 }
 
 // ---------- Historial ----------
@@ -191,6 +278,7 @@ function animarHacia(destinos, duracion, demora = () => 0) {
   const piezas = bloques.map((b, i) => {
     const d = destinos[i];
     if (!d.quitado) ponerQuitado(b, false);
+    if (b.pieza && (d.quitado || b.malla.position.distanceTo(d.pos) > 0.01)) ponerFijo(b, null);
     return { b, d, pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), demora: demora(i) };
   });
   const total = duracion + Math.max(...piezas.map((p) => p.demora));
@@ -217,6 +305,8 @@ function avanzarAnimacion(dt) {
   mostrarQuitados();
 }
 
+const destinoDe = (lugar, destinos) => bloques[destinos.findIndex((d) => d.pos === lugar.pos)];
+
 function armar() {
   if (animacion || arrastre) return;
   guardarHistorial();
@@ -232,7 +322,11 @@ function armar() {
     destinos[i] = { pos: l.pos, quat: giroEquivalente(b.malla.quaternion, l).quat, quitado: false };
     espera[i] = l.ocupante ? 0 : l.pos.y * 0.22;
   }
-  vista = VISTAS.modelo;
+  if (modelo.montaje) { // en el orden en que se arma de verdad
+    let turno = 0;
+    lugares.forEach((l) => { if (!l.ocupante) espera[bloques.indexOf(destinoDe(l, destinos))] = turno++ * 0.16; });
+  }
+  vista = vistas.modelo;
   animarHacia(destinos, 0.7, (i) => espera[i]);
 }
 
@@ -241,16 +335,22 @@ function desarmar() {
   guardarHistorial();
   // Muros al frente y techo atras, en filas ordenadas por tipo.
   const destinos = [];
+  const { ancho, adelante, atras } = modelo.reparto ?? { ancho: 24, adelante: 4.2, atras: -4.8 };
+  const borde = ancho / 2;
   const zonas = [
-    { z: 4.2, signo: 1, lista: bloques.filter((b) => !esTecho(b)) },
-    { z: -4.8, signo: -1, lista: bloques.filter(esTecho) },
+    { z: adelante, signo: 1, lista: bloques.filter((b) => !vaAtras(b) && !b.datos.base) },
+    { z: atras, signo: -1, lista: bloques.filter(vaAtras) },
   ];
+  // La base del montaje no se mueve; si estaba quitada, vuelve a su lugar.
+  bloques.forEach((b, i) => {
+    if (b.datos.base) destinos[i] = { pos: lugares[i].pos, quat: lugares[i].quat, quitado: false };
+  });
   for (const { z, signo, lista } of zonas) {
     lista.sort((a, b) => b.datos.dim[2] - a.datos.dim[2] || a.clave.localeCompare(b.clave));
-    let x = -12, fila = z, fondo = 0;
+    let x = -borde, fila = z, fondo = 0;
     for (const b of lista) {
       const [dx, dy, dz] = b.datos.dim;
-      if (x + dx > 12) { x = -12; fila += signo * (fondo + 0.35); fondo = 0; }
+      if (x + dx > borde) { x = -borde; fila += signo * (fondo + 0.35); fondo = 0; }
       destinos[bloques.indexOf(b)] = {
         pos: new THREE.Vector3(x + dx / 2, dy / 2, fila + signo * dz / 2),
         quat: new THREE.Quaternion(), quitado: false };
@@ -259,11 +359,11 @@ function desarmar() {
     }
   }
   const alto = Math.max(...bloques.map((b) => b.malla.position.y));
-  vista = VISTAS.piezas;
-  animarHacia(destinos, 0.8, (i) => (alto - bloques[i].malla.position.y) * 0.18);
+  vista = vistas.piezas;
+  animarHacia(destinos, 0.8, (i) => (modelo.montaje ? (bloques.length - i) * 0.06 : (alto - bloques[i].malla.position.y) * 0.18));
 }
 
-const esTecho = (b) => ['madera', 'teja', 'relleno'].includes(b.datos.material);
+const vaAtras = (b) => b.datos.zona === 'atras' || ['madera', 'teja', 'relleno'].includes(b.datos.material);
 
 // ---------- Quitar y devolver ----------
 function quitar(b) {
@@ -305,7 +405,7 @@ function mostrarQuitados() {
     const { nombre, material, dim } = lista[0].datos;
     const boton = document.createElement('button');
     const muestra = document.createElement('i');
-    muestra.style.background = COLORES[material];
+    muestra.style.background = COLORES[material] ?? '#2c2f34';
     const cuenta = document.createElement('span');
     cuenta.textContent = `× ${lista.length}`;
     boton.append(muestra, nombre === 'Relleno' ? `${nombre} ${dim[2]} m` : nombre, cuenta);
@@ -314,12 +414,66 @@ function mostrarQuitados() {
   }));
 }
 
+function resaltar(b, si) {
+  if (!b.pieza) { b.malla.material.emissive.set(si ? '#5a3c10' : '#000000'); return; }
+  for (const aspecto of [b.pieza.suelto, b.pieza.puesto]) {
+    aspecto.traverse(({ material: m }) => {
+      // Las luces y la pantalla conservan su propio brillo.
+      if (!m || m.emissiveMap || (m.emissive.getHex() && !m.userData.resaltado)) return;
+      m.emissive.set(si ? '#2e1c05' : '#000000');
+      m.userData.resaltado = si;
+    });
+  }
+}
+
 function seleccionar(b) {
-  seleccionado?.malla.material.emissive.set('#000000');
+  if (seleccionado) resaltar(seleccionado, false);
   seleccionado = b;
-  b?.malla.material.emissive.set('#5a3c10');
-  $('quitar').disabled = !b;
+  if (b) resaltar(b, true);
+  $('quitar').disabled = !b || b.quitado;
+  mostrarFicha(b);
+  mostrarPiezas();
   redibujar = true;
+}
+
+// ---------- Ficha y lista de piezas ----------
+let fichaVista = false;
+function mostrarFicha(b) {
+  const info = b?.datos.info;
+  $('ficha').hidden = !info;
+  if (!info) return;
+  // La primera ficha pliega los controles, para que quepa completa.
+  if (!fichaVista && $('ayuda-boton').getAttribute('aria-expanded') === 'true') $('ayuda-boton').click();
+  fichaVista = true;
+  $('ficha-nombre').textContent = b.datos.nombre;
+  $('ficha-definicion').textContent = info.definicion;
+  $('ficha-uso').textContent = info.uso;
+  $('ficha-conexion').textContent = info.conexion;
+  $('ficha-abrir').hidden = !b.datos.abre;
+  $('ficha-abrir').onclick = () => cargarModelo(b.datos.abre);
+  $('ficha').scrollTop = 0;
+}
+
+let filas = [];
+function crearListaPiezas() {
+  $('piezas').hidden = !modelo.montaje;
+  filas = modelo.montaje ? bloques.map((b) => {
+    const boton = document.createElement('button');
+    const estado = document.createElement('span');
+    boton.append(b.datos.nombre, estado);
+    boton.onclick = () => { if (!animacion && !arrastre) seleccionar(b); };
+    return { b, boton, estado };
+  }) : [];
+  $('piezas-lista').replaceChildren(...filas.map((f) => f.boton));
+}
+
+function mostrarPiezas() {
+  for (const { b, boton, estado } of filas) {
+    const t = b.quitado ? 'Quitada' : b.fijo ? 'Puesta' : 'Suelta';
+    if (estado.textContent !== t) estado.textContent = t;
+    boton.classList.toggle('puesta', b.fijo);
+    boton.setAttribute('aria-pressed', b === seleccionado);
+  }
 }
 
 // ---------- Arrastrar ----------
@@ -335,7 +489,12 @@ function apuntar(e) {
 
 function bloqueBajoCursor(excepto) {
   const mallas = bloques.filter((b) => !b.quitado && b !== excepto).map((b) => b.malla);
-  return rayo.intersectObjects(mallas, false)[0];
+  return rayo.intersectObjects(mallas, true)[0];
+}
+
+function bloqueDe(objeto) {
+  while (!objeto.userData.bloque) objeto = objeto.parent;
+  return objeto.userData.bloque;
 }
 
 let pulsado = null; // bloque presionado que todavia no se arrastra
@@ -349,7 +508,7 @@ lienzo.addEventListener('pointerdown', (e) => {
   control.enabled = false;
   vista = null;
   lienzo.setPointerCapture(e.pointerId);
-  const b = toque.object.userData.bloque;
+  const b = bloqueDe(toque.object);
   seleccionar(b);
   pulsado = { b, punto: toque.point.clone(), x: e.clientX, y: e.clientY };
 }, true);
@@ -367,10 +526,13 @@ lienzo.addEventListener('pointermove', (e) => {
 function empezarArrastre() {
   const { b, punto } = pulsado;
   guardarHistorial();
+  // Una pieza montada sale hacia la camara, para no quedar atrapada dentro del case.
+  const salida = b.fijo ? modelo.sacar : 0;
+  if (b.pieza) ponerFijo(b, null);
   const euler = new THREE.Euler().setFromQuaternion(b.malla.quaternion, 'YXZ');
   arrastre = {
     bloque: b,
-    distancia: punto.clone().sub(camara.position).dot(camara.getWorldDirection(new THREE.Vector3())),
+    distancia: Math.max(3, punto.clone().sub(camara.position).dot(camara.getWorldDirection(new THREE.Vector3())) - salida),
     agarre: b.malla.position.clone().sub(punto),
     // El bloque se endereza al tomarlo, al cuarto de vuelta mas cercano.
     giro: Math.round(euler.y / (Math.PI / 2)) * (Math.PI / 2),
@@ -386,6 +548,7 @@ function empezarArrastre() {
   despertar();
   revisarLugares();
   mostrarGuias();
+  explicarEspera(b);
   lienzo.classList.add('moviendo');
 }
 
@@ -398,7 +561,8 @@ function actualizarArrastre() {
   const guias = lugares.filter((l) => l.guia.visible);
   const toque = rayo.intersectObjects(guias.map((l) => l.guia), false)[0];
   const tapa = toque && bloqueBajoCursor(a.bloque);
-  a.lugar = toque && (!tapa || toque.distance < tapa.distance + 0.1) ? toque.object.userData.lugar : null;
+  if (modelo.montaje) a.lugar = toque?.object.userData.lugar ?? lugarCercano(guias);
+  else a.lugar = toque && (!tapa || toque.distance < tapa.distance + 0.1) ? toque.object.userData.lugar : null;
   for (const l of guias) l.guia.material = l === a.lugar ? guiaActiva : guiaNormal;
 
   if (a.lugar) {
@@ -421,12 +585,23 @@ function actualizarArrastre() {
   }
 
   const { malla } = a.bloque;
-  const solido = !a.lugar && fisicaActiva
+  const solido = !a.lugar && fisicaActiva && !modelo.montaje
     && (a.solido || !hayChoque(a.bloque.datos, malla.position, malla.quaternion, -0.03, a.bloque));
   if (solido !== a.solido) {
     a.solido = solido;
     a.bloque.colision.setSensor(!solido);
   }
+}
+
+// Hay huecos muy delgados (M.2, RAM): basta con pasar cerca con el cursor.
+function lugarCercano(guias) {
+  let mejor = null, minima = 34;
+  for (const l of guias) {
+    golpe.copy(l.pos).project(camara);
+    const d = Math.hypot((golpe.x - puntero.x) * innerWidth, (golpe.y - puntero.y) * innerHeight) / 2;
+    if (d < minima) { minima = d; mejor = l; }
+  }
+  return mejor;
 }
 
 // Lleva el bloque hacia el cursor con velocidad limitada, para que empuje sin explotar.
@@ -478,8 +653,19 @@ function soltar() {
   arrastre = null;
   mostrarGuias();
   despertar();
-  if (revisarLugares() === lugares.length && lugar) avisar('Modelo completo');
+  if (revisarLugares() === lugares.length && lugar) avisarCompleto();
   redibujar = true;
+}
+
+function faltanEnCase() {
+  const caso = bloques.find((b) => b.datos.abre);
+  return caso ? caso.total - caso.puestas : 0;
+}
+
+function avisarCompleto() {
+  const faltan = faltanEnCase();
+  if (faltan) avisar(`Todo conectado, pero al case le ${faltan === 1 ? 'falta 1 pieza' : `faltan ${faltan} piezas`}`);
+  else avisar(modelo.montaje ? `${modelo.nombre}: armado completo` : 'Modelo completo');
 }
 
 lienzo.addEventListener('pointerup', (e) => { if (e.isPrimary) soltar(); });
@@ -512,7 +698,7 @@ $('fisica').onclick = () => {
   $('fisica').setAttribute('aria-pressed', fisicaActiva);
   $('fisica').textContent = fisicaActiva ? 'Física: activa' : 'Física: en pausa';
   if (fisicaActiva) despertar();
-  else avisar('En pausa los bloques no se caen');
+  else avisar('En pausa las piezas no se caen');
 };
 $('ayuda-boton').onclick = (e) => {
   const abierta = e.currentTarget.getAttribute('aria-expanded') === 'true';
@@ -591,10 +777,20 @@ async function pedir(ruta) {
 function vaciarEscena() {
   soltar();
   seleccionar(null);
-  animacion = null;
+  if (animacion) { animacion.t = animacion.total; avanzarAnimacion(0); }
+  if (modelo?.montaje) {
+    avances.set(modelo.id, {
+      poses: bloques.map((b) => ({ pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), quitado: b.quitado })),
+      puestas: new Set(lugares.filter((l) => l.ocupante?.fijo).map((l) => l.id)),
+    });
+  }
   bloques.forEach((b, i) => {
     escena.remove(b.malla, lugares[i].guia);
-    b.malla.material.dispose();
+    if (b.pieza) {
+      liberar(b.pieza.suelto);
+      if (b.pieza.puesto !== b.pieza.suelto) liberar(b.pieza.puesto);
+      lugares[i].guia.geometry.dispose();
+    } else b.malla.material.dispose();
     mundo.removeRigidBody(b.cuerpo);
   });
   bloques = [];
@@ -604,16 +800,43 @@ function vaciarEscena() {
   mostrarQuitados();
 }
 
+const vistasDe = (v) => Object.fromEntries(Object.entries(v).map(([k, { pos, centro }]) =>
+  [k, { pos: new THREE.Vector3(...pos), centro: new THREE.Vector3(...centro) }]));
+
 let cargaActual = 0; // si se eligen dos modelos seguidos, solo cuenta el ultimo
 
 async function cargarModelo(id) {
   const carga = ++cargaActual;
   avisar('Cargando…', true);
   try {
-    const modelo = await pedir(`/api/modelos/${encodeURIComponent(id)}`);
+    const nuevo = await pedir(`/api/modelos/${encodeURIComponent(id)}`);
+    // Una pieza puede ser otro modelo entero, como el case: se dibuja con lo que lleva dentro.
+    const conjunto = nuevo.bloques.find((b) => b.abre);
+    const dentro = conjunto && await pedir(`/api/modelos/${encodeURIComponent(conjunto.abre)}`);
     if (carga !== cargaActual) return;
     vaciarEscena();
-    modelo.bloques.forEach(crearBloque);
+    modelo = { ...nuevo, id };
+    ponerAmbiente(!!modelo.montaje);
+    vistas = modelo.vistas ? vistasDe(modelo.vistas) : VISTAS_CASA;
+    let interior = null;
+    if (dentro) {
+      const todas = new Set(dentro.bloques.map((b) => b.id));
+      interior = { modelo: dentro, puestas: new Set(avances.get(conjunto.abre)?.puestas ?? todas) };
+    }
+    const cuenta = interior && { total: interior.modelo.bloques.length, puestas: interior.puestas.size };
+    interior?.puestas.add(0); // el chasis siempre se ve, para poder tomarlo
+    modelo.bloques.forEach((b) => crearBloque(b, interior));
+    if (cuenta) Object.assign(bloques.find((b) => b.datos.abre), cuenta);
+    crearListaPiezas();
+    const avance = avances.get(id);
+    if (avance) {
+      bloques.forEach((b, i) => {
+        const { pos, quat, quitado } = avance.poses[i];
+        ponerPose(b, pos, quat);
+        ponerQuitado(b, quitado);
+      });
+      mostrarQuitados();
+    }
     $('titulo').textContent = modelo.nombre;
     $('total').textContent = lugares.length;
     $('estado').hidden = false;
@@ -622,8 +845,9 @@ async function cargarModelo(id) {
     for (const boton of $('menu-lista').querySelectorAll('button')) {
       boton.setAttribute('aria-current', boton.dataset.modelo === id);
     }
-    revisarLugares();
-    vista = VISTAS.modelo;
+    const armado = revisarLugares() > lugares.length / 2;
+    despertar();
+    vista = armado ? vistas.modelo : vistas.piezas;
     redibujar = true;
     $('aviso').classList.remove('visible');
   } catch (error) {
@@ -657,7 +881,7 @@ async function iniciar() {
   $('aviso').classList.remove('visible');
   render.setAnimationLoop(ciclo);
   // Acceso desde la consola del navegador, util para pruebas.
-  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares,
+  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares, cargarModelo, seleccionar,
     get bloques() { return bloques; }, get lugares() { return lugares; } };
 }
 

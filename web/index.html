@@ -11,7 +11,7 @@
 </script>
 </head>
 <body>
-<canvas id="escena" aria-label="Escena 3D con el modelo de bloques"></canvas>
+<canvas id="escena" aria-label="Escena 3D con el modelo"></canvas>
 
 <div id="izquierda">
 <nav id="menu" aria-label="Modelos">
@@ -22,34 +22,53 @@
 
 <section id="estado" hidden>
   <h2 id="titulo"></h2>
-  <p><strong id="colocados">0</strong> de <span id="total">0</span> bloques en su lugar</p>
+  <p><strong id="colocados">0</strong> de <span id="total">0</span> piezas en su lugar</p>
   <div id="barra"><div id="avance"></div></div>
 </section>
 
 <aside id="quitados" hidden>
-  <h2>Bloques quitados</h2>
-  <p>Haz clic en uno para devolverlo.</p>
+  <h2>Piezas quitadas</h2>
+  <p>Haz clic en una para devolverla.</p>
   <div id="quitados-lista"></div>
 </aside>
+
+<details id="piezas" open hidden>
+  <summary>Piezas</summary>
+  <div id="piezas-lista"></div>
+</details>
 </div>
 
+<div id="derecha">
 <aside id="ayuda">
   <button id="ayuda-boton" aria-expanded="true" aria-controls="ayuda-lista">Controles</button>
   <dl id="ayuda-lista">
-    <dt>Arrastrar un bloque</dt><dd>Moverlo</dd>
-    <dt>Rueda al arrastrar</dt><dd>Alejar o acercar el bloque</dd>
-    <dt>Q / E al arrastrar</dt><dd>Girar el bloque</dd>
-    <dt>Doble clic o Supr</dt><dd>Quitar el bloque</dd>
+    <dt>Clic en una pieza</dt><dd>Seleccionarla</dd>
+    <dt>Arrastrar una pieza</dt><dd>Moverla</dd>
+    <dt>Rueda al arrastrar</dt><dd>Alejar o acercar la pieza</dd>
+    <dt>Q / E al arrastrar</dt><dd>Girar la pieza</dd>
+    <dt>Doble clic o Supr</dt><dd>Quitar la pieza</dd>
     <dt>Arrastrar el fondo</dt><dd>Girar la vista</dd>
     <dt>Rueda</dt><dd>Acercar la vista</dd>
     <dt>Clic derecho</dt><dd>Desplazar la vista</dd>
   </dl>
 </aside>
 
+<section id="ficha" aria-live="polite" hidden>
+  <h2 id="ficha-nombre"></h2>
+  <h3>Qué es</h3>
+  <p id="ficha-definicion"></p>
+  <h3>Para qué se utiliza</h3>
+  <p id="ficha-uso"></p>
+  <h3>Dónde va</h3>
+  <p id="ficha-conexion"></p>
+  <button id="ficha-abrir">Abrir y armar el case</button>
+</section>
+</div>
+
 <nav id="acciones" aria-label="Acciones">
   <button id="desarmar" disabled>Desarmar todo</button>
   <button id="armar" disabled>Armar todo</button>
-  <button id="quitar" disabled>Quitar bloque</button>
+  <button id="quitar" disabled>Quitar pieza</button>
   <button id="deshacer" disabled>Deshacer</button>
   <button id="fisica" disabled aria-pressed="true">Física: activa</button>
 </nav>
