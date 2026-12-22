@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Things3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/estilo.css">
+<script type="importmap">
+{"imports": {"three": "/web/lib/three.module.js", "rapier": "/web/lib/rapier.js"}}
+</script>
+</head>
+<body>
+<canvas id="escena" aria-label="Escena 3D con el modelo de bloques"></canvas>
+
+<div id="izquierda">
+<nav id="menu" aria-label="Modelos">
+  <h1>Things3D</h1>
+  <p id="menu-ayuda">Elige un modelo para empezar.</p>
+  <div id="menu-lista"></div>
+</nav>
+
+<section id="estado" hidden>
+  <h2 id="titulo"></h2>
+  <p><strong id="colocados">0</strong> de <span id="total">0</span> bloques en su lugar</p>
+  <div id="barra"><div id="avance"></div></div>
+</section>
+
+<aside id="quitados" hidden>
+  <h2>Bloques quitados</h2>
+  <p>Haz clic en uno para devolverlo.</p>
+  <div id="quitados-lista"></div>
+</aside>
+</div>
+
+<aside id="ayuda">
+  <button id="ayuda-boton" aria-expanded="true" aria-controls="ayuda-lista">Controles</button>
+  <dl id="ayuda-lista">
+    <dt>Arrastrar un bloque</dt><dd>Moverlo</dd>
+    <dt>Rueda al arrastrar</dt><dd>Alejar o acercar el bloque</dd>
+    <dt>Q / E al arrastrar</dt><dd>Girar el bloque</dd>
+    <dt>Doble clic o Supr</dt><dd>Quitar el bloque</dd>
+    <dt>Arrastrar el fondo</dt><dd>Girar la vista</dd>
+    <dt>Rueda</dt><dd>Acercar la vista</dd>
+    <dt>Clic derecho</dt><dd>Desplazar la vista</dd>
+  </dl>
+</aside>
+
+<nav id="acciones" aria-label="Acciones">
+  <button id="desarmar" disabled>Desarmar todo</button>
+  <button id="armar" disabled>Armar todo</button>
+  <button id="quitar" disabled>Quitar bloque</button>
+  <button id="deshacer" disabled>Deshacer</button>
+  <button id="fisica" disabled aria-pressed="true">Física: activa</button>
+</nav>
+
+<div id="aviso" role="status">Cargando…</div>
+<script type="module" src="/web/js/principal.js"></script>
+</body>
+</html>

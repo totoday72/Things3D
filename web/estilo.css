@@ -1,0 +1,72 @@
+:root {
+  --tinta: #22303c;
+  --tenue: #5b6b78;
+  --papel: #fbfaf6;
+  --linea: #d8d9d2;
+  --teja: #b5482f;
+  --verde: #2f7d5b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe6ea; }
+body { font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--tinta); }
+h1, h2, p, dl, dd { margin: 0; }
+[hidden] { display: none !important; }
+
+#escena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#escena.sobre-bloque { cursor: pointer; }
+#escena.moviendo { cursor: grabbing; }
+
+#izquierda { position: fixed; left: 16px; top: 16px; width: 252px; max-height: calc(100vh - 110px); overflow-y: auto; display: grid; gap: 8px; pointer-events: none; }
+#izquierda > * { pointer-events: auto; }
+#ayuda { position: fixed; }
+#menu, #estado, #ayuda, #quitados { background: var(--papel); border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px; }
+#menu h1 { font-size: 20px; line-height: 1.2; }
+#menu-ayuda { color: var(--tenue); margin-top: 2px; }
+#menu details { margin-top: 10px; }
+#menu summary { font-weight: 600; cursor: pointer; padding: 4px 0; }
+#menu summary:focus-visible { outline: 3px solid #2d7dd2; outline-offset: 2px; }
+#menu details button { display: block; width: 100%; text-align: left; margin-top: 6px; }
+#menu details button[aria-current="true"] { border-color: var(--verde); background: #e6f1ea; font-weight: 600; }
+#estado h2 { font-size: 16px; line-height: 1.2; margin-bottom: 4px; }
+#estado strong { font-variant-numeric: tabular-nums; }
+#barra { height: 6px; margin-top: 10px; border-radius: 3px; background: var(--linea); overflow: hidden; }
+#avance { height: 100%; width: 100%; background: var(--verde); transform-origin: left; transition: transform .25s; }
+
+#ayuda { right: 16px; top: 16px; width: 290px; }
+#ayuda-boton { all: unset; box-sizing: border-box; width: 100%; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; }
+#ayuda-boton::after { content: "Ocultar"; font-weight: 400; color: var(--tenue); }
+#ayuda-boton[aria-expanded="false"]::after { content: "Ver"; }
+#ayuda-boton[aria-expanded="false"] + dl { display: none; }
+#ayuda-lista { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin-top: 10px; font-size: 13px; }
+#ayuda-lista dt { color: var(--tenue); }
+
+#quitados h2 { font-size: 14px; }
+#quitados p { color: var(--tenue); font-size: 13px; margin: 2px 0 10px; }
+#quitados-lista { display: grid; gap: 6px; }
+#quitados-lista button { display: flex; align-items: center; gap: 9px; text-align: left; padding: 7px 10px; }
+#quitados-lista i { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+#quitados-lista span { margin-left: auto; color: var(--tenue); font-variant-numeric: tabular-nums; }
+
+button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--linea); border-radius: 6px; padding: 9px 14px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--tinta); }
+button:disabled { color: #a3abb0; cursor: default; }
+button:focus-visible { outline: 3px solid #2d7dd2; outline-offset: 2px; }
+
+#acciones { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px; width: max-content; max-width: calc(100vw - 16px); background: var(--papel); border: 1px solid var(--linea); border-radius: 10px; }
+#acciones button { white-space: nowrap; }
+#fisica[aria-pressed="true"]:not(:disabled) { background: var(--verde); border-color: var(--verde); color: #fff; }
+#fisica[aria-pressed="false"]:not(:disabled) { background: var(--teja); border-color: var(--teja); color: #fff; }
+
+#aviso { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: var(--tinta); color: #fff; border-radius: 6px; padding: 8px 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#aviso.visible { opacity: 1; }
+
+@media (max-width: 760px) {
+  #izquierda { width: 190px; left: 8px; top: 8px; max-height: calc(100vh - 130px); }
+  #menu, #estado { padding: 10px 12px; }
+  #ayuda { right: 8px; top: 8px; width: auto; max-width: calc(100vw - 16px); padding: 10px 12px; }
+  #ayuda-boton::after { margin-left: 10px; }
+  #acciones { flex-wrap: wrap; justify-content: center; bottom: 8px; width: calc(100vw - 16px); }
+  #acciones button { padding: 8px 10px; }
+  #aviso { bottom: 116px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
