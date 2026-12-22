@@ -77,7 +77,7 @@ export function amortiguador() {
   d.cil(P.cuadro, 1.9, 9, [0, 6, 0], 'y', 28).cil(P.aceroPulido, 0.62, 12, [0, 16, 0], 'y', 18);
   d.torno(P.cuadro, [[0, 4.6], [3.1, 4.6], [3.1, 5.2], [1.9, 5.6]], [0, 0, 0], 'y', 32).torno(P.cuadro, [[0, L - 3.2], [3, L - 3.2], [3, L - 2.6], [1.7, L - 1.2], [0, L - 1.2]], [0, 0, 0], 'y', 32);
   d.cil(P.hule, 1.2, 2.4, [0, L - 4.6, 0], 'y', 16);
-  return d.resorte(P.cromo, 2.55, 5.2, L - 3.2, 10.5, 0.42);
+  return d.resorte(P.oscuroMetal, 2.55, 5.2, L - 3.2, 10.5, 0.42);
 }
 export const largoAmort = Math.hypot(AMORT.arriba[0] - AMORT.abajo[0], AMORT.arriba[1] - AMORT.abajo[1]);
 
@@ -155,27 +155,32 @@ export function huleReposapies(s, x = -7, y = 21.8, z = 16.6, l = 9.4) {
   return d.cil(P.hule, 2.1, 0.8, [x, y, s * (z + l / 2)], 'z', 20);
 }
 // Soporte lateral con el reposapies plegable del acompañante.
+// Armazon de tubo: apoya el pie del acompañante y lo aleja de la rueda y del amortiguador.
 export function protectorPie(s) {
-  const d = new Moto();
-  d.extr(P.cuadro, conHuecos(contorno([[-20, 40], [-23, 42], [-37.6, 34.6], [-37.6, 31.6], [-33, 31.6], [-20, 35]], 1.2), hueco(1.4, -27.6, 36.2)), s * 11.8 - 0.3, s * 11.8 + 0.3, 0.1);
-  d.tubo(P.cuadro, [[-35.4, 33, s * 12], [-35.4, 33, s * 21]], 0.95, 4, 14);
-  return d.unir(huleReposapies(s, -35.4, 33, 17.6, 7), new THREE.Matrix4());
+  const d = new Moto(), m = P.cuadro;
+  d.tubo(m, [[-59.4, 63.4, s * 11.6], [-63, 54, s * 14.6], [-69, 39.4, s * 17.4], [-71, 35.6, s * 18], [-68, 34.8, s * 19.6], [-52, 34.8, s * 20.4], [-36, 34.9, s * 19.6], [-31.6, 36.4, s * 18], [-31, 41, s * 15.4], [-34, 50, s * 12.6], [-37, 55.4, s * 11]], 0.8, 110, 14);
+  for (const [z, x] of [[17.4, -69], [14.9, -46]]) d.tubo(m, [[x, 34.8, s * z], [-33, 34.9, s * z]], 0.55, 4, 12);
+  d.cil(m, 0.55, 6, [-46, 34.8, s * 17.4], 'z', 12).cil(m, 0.55, 5.4, [-34, 34.9, s * 16.8], 'z', 12);
+  d.tubo(m, [[-34, 34.9, s * 15], [-28, 36.4, s * 13], [-22, 39.4, s * 11.8]], 0.7, 14, 12);
+  d.extr(m, conHuecos(contorno([[-19.6, 41.8], [-21.6, 42.6], [-24.6, 38.6], [-22.4, 36.6]], 0.7), hueco(0.42, -20.8, 40.6), hueco(0.42, -22.2, 38)), s * 11.8 - 0.3, s * 11.8 + 0.3, 0.1);
+  d.extr(m, contorno([[-61, 65.4], [-57.6, 65.4], [-57.6, 62], [-61, 62]], 0.8), s * 10.9 - 0.3, s * 10.9 + 0.3);
+  return d.perno([-59.4, 63.8, s * 11.4], s > 0 ? '+z' : '-z', 0.5);
 }
 export function refuerzoPie(s) { return new Moto().extr(P.zinc, conHuecos(contorno([[-19.4, 41.4], [-21.4, 42.4], [-23.6, 38], [-21.4, 36.4]], 0.7), hueco(0.45, -20.8, 40.6), hueco(0.45, -22.2, 38)), s * 11 - 0.25, s * 11 + 0.25).perno([-20.8, 40.6, s * 12.2], s > 0 ? '+z' : '-z', 0.45).perno([-22.2, 38, s * 12.2], s > 0 ? '+z' : '-z', 0.45); }
 
 // ---------- Tanque, asiento y carroceria ----------
 // Seccion del tanque: ancho, techo y fondo en cada x.
-const TANQUE = [[-9.6, 69.4, 5, 2.4, 1.6], [-8, 69.6, 11.5, 4.6, 3.6], [-3, 70.6, 16.2, 7, 5.6], [4, 72, 20.6, 9.6, 8], [12, 73, 24.4, 11.4, 9.6],
-  [20, 73.6, 26, 12.2, 10], [27, 74, 25, 11.8, 9.2], [32, 74.4, 21, 10.2, 7.4], [35.4, 74.6, 14.6, 7.2, 5], [36.8, 74.6, 7, 3.6, 2.6]];
+const TANQUE = [[-21.5, 68, 6, 1.6, 1.6], [-19, 69, 12, 3.4, 3], [-14, 71.4, 16.4, 6, 4.6], [-7, 73.6, 19.4, 10.4, 6], [2, 74.6, 22, 12.4, 9.6], [10, 74.6, 23, 12.7, 10.2],
+  [18, 74.4, 22.4, 11.6, 9.6], [25, 74, 19, 9.4, 7.6], [29, 73.8, 13.6, 6.6, 5.4], [31, 73.6, 6, 3.4, 2.6]];
 export function tanque() {
   const d = new Moto();
-  d.piel(P.pinturaRoja, TANQUE.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 2.7, 48)));
+  d.piel(P.negroBrillante, TANQUE.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 2.7, 48)));
   // Tunel para la espina del cuadro y pestaña de union
-  d.suave(P.cuadro, [34, 6, 6], [14, 64.6, 0], 1);
-  d.piel(P.pinturaRoja, TANQUE.slice(1, -1).map(([x, y, w]) => anillo(x, y - 1.6, w + 1.1, 0.25, 0.25, 6, 48)));
-  d.cil(P.cuadro, 3.4, 0.8, [15.5, 85.4, 0], 'y', 32);
+  d.suave(P.cuadro, [28, 6, 6], [10, 64.8, 0], 1);
+  d.piel(P.negroBrillante, TANQUE.slice(1, -1).map(([x, y, w]) => anillo(x, y - 3, w + 0.5, 0.25, 0.25, 6, 48)));
+  d.cil(P.cuadro, 3.4, 0.8, [10.6, 87.2, 0], 'y', 32);
   d.extr(P.cuadro, conHuecos(rect(5, 3, 0.6, -10.6, 67.6), hueco(0.6, -10.6, 67.6)), -1.8, 1.8);
-  d.cil(P.zinc, 0.8, 2, [4, 62.4, -5.6], 'y', 14);
+  d.cil(P.zinc, 0.8, 6, [4, 64.4, -5.6], 'y', 14);
   return d;
 }
 export function tapaTanque() {
@@ -192,13 +197,40 @@ export function grifo() {
 const malla2 = () => impreso('moto-malla2', 64, 128, (c) => { c.fillStyle = '#c9b98a'; c.fillRect(0, 0, 64, 128); c.fillStyle = '#6b5f3c'; for (let i = 0; i < 64; i += 6) for (let j = 0; j < 128; j += 6) c.fillRect(i + 1, j + 1, 3, 3); }, { metalness: 0.5, roughness: 0.5 });
 export function soporteTanque() { return new Moto().suave(P.cuadro, [4.6, 0.4, 5], [-11.4, 65.8, 0], 0.15).caja(P.cuadro, [0.4, 4, 5], [-13.4, 63.9, 0]).perno([-10.8, 66, 0], '+y', 0.55); }
 export function taponGoma(r, l) { const d = new Moto(); d.redonda = true; return d.torno(P.hule, [[0.5, 0], [r, 0], [r, l * 0.35], [r * 0.72, l * 0.42], [r * 0.72, l * 0.58], [r, l * 0.65], [r, l], [0.5, l], [0.5, 0]], [0, 0, 0], 'z', 24); }
-export function cubiertaSuperior() { // plastico entre el tanque y la direccion
+export function cubiertaSuperior() { // plastico negro entre la tapa del tanque y la direccion
   const d = new Moto();
-  const cap = [[25, 86.6, 6, 0.5], [29, 85.8, 11, 0.8], [33, 84.2, 13.6, 1], [37, 81.8, 12.4, 1], [39.4, 79.4, 9.4, 0.8]];
-  d.piel(P.plastico, cap.map(([x, y, w, h]) => anillo(x, y, w, h, h, 3, 32)));
-  return d.cil(P.zinc, 0.45, 0.3, [30, 86.8, 3], 'y', 12).cil(P.zinc, 0.45, 0.3, [30, 86.8, -3], 'y', 12);
+  const cap = [[14.8, 86.9, 6, 0.4, 0.4], [16.4, 86.6, 11, 0.7, 1], [20, 85.6, 15, 1, 2], [24.6, 82.6, 18.6, 1.6, 5], [28.4, 79.4, 19, 2, 8.4], [31, 77.6, 16, 1.6, 8], [32.4, 76.8, 11, 0.9, 5]];
+  d.piel(P.plastico, cap.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 3, 40)));
+  return d.cil(P.zinc, 0.45, 0.3, [21, 86.4, 4], 'y', 12).cil(P.zinc, 0.45, 0.3, [21, 86.4, -4], 'y', 12);
 }
-const COSTADO = [[38.6, 77.4], [37, 80.8], [29, 81.6], [19, 79], [8, 74.4], [6, 71.6], [14, 67.6], [22.4, 60.6], [28.6, 58.2], [33, 61.6], [36.4, 69]];
+// Cubierta pintada del tanque: orilla de abajo, orilla de arriba y ancho en cada x.
+const interpolar = (tabla, x) => {
+  const i = Math.max(1, tabla.findIndex(([v]) => v >= x)), [x0, y0] = tabla[i - 1], [x1, y1] = tabla[i];
+  return y0 + (y1 - y0) * THREE.MathUtils.clamp((x - x0) / (x1 - x0), 0, 1);
+};
+const ABAJO = [[-22.8, 66.4], [-6, 64], [8, 64], [20.2, 62], [26, 65.6], [29.7, 71]];
+const ARRIBA = [[-22.8, 67.8], [-19.6, 73.4], [-15.5, 79], [-11.6, 82.6], [-7.3, 84.8], [-2, 86], [3.9, 86.5], [14, 86], [21.1, 83.6], [27, 78.8], [29.7, 74.6]];
+const ANCHO = [[-22.8, 8.6], [-15, 11], [-7, 12.9], [4, 14.2], [14, 14.6], [22, 13.9], [27, 12.2], [29.7, 10.4]];
+const curvaAncho = new THREE.SplineCurve(ANCHO.map((p) => new THREE.Vector2(...p))).getPoints(120).map((p) => [p.x, p.y]);
+const ancho = (x) => interpolar(curvaAncho, x);
+const PLIEGUE = [[62, 6], [65, 6.6], [73.5, 20.6], [80, 13.4], [87, 3.6]];      // x del doblez, segun la altura
+export function costadoZ(x, y) {
+  const t = Math.abs(y - 75) / (y > 75 ? 12.4 : 17);
+  const hundido = THREE.MathUtils.smoothstep(x - interpolar(PLIEGUE, y), -1.6, 1.6) * Math.min(1, (87 - y) / 6);
+  return ancho(x) * (1 - t ** 2.6) ** (1 / 2.6) - hundido * 1.1;
+}
+// Lamina que sigue el costado del tanque. dz la separa; uv la ubica en el dibujo impreso.
+function laminaTanque(s, nx, ny, x0, x1, abajo, arriba, dz, uv) {
+  const g = new THREE.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, u = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const kx = s > 0 ? u.getX(i) : 1 - u.getX(i), x = x0 + (x1 - x0) * kx;
+    const y = abajo(x) + (arriba(x) - abajo(x)) * u.getY(i);
+    p.setXYZ(i, x, y, s * (costadoZ(x, y) + dz));
+    if (uv) u.setXY(i, ...uv(x, y));
+  }
+  g.computeVertexNormals();
+  return g;
+}
 // Lamina abombada con el contorno dado. Sigue el costado del tanque.
 function panel(d, material, pts, s, zBorde, zCentro, grueso = 0.5) {
   const n = 80, cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
@@ -212,68 +244,94 @@ function panel(d, material, pts, s, zBorde, zCentro, grueso = 0.5) {
   return { cx, cy };
 }
 export function costadoTanque(s) {
-  const d = new Moto();
-  panel(d, P.pinturaRoja, COSTADO, s, 13.6, 15.2);
-  d.extr(P.plastico, contorno([[21, 61.8], [28.4, 58.8], [32.6, 62], [35.8, 69], [31, 67.6], [27, 63.4]], 1.4), s > 0 ? 14.3 : -15, s > 0 ? 15 : -14.3, 0.3);
-  for (let i = 0; i < 3; i++) d.caja(P.negroMate, [5 - i, 0.35, 0.3], [30 + i * 0.9, 62.6 + i * 1.8, s * 15.05], [0, 0, 28]);
-  return d;
+  const d = new Moto(), abajo = (x) => interpolar(ABAJO, x), arriba = (x) => interpolar(ARRIBA, x);
+  d.geo(P.pintura, laminaTanque(s, 96, 44, -22.8, 29.7, abajo, arriba, 0));
+  const orilla = [];                    // borde doblado hacia adentro
+  for (let i = 0; i <= 48; i++) { const x = -22.8 + 52.5 * i / 48; orilla.push([x, abajo(x)]); }
+  for (let i = 48; i >= 0; i--) { const x = -22.8 + 52.5 * i / 48; orilla.push([x, arriba(x)]); }
+  const borde = (dz) => orilla.map(([x, y]) => [x, y, s * (costadoZ(x, y) - dz)]);
+  return d.piel(P.pintura, [borde(0), borde(0.9)], { tapas: false });
 }
 const grafico = (clave, w, h, pintar) => impreso(`moto-g-${clave}`, w, h, pintar, { transparent: true, metalness: 0.1, roughness: 0.35, alphaTest: 0.02, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+const GX = 1, GY = 61, GW = 29, GH = 26;     // zona del costado que ocupa la calcomania, en cm
 export function graficoTanque(s) {
-  const d = new Moto();
-  const m = grafico('franja', 1024, 320, (c, w, h) => {
-    const franja = (pts, color) => { c.fillStyle = color; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h))); c.closePath(); c.fill(); };
-    franja([[0, 0.72], [0.52, 0.5], [1, 0.1], [0.94, 0.42], [0.5, 0.74], [0.08, 0.86]], '#17191c');
-    franja([[0.05, 0.9], [0.5, 0.78], [0.93, 0.47], [0.9, 0.58], [0.5, 0.86], [0.1, 0.94]], '#d8dbde');
+  const E = 40;
+  const m = grafico(`crux-tanque${s}`, GW * E, GH * E, (c, w) => {
+    const X = (x) => (s > 0 ? (x - GX) * E : w - (x - GX) * E), Y = (y) => (GY + GH - y) * E;
+    const zona = (color, pts) => { c.fillStyle = color; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); c.closePath(); c.fill(); };
+    // Franjas de arriba
+    zona('#0b2c44', [[5, 86.4], [13, 85.6], [22, 82], [27.6, 76.4], [22, 80.4], [14, 83.6]]);
+    zona('#c9d23c', [[6, 85.8], [14, 84.6], [23, 80.6], [14, 83.9]]);
+    zona('#dfe9ee', [[8, 84.6], [15, 83.4], [23.6, 79.6], [16, 82.2]]);
+    zona('#dfe9ee', [[17.6, 75.2], [23.4, 74.8], [28.6, 72.6], [23.4, 74]]);
+    // Bloque inferior
+    zona('#14161c', [[19.4, 74], [29.4, 71.6], [26.2, 66.2], [20.4, 62.8], [8.6, 64.6], [14, 69.2]]);
+    zona('#d6dc3e', [[17.8, 71.8], [24.8, 69.8], [24.4, 69.2], [17.2, 71.2]]);
+    zona('#aeb4b8', [[16, 70.2], [27.4, 67.6], [25.4, 65.8], [12.8, 68]]);
+    zona('#d6dc3e', [[12, 67.2], [25, 65], [24.4, 64.5], [11.2, 66.6]]);
+    zona('#14161c', [[14.4, 69.2], [17, 67.4], [17.4, 69.6]]);
+    for (let i = 0; i < 4; i++) { const x = 16.4 + i * 2.5, y = 69.8 - i * 0.55; zona('#2b2440', [[x, y], [x + 1.4, y - 0.3], [x + 0.9, y - 2.4], [x - 0.2, y - 2.1]]); zona('#eef1f2', [[x + 1.6, y - 0.4], [x + 2, y - 0.5], [x + 1.4, y - 2.4], [x + 1, y - 2.3]]); }
+    for (let i = 0; i < 9; i++) zona('#8d9398', [[11.6 + i * 1.3, 65.8 - i * 0.22], [12.4 + i * 1.3, 65.66 - i * 0.22], [12 + i * 1.3, 64.7 - i * 0.22], [11.2 + i * 1.3, 64.8 - i * 0.22]]);
+    const rotulo = (t, x, y, alto, color) => { c.save(); c.translate(X(x), Y(y)); c.rotate(s * 0.19); c.transform(1, 0, -0.12, 1, 0, 0); texto(c, t, 0, 0, alto * E, color, { alinear: 'center', peso: 'italic 900' }); c.restore(); };
+    rotulo('CRUX', 23.8, 71.9, 3, '#f5f7f8');
+    rotulo('REV', 26.2, 69.2, 1.4, '#f5f7f8');
   });
-  const g = new THREE.PlaneGeometry(24, 7.5, 16, 6), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 15.5 - ((x + 1) / 20) ** 2 * 3.2 - ((y) / 9) ** 2 * 1.2); }
-  if (s < 0) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
-  g.computeVertexNormals();
-  return d.geo(m, g, [22.5, 72, 0], [0, s > 0 ? 0 : 180, 0]);
+  const g = laminaTanque(s, 72, 60, GX, GX + GW - 0.6, (x) => interpolar(ABAJO, x) + 0.5, (x) => interpolar(ARRIBA, x) - 0.4, 0.1,
+    (x, y) => [s > 0 ? (x - GX) / GW : 1 - (x - GX) / GW, (y - GY) / GH]);
+  return new Moto().geo(m, g);
 }
-export function emblema(s) {
-  const d = new Moto();
-  const m = grafico('yamaha', 1024, 220, (c, w, h) => { texto(c, 'YAMAHA', w / 2, h / 2, 190, '#f3f4f5', { alinear: 'center', peso: 900 }); });
-  const g = new THREE.PlaneGeometry(13, 2.8, 12, 1), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, 0.35 - (p.getX(i) / 13) ** 2 * 1.6);
-  g.computeVertexNormals();
-  return d.geo(m, g, [26.5, 77.2, s * 14.75], [s > 0 ? -8 : 8, s > 0 ? 0 : 180, 0]);
+export function emblema(s) { // tres diapasones dentro de un aro
+  const r = 2.3, cx = 21.8, cy = 77.4;
+  const m = grafico('diapasones', 256, 256, (c, w) => {
+    const o = w / 2;
+    c.fillStyle = '#15181c'; c.beginPath(); c.arc(o, o, 126, 0, 7); c.fill();
+    c.strokeStyle = '#eef1f3'; c.lineWidth = 12; c.beginPath(); c.arc(o, o, 112, 0, 7); c.stroke();
+    for (let i = 0; i < 3; i++) {
+      c.save(); c.translate(o, o); c.rotate(i * Math.PI * 2 / 3); c.lineWidth = 12;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -32); c.stroke();
+      c.beginPath(); c.moveTo(-25, -96); c.lineTo(-25, -57); c.arc(0, -57, 25, Math.PI, 0, true); c.lineTo(25, -96); c.stroke();
+      c.restore();
+    }
+  });
+  const g = laminaTanque(s, 14, 14, cx - r, cx + r, () => cy - r, () => cy + r, 0.22, (x, y) => [0.5 + s * (x - cx) / (2 * r), 0.5 + (y - cy) / (2 * r)]);
+  return new Moto().geo(m, g);
 }
 
-const ASIENTO = [[-84, 80.6, 9, 1.4, 1.6], [-82, 81, 16, 2.4, 3], [-74, 80.2, 21, 3.4, 4.6], [-62, 78.8, 24.4, 3.8, 5.6], [-50, 77.2, 26, 3.8, 6], [-42, 75.2, 26.4, 3.7, 6],
-  [-32, 73.6, 26, 3.8, 6], [-20, 73.4, 23.4, 3.8, 6], [-10, 74.2, 18, 3.6, 5.4], [-3, 75.6, 13, 3, 4], [0, 76.4, 8, 1.8, 2.4]];
+const ASIENTO = [[-86.4, 81.4, 9, 1.2, 1.4], [-85, 81.2, 16, 2.2, 2.8], [-77, 80.4, 21, 3.4, 4.6], [-65, 78.6, 24.4, 4.1, 6], [-55, 76.6, 26, 4.8, 7.4], [-45, 74.8, 26.4, 4.9, 7.4],
+  [-35, 73.8, 25.4, 5.2, 6.8], [-27, 74, 22, 5.3, 6], [-20.6, 75.4, 17, 4.5, 4.4], [-16.6, 77.2, 11, 2.8, 2.6], [-14.8, 78.2, 6, 1.4, 1.4]];
 export function asiento() {
   const d = new Moto();
   d.piel(P.vinilo, ASIENTO.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 3.4, 48)));
   d.piel(P.plastico, ASIENTO.map(([x, y, w, , b]) => anillo(x, y - b * 0.86, w + 0.5, 0.5, b * 0.3, 4, 48)));
-  for (const x of [-26, -34, -58, -66]) { // costuras
-    const i = ASIENTO.findIndex((a) => a[0] > x), [x0, y0, w0, a0] = ASIENTO[i - 1], [x1, y1, w1, a1] = ASIENTO[i], k = (x - x0) / (x1 - x0), mix = (a, b) => a + (b - a) * k;
-    d.tubo(P.negroMate, anillo(x, mix(y0, y1), mix(w0, w1) + 0.08, mix(a0, a1) + 0.05, 2, 3.4, 40).slice(1, 20), 0.12, 60, 6);
-  }
-  d.lamina(impreso('moto-asiento', 512, 128, (c, w, h) => { c.fillStyle = '#17181a'; c.fillRect(0, 0, w, h); texto(c, 'YAMAHA', w / 2, h / 2, 84, '#8d9296', { alinear: 'center', peso: 800 }); }), 12, 3, [-84.2, 80.4, 0], '-x');
+  d.lamina(impreso('moto-asiento', 512, 128, (c, w, h) => { c.fillStyle = '#17181a'; c.fillRect(0, 0, w, h); texto(c, 'YAMAHA', w / 2, h / 2, 84, '#8d9296', { alinear: 'center', peso: 800 }); }), 12, 3, [-86.5, 81.2, 0], '-x');
   return d;
 }
 export function almohadilla() { return new Moto().suave(P.hule, [3.4, 1.3, 2.4], [0, 0, 0], 0.35).cil(P.hule, 0.6, 0.8, [0, 0.9, 0], 'y', 14); }
-export function agarradera() {
-  const d = new Moto();
-  d.tubo(P.cromo, [[-56, 72.6, -12.4], [-66, 74.6, -13.6], [-82, 78.8, -13], [-92, 81.4, -9.4], [-94.6, 82, 0], [-92, 81.4, 9.4], [-82, 78.8, 13], [-66, 74.6, 13.6], [-56, 72.6, 12.4]], 1, 100, 16);
-  doble((s) => d.extr(P.cromo, contorno([[-58, 73.6], [-54, 73.6], [-53, 67], [-57, 67]], 0.6), s * 11.2 - 0.25, s * 11.2 + 0.25).tubo(P.cromo, [[-76, 77.4, s * 13.4], [-76.4, 73, s * 11.4], [-76, 70, s * 10.4]], 0.7, 12, 12).perno([-55.4, 68.4, s * 11.5], s > 0 ? '+z' : '-z', 0.5));
-  d.cajas = [[-76, 77, 0, 38, 4, 26]];
+export function agarradera() { // parrilla de tubo negro detras del asiento
+  const d = new Moto(), m = P.cuadro;
+  d.tubo(m, [[-54, 66.4, -11.8], [-64, 68.8, -12.8], [-73, 71.6, -13], [-77.6, 76, -13], [-84, 81.6, -12.8], [-100, 81.4, -11], [-107, 81.2, -9], [-108.4, 81.2, 0], [-107, 81.2, 9], [-100, 81.4, 11], [-84, 81.6, 12.8], [-77.6, 76, 13], [-73, 71.6, 13], [-64, 68.8, 12.8], [-54, 66.4, 11.8]], 0.9, 160, 14);
+  doble((s) => {
+    d.tubo(m, [[-101, 81, s * 10.6], [-94, 75.6, s * 11.4], [-88, 71.4, s * 11.6], [-73, 71, s * 12.2]], 0.75, 30, 12);
+    d.tubo(m, [[-107.8, 81.3, s * 4], [-90, 81.5, s * 4.2]], 0.5, 4, 10);
+    d.extr(m, contorno([[-58, 68.6], [-52, 67.6], [-51.4, 64], [-57, 64]], 0.6), s * 11 - 0.25, s * 11 + 0.25).perno([-54.4, 65.8, s * 11.3], s > 0 ? '+z' : '-z', 0.5);
+  });
+  for (const [x, z] of [[-98, 11.1], [-90, 12]]) d.cil(m, 0.6, z * 2, [x, 81.4, 0], 'z', 12);
+  d.cajas = [[-82, 77, 0, 52, 8, 26]];
   return d;
 }
-const LATERAL = [[-8.4, 62], [-10, 47.6], [-16, 44], [-26, 46.4], [-42, 57], [-49, 64.8], [-46, 67.4], [-26, 66.6], [-12, 65.6]];
+const LATERAL = [[-5.4, 63.6], [-7, 52], [-11.6, 45], [-17.4, 41.6], [-29.8, 47], [-37, 55], [-46, 59], [-49, 63.6], [-46, 66.8], [-26, 66]];
+const CUNA = [[-24, 58.4], [-5.8, 62.2], [-7.6, 52.4], [-12.2, 46]];     // inserto color plata
 export function tapaPanel(s) {
   const d = new Moto();
-  panel(d, P.plata, LATERAL, s, 12, 13.4);
+  panel(d, P.plastico, LATERAL, s, 12, 13.2);
+  panel(d, P.plata, CUNA, s, 12.9, 13.9);
   if (s < 0) d.cil(P.cromo, 0.95, 0.6, [-39, 61, -12.8], 'z', 22).caja(P.negroMate, [0.9, 0.2, 0.1], [-39, 61, -13.15]);
-  for (const [x, y] of [[-14, 47.4], [-13, 62]]) d.cil(P.zinc, 0.5, 0.4, [x, y, s * 12.5], 'z', 14);
+  for (const [x, y] of [[-18, 44.6], [-28, 62.6]]) d.cil(P.zinc, 0.5, 0.4, [x, y, s * 12.75], 'z', 14);
   return d;
 }
 export function graficoPanel(s) {
-  const d = new Moto();
-  const m = grafico('crux', 768, 260, (c, w, h) => { texto(c, 'Crux', w / 2 - 60, h / 2, 190, '#a80f1a', { alinear: 'center', peso: 'italic 900' }); texto(c, '110', w - 60, h / 2 + 46, 84, '#22252a', { alinear: 'right', peso: 'italic 800' }); });
-  return d.lamina(m, 15, 5.1, [-25, 57, s * 13.72], s > 0 ? '+z' : '-z');
+  const m = grafico('yamaha', 1024, 220, (c, w, h) => { texto(c, 'YAMAHA', w / 2, h / 2, 190, '#e4e7e9', { alinear: 'center', peso: 900 }); });
+  return new Moto().geo(m, new THREE.PlaneGeometry(10.6, 2.3), [-37.4, 58.2, s * 13.05], [0, s > 0 ? -4 : 184, s > 0 ? -14 : 14]);
 }
 export function chapa() { return new Moto().cil(P.cromo, 0.7, 2.4, [0, 0, 0], 'z', 18).cil(P.zinc, 1, 0.4, [0, 0, 0.6], 'z', 6).extr(P.zinc, contorno([[-0.5, -0.5], [0.5, -0.5], [0.5, 3], [-0.5, 3]], 0.4), 1.2, 1.4); }
 export function resorteChapa() { return new Moto().extr(P.acero, contorno([[-0.9, -1.6], [0.9, -1.6], [0.9, 1.6], [0.4, 1.6], [0.4, -0.9], [-0.4, -0.9], [-0.4, 1.6], [-0.9, 1.6]], 0.2), 0, 0.12); }
@@ -292,31 +350,32 @@ export function herramientas() {
 }
 
 // ---------- Escape ----------
+const SILENCIADOR = [-24, 22.2, 14.6];
 export function escape() {
   const d = new Moto();
   const boca = aMoto('cil', [6.9, 16.3]);
-  d.tubo(P.cromo, [boca, [19.6, 45.4, 0.4], [22.6, 41, 2.2], [23, 35, 4.8], [20, 27.6, 7.4], [12, 20.6, 9.4], [2, 17.8, 10.6], [-14, 18.6, 12.6], [-30, 22, 14.6]], 1.55, 120, 20);
+  d.tubo(P.escape, [boca, [19.6, 45.4, 0.4], [22.6, 41, 2.2], [23, 35, 4.8], [20, 27.6, 7.4], [12, 20.6, 9.4], [2, 17.8, 10.6], [-14, 19.6, 12.6], [-26, 22.2, 14.6]], 1.55, 120, 20);
   d.en(boca, [0, 0, -20], (q) => q.cil(P.zinc, 2.5, 0.7, [0.2, 0, 0], 'x', 24).suave(P.zinc, [0.7, 1.8, 5.6], [0.2, 0, 0], 0.3));
   // Silenciador sobre un eje inclinado hacia arriba y atras
-  d.en([-28, 21.5, 14.6], [0, 0, 180 - 11], (q) => {
-    q.tornoSuave(P.escape, [[1.6, -2], [2.2, 1], [4.2, 7], [4.9, 11], [5, 16], [5, 50], [4.8, 53], [4.1, 55]], [0, 0, 0], 'x', 44);
+  d.en(SILENCIADOR, [0, 0, 180 - 3], (q) => {
+    q.tornoSuave(P.escape, [[1.6, -2], [2.2, 1], [4.4, 6], [5, 10], [5.3, 16], [5.6, 50], [5.3, 53.4], [4.1, 55]], [0, 0, 0], 'x', 44);
     q.torno(P.escape, [[0, 55], [4.1, 55]].reverse(), [0, 0, 0], 'x', 40);
     q.buje(P.negroMate, 1.3, 1, 0, 1).torno(P.escape, [[1.1, 57], [1.4, 57], [1.4, 54.9]].reverse(), [0, 1, 0], 'x', 24);
-    q.cil(P.negroMate, 1.1, 0.1, [56.5, 1, 0], 'x', 20).aro(P.escape, 5, 0.18, [15, 0, 0], 'x').aro(P.escape, 5, 0.18, [50, 0, 0], 'x');
+    q.cil(P.negroMate, 1.1, 0.1, [56.5, 1, 0], 'x', 20).aro(P.escape, 5.25, 0.18, [15, 0, 0], 'x').aro(P.escape, 5.6, 0.18, [50, 0, 0], 'x');
   });
   d.extr(P.cuadro, conHuecos(contorno([[-34, 32], [-39, 32], [-46, 25], [-34, 24]], 1), hueco(0.5, -36, 30.4)), 12.4, 12.8).perno([-36, 30.4, 12.8], '+z', 0.55);
-  d.cajas = [[-54, 26.6, 14.6, 56, 14, 10], [4, 20, 8, 40, 6, 8]];
+  d.cajas = [[-54, 23.6, 14.6, 56, 11, 10], [4, 20, 8, 40, 6, 8]];
   return d;
 }
 export function protectorEscape() {
   const d = new Moto();
-  return d.en([-28, 21.5, 14.6], [0, 0, 180 - 11], (q) => {
-    // Media caña cromada con ranuras; en este marco +y mira hacia abajo
+  return d.en(SILENCIADOR, [0, 0, 180 - 3], (q) => {
+    // Media caña negra con ranuras inclinadas; en este marco +y mira hacia abajo
     const s = (r) => Array.from({ length: 21 }, (_, i) => polar(r, rad(-150 + 120 * i / 20)));
-    const anillos = [18, 19, 44, 46].map((x, i) => [...s(i === 0 || i === 3 ? 5.35 : 5.6)].map(([z, y]) => [x, y, z]));
-    q.piel(P.cromoDoble, anillos, { tapas: false, cerrada: false });
-    for (let i = 0; i < 6; i++) for (const a of [-105, -75]) { const [z, y] = polar(5.62, rad(a)); q.caja(P.negroMate, [2.6, 0.06, 0.7], [23 + i * 3.6, y, z], [rad(a), 0, 0]); }
-    for (const x of [20, 44]) q.allen([x, -5.62, 0], '-y', 0.36);
+    const anillos = [18, 19, 44, 46].map((x, i) => [...s(i === 0 || i === 3 ? 5.6 : 5.95)].map(([z, y]) => [x, y, z]));
+    q.piel(P.plastico, anillos, { tapas: false, cerrada: false });
+    for (let i = 0; i < 6; i++) for (const a of [-35, -65]) { const [z, y] = polar(5.97, rad(a)); q.caja(P.negroMate, [2.6, 0.7, 0.1], [23 + i * 3.6, y, z], [90 - a, 0, 0]); }
+    for (const x of [20, 44]) q.allen([x, -5.95, 0], '-y', 0.36);
   });
 }
 export function juntaEscape() { const d = new Moto(); d.redonda = true; return d.buje(P.cobre, 1.7, 1.25, 0, 0.35); }
@@ -335,15 +394,10 @@ const arcoGuarda = (d, mat, [cx, cy], R, a0, a1, w, caida, n = 26) => {
 export function guardabarrosTrasero() {
   const d = new Moto();
   arcoGuarda(d, P.plastico, [EJE_TRASERO[0], EJE_TRASERO[1] + 3], 33.4, 28, 116, 15, 3.4);
-  // Cola con porta placa y loderas
-  d.piel(P.plastico, [[-66, 65.2, 15.4, 1.6], [-76, 65.6, 16, 2], [-86, 65, 15.6, 2], [-93, 61.4, 14.6, 1.4], [-98.6, 53, 14, 1], [-102.4, 45, 13.4, 0.8]].reverse().map(([x, y, w, h]) => anillo(x, y, w, h, h, 4, 32)));
-  d.en([-101.4, 53, 0], [0, 0, -26], (q) => q.suave(P.plastico, [0.7, 13, 20], [-0.6, 0, 0], 0.3).lamina(placa(), 19, 11.6, [-1, 0, 0], '-x'));
+  // Cola larga que termina en punta
+  d.piel(P.plastico, [[-66, 65.2, 15.4, 1.6], [-76, 65.6, 16, 2], [-86, 65, 15.6, 2], [-92, 61.4, 14.6, 1.6], [-97.6, 53, 13, 1.2], [-102.6, 45.4, 10.4, 0.9], [-106.4, 39.8, 6, 0.5]].reverse().map(([x, y, w, h]) => anillo(x, y, w, h, h, 4, 32)));
   return d;
 }
-const placa = () => impreso('moto-placa', 512, 312, (c, w, h) => {
-  c.fillStyle = '#eef0ee'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1c4f9c'; c.lineWidth = 10; c.strokeRect(12, 12, w - 24, h - 24);
-  texto(c, 'THINGS 3D', w / 2, 66, 44, '#1c4f9c', { alinear: 'center' }); texto(c, 'CRUX', w / 2, 186, 150, '#15181b', { alinear: 'center', peso: 800 });
-});
 export { arcoGuarda };
 
 // ---------- Bancos del taller: sostienen el modelo mientras se arma, no son de la moto ----------
