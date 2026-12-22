@@ -13,6 +13,12 @@ Modelos incluidos:
   abre desde la Computadora: selecciona el case y presiona *Abrir y armar el case*.
   Lo que armes ahí se ve en la Computadora; el monitor enciende al completar todo.
 
+- **Hogar › Refrigerador con dispensador de hielo**: dos puertas verticales, fábrica de hielo y
+  dispensador de hielo y agua. Un submenú para armar todo (243 piezas; el compresor cuenta como
+  una), el gabinete (67), el sistema de enfriamiento (62), el compresor por dentro (33), la
+  fábrica y el dispensador de hielo (64), el sistema de agua (25), las puertas (51) o el sistema
+  eléctrico (37). El botón *Cerrar puertas* las cierra o las abre. Sigue la lista de repuestos
+  de Whirlpool; ver *Fuentes del refrigerador*.
 - **Vehículos › Motocicleta Yamaha Crux 110 (2022)**: un submenú para armar toda la
   moto (228 piezas), el motor (121), el sistema eléctrico (64), la parte frontal (93),
   la parte trasera (58) o el chasis (70). Las piezas y cantidades siguen el catálogo de
@@ -30,7 +36,9 @@ Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
 cualquier momento, sin perder lo armado.
 
-En la computadora y las motocicletas, al seleccionar una pieza un cuadro explica qué es, para qué se
+El refrigerador también tiene sus acabados reales: acero inoxidable, blanco, negro y acero negro.
+
+En la computadora, el refrigerador y las motocicletas, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
 
 El botón **Adherencia** decide qué pasa con las piezas sin apoyo. Activa: cada pieza se
@@ -42,7 +50,7 @@ El panel **Armar por pasos** funciona en todos los modelos. *Desde cero* desarma
 *Paso anterior* y *Siguiente paso* avanzan de una en una. Se puede elegir la velocidad y
 si la vista se acerca a cada pieza (en *Rápida* queda fija).
 
-El botón *Ver de cerca* de las motocicletas acerca la vista a la pieza seleccionada.
+El botón *Ver de cerca* de las motocicletas y el refrigerador acerca la vista a la pieza seleccionada.
 
 ## Galería
 
@@ -51,6 +59,14 @@ El botón *Ver de cerca* de las motocicletas acerca la vista a la pieza seleccio
 | Casa | Computadora | Case por piezas |
 | --- | --- | --- |
 | ![Casa](docs/imagenes/casa.jpg) | ![Computadora](docs/imagenes/computadora.jpg) | ![Case por piezas](docs/imagenes/case.jpg) |
+
+### Refrigerador con dispensador de hielo
+
+| Puertas abiertas | Fábrica de hielo y triturador | Compresor y condensador |
+| --- | --- | --- |
+| ![Puertas abiertas](docs/imagenes/refri.jpg) | ![Fábrica de hielo](docs/imagenes/refri-hielo.jpg) | ![Compresor](docs/imagenes/refri-atras.jpg) |
+
+![Acabados del refrigerador](docs/imagenes/colores-refri.jpg)
 
 ### Yamaha Crux 110
 
@@ -109,7 +125,8 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
    (piezas detalladas que se fijan unas a otras).
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
-Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/` y `modelos/apache/`.
+Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/` y
+`modelos/refri/`. Un modelo con `puertas` muestra el botón para abrirlas y cerrarlas.
 
 Las piezas detalladas se dibujan con una función en `web/js/piezas/`; el campo
 `dibujo` de cada pieza dice cuál.
@@ -125,6 +142,17 @@ El menú se actualiza solo al reiniciar el programa.
 Para darle colores a una moto, agrega un `colores.py` como el de `modelos/crux/` y pasa su lista
 en `colores`, dentro de `CATEGORIAS`. Los materiales que cambian se registran con `pintable()` y
 los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/pintura.js`.
+
+## Fuentes del refrigerador
+
+- Piezas y nombres: lista de repuestos W11737096 (Rev. A, mayo de 2024) del Whirlpool WRS325SDH.
+  La ficha de cada pieza indica su lámina y su número. Las piezas sin número salen del manual de
+  servicio W11296289 (compuerta, válvula de agua, conducto de hielo) o de los despieces de la
+  fábrica de hielo modular de Whirlpool.
+- Medidas generales, repisas, cajones y anaqueles: fichas del fabricante.
+- Esa lista no trae cantidades: las de tornillos, soportes, grapas y piezas pequeñas son una
+  estimación. La forma y el lugar exactos de cada pieza son aproximados.
+- El compresor se vende sellado y sin despiece: su interior es el de un compresor recíproco común.
 
 ## Fuentes de los colores
 
