@@ -50,7 +50,7 @@ export const EJE_TRASERO = [-61.6, 29.2];
 export const EJE_DELANTERO = [63.9, 28.4];   // distancia entre ejes: 125.5 cm
 export const CIGUENAL = [5, 34.5];
 
-function marco([x, y], giro, padre) {
+export function marco([x, y], giro, padre) {
   const m = new THREE.Matrix4().makeRotationZ(giro).setPosition(x, y, 0);
   return padre ? padre.clone().multiply(m) : m;
 }
@@ -127,7 +127,7 @@ export class Moto extends Dibujo {
   }
 
   en(pos, giro, dibujar) {
-    const d = new Moto();
+    const d = new this.constructor();
     dibujar(d);
     const e = new THREE.Euler(...giro.map(rad));
     return this.unir(d, new THREE.Matrix4().makeRotationFromEuler(e).setPosition(...pos));

@@ -1,4 +1,5 @@
 """Yamaha Crux 110 (YD110D-4): la moto completa y sus cinco partes armables."""
+from .._moto import banco
 from . import _moto
 
 # El orden de importacion es el orden de armado.
@@ -19,7 +20,7 @@ def generar_motor():
         vistas={"modelo": {"pos": [8.5, 9.5, 15], "centro": [0, 5.2, 0]},
                 "piezas": {"pos": [0, 23, 27], "centro": [0, 0.5, 2.6]}},
         reparto={"ancho": 26, "adelante": 4, "atras": -3.6, "repartir": True}, sacar=3,
-        banco=_banco("bancoMotor", "motor"))
+        banco=banco("bancoMotor", "motor"))
 
 
 def generar_electrico():
@@ -59,11 +60,11 @@ def generar_chasis():
         reparto={"ancho": 25, "adelante": 4, "atras": -4, "repartir": True}, sacar=2,
         fondo=("rinDel", "llantaDel", "rinTras", "llantaTras", "botella1", "botella2", "barra1",
                "barra2", "puenteInferior", *SILUETA_MOTOR),
-        banco=_banco("bancoMoto", "moto", ocultar="caballeteCentral"))
+        banco=banco("bancoMoto", "moto", ocultar="caballeteCentral"))
 
 
 def generar_completa():
-    del_motor = [p for p in _moto.PIEZAS if "motor" in p["_grupos"]]
+    del_motor = [p for p in _moto.CRUX.piezas if "motor" in p["_grupos"]]
     motor_armado = {
         "clave": "motorArmado", "nombre": "Motor armado", "dibujo": "motorArmado", "args": [],
         "marco": None, "pos": [0, 0, 0], "giro": [0, 0, 0], "tipo": "motorArmado",
@@ -85,12 +86,7 @@ def generar_completa():
         vistas={"modelo": {"pos": [9, 8, 17], "centro": [0, 4, 0]},
                 "piezas": {"pos": [0, 27, 31], "centro": [0, 0, 2]}},
         reparto={"ancho": 32, "adelante": 3.6, "atras": -3.6, "repartir": True}, sacar=2,
-        banco=_banco("bancoMoto", "moto", ocultar="caballeteCentral"), conjunto=motor_armado)
-
-
-def _banco(dibujo, marco, ocultar=None):
-    return {"dibujo": dibujo, "args": [], "marco": marco, "pos": [0, 0, 0], "giro": [0, 0, 0],
-            "ocultar": ocultar}
+        banco=banco("bancoMoto", "moto", ocultar="caballeteCentral"), conjunto=motor_armado)
 
 
 PARTES = [

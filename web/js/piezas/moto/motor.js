@@ -507,7 +507,7 @@ export function motorArranque() {
 }
 
 // ---------- Tapas laterales ----------
-function tapaLateral(pts, lado, z0, z1, material) {
+export function tapaLateral(pts, lado, z0, z1, material) {
   const d = new Moto();
   // Borde recto y frente abombado
   const capas = [[0, z0], [0, z0 + (z1 - z0) * 0.62], [0.35, z0 + (z1 - z0) * 0.82], [1.1, z0 + (z1 - z0) * 0.95], [2, z1]];
@@ -521,7 +521,7 @@ function tapaLateral(pts, lado, z0, z1, material) {
   d.extr(material, aro, lado > 0 ? z0 : -z0 - 0.8, lado > 0 ? z0 + 0.8 : -z0);
   return d;
 }
-const pernosTapa = (d, pts, cuales, z, lado) => { const q = encoger(pts, 0.55); for (const i of cuales) d.cil(P.plata, 0.7, 1.4, [...q[i], lado * (z - 0.6)], 'z', 14).allen([...q[i], lado * z], lado > 0 ? '+z' : '-z', 0.36); };
+export const pernosTapa = (d, pts, cuales, z, lado, material = P.plata) => { const q = encoger(pts, 0.55); for (const i of cuales) d.cil(material, 0.7, 1.4, [...q[i], lado * (z - 0.6)], 'z', 14).allen([...q[i], lado * z], lado > 0 ? '+z' : '-z', 0.36); };
 const letrero = (clave, t, ancho, alto) => impreso(`moto-${clave}`, 512, Math.round(512 * alto / ancho), (c, w, h) => {
   c.fillStyle = '#23262a'; c.fillRect(0, 0, w, h); texto(c, t, w / 2, h / 2, h * 0.62, '#d9dde0', { alinear: 'center', peso: 700 });
 }, { metalness: 0.4, roughness: 0.4 });
