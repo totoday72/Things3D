@@ -71,7 +71,7 @@ export const PUNO = { x: -7, y: 105.7, giro: -18 };   // zona del puño, a z = 3
 export function manubrio() {
   const d = new Moto();
   const mitad = MANUBRIO.slice(1).map(([x, y, z]) => [x, y, -z]).reverse();
-  d.tubo(P.cromo, [...mitad, ...MANUBRIO], 1.1, 140, 18);
+  d.tubo(P.cuadro, [...mitad, ...MANUBRIO], 1.1, 140, 18);
   d.cajas = [[-3, 100, 26, 10, 12, 22], [-3, 100, -26, 10, 12, 22], [1.4, 89.2, 0, 3, 3, 16]];
   return d;
 }
@@ -116,7 +116,7 @@ export function espejo(s) {
   d.tubo(P.cuadro, [[-4, 107.4, s * 20.2], [-3.4, 112, s * 20.6], [0.4, 120, s * 25], [0, 124, s * 28]], 0.5, 40, 12);
   // La luna mira hacia atras; el marco de direccion esta inclinado 26 grados
   return d.en([0.4, 125.6, s * 30], [0, s * 7, -26], (q) => {
-    const f = (e) => contorno([[-6.2 + e, -3.6 + e], [6.2 - e, -4 + e], [6.6 - e, 2.6 - e], [4.6 - e, 4.2 - e], [-5.4 + e, 3.8 - e]], 1.8);
+    const f = (e) => contorno([[-5.4 + e, -4.4 + e], [3.4 - e, -4.6 + e], [7 - e, -0.6], [5.4 - e, 4.4 - e], [-3 + e, 4.8 - e], [-6.8 + e, 0.8]], 3.2);
     const g = new THREE.ExtrudeGeometry(f(0.4), { depth: 0.8, bevelEnabled: true, bevelSize: 0.4, bevelThickness: 0.5, bevelSegments: 4, curveSegments: 10 });
     if (s < 0) { g.scale(-1, 1, 1); const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i += 9) for (let k = 0; k < 3; k++) { [p[i + 3 + k], p[i + 6 + k]] = [p[i + 6 + k], p[i + 3 + k]]; [n[i + 3 + k], n[i + 6 + k]] = [n[i + 6 + k], n[i + 3 + k]]; } }
     q.geo(P.plastico, g, [0, 0, 0], [0, 90, 0]);
@@ -126,12 +126,12 @@ export function espejo(s) {
 }
 
 // ---------- Faro y tablero (y sigue inclinado: se endereza 26 grados) ----------
-const FARO = [15.4, 82];
+const FARO = [18.5, 87.7];
 const recto = (d, pos, f) => d.en([...pos, 0], [0, 0, -26], f);
 export function soporteFaro() {
   const d = new Moto();
   doble((s) => {
-    d.extr(P.cuadro, contorno([[X - 2.4, 67], [X + 2.4, 67], [X + 5.6, 76], [X + 8, 80], [X + 6, 84], [X - 2.4, 84.4]], 1.4), s * 10.6 - 0.18, s * 10.6 + 0.18);
+    d.extr(P.cuadro, contorno([[X - 2.4, 67], [X + 2.4, 67], [X + 5.6, 77], [X + 14, 85], [X + 14.6, 88.8], [X + 8, 89.6], [X - 2.4, 84.4]], 1.4), s * 10.6 - 0.18, s * 10.6 + 0.18);
     d.buje(P.cuadro, 1.85, 1.45, 66.6, 84.6, [0, 0], 'y');
   });
   // Los dos tubos envuelven las barras de la horquilla
@@ -142,31 +142,26 @@ export function soporteFaro() {
 export function cuerpoFaro() {
   const d = new Moto();
   return recto(d, FARO, (q) => {
-    q.piel(P.plastico, [[-7, 0, 0.4, 0.2, 0.2], [-7, 0, 9, 4, 4], [-6, 0, 14, 6, 6.4], [-2, 0, 18, 7.6, 8], [2.6, 0, 19.6, 8.2, 8.6]].map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 2.9, 44)), { tapas: false });
-    doble((s) => q.cil(P.plastico, 1.1, 1.6, [-1, 0.6, s * 9.6], 'z', 18).cil(P.zinc, 0.7, 0.5, [-1, 0.6, s * 11.2], 'z', 6));
-    // Mascara pintada sobre el faro
-    const m = [[-5, 6.6, 15, 1.2], [-1, 8.6, 18.6, 1.4], [2.4, 9.2, 20, 1.2], [3.6, 9, 19, 0.6]];
-    q.piel(P.pinturaRoja, m.map(([x, y, w, h]) => anillo(x, y, w, h, h * 2.4, 3.4, 40)));
+    q.tornoSuave(P.negroBrillante, [[3.4, -7.4], [5, -6.6], [7.2, -3.6], [8.7, 0], [9.2, 2.6]], [0, 0, 0], 'x', 56).tornoSuave(P.plastico, [[0, -7.5], [3.4, -7.4]], [0, 0, 0], 'x', 40);
+    doble((s) => q.cil(P.plastico, 1.3, 2.4, [-1.4, 0.6, s * 9], 'z', 18).cil(P.zinc, 0.7, 0.5, [-1.4, 0.6, s * 11.2], 'z', 6));
   });
 }
-const lente = () => impreso('moto-lente', 512, 512, (c, w) => {
-  const g = c.createRadialGradient(w / 2, w / 2, 20, w / 2, w / 2, w / 2);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#dfe6ea'); g.addColorStop(0.75, '#b4bfc6'); g.addColorStop(1, '#eef2f4');
-  c.fillStyle = g; c.fillRect(0, 0, w, w);
-  for (let i = 0; i < 18; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.28)' : 'rgba(30,40,48,.2)'; c.fillRect(i * w / 18, 0, w / 36, w); }
-}, { metalness: 0.25, roughness: 0.2, emite: 0.22 });
 export function unidadFaro() {
   const d = new Moto();
   return recto(d, FARO, (q) => {
-    const aro = (x, w, a, b) => anillo(x, 0, w, a, b, 2.9, 44);
-    q.piel(lente(), [aro(-3.4, 4.4, 2, 2), aro(-2, 10, 4.6, 4.8), aro(0.4, 14.6, 6.2, 6.6), aro(3, 17.2, 7.2, 7.6)], { tapas: false });
-    q.piel(P.mica, [aro(3, 17.4, 7.3, 7.7), aro(4.2, 16.2, 6.7, 7.1), aro(5, 11, 4.4, 4.8), aro(5.3, 2, 0.8, 0.8)], { tapas: false });
-    q.cil(P.cromo, 1.5, 2, [-1, 0, 0], 'x', 20);
+    const aro = (x, r) => anillo(x, 0, r * 2, r, r, 2, 48);
+    q.piel(P.reflector, [aro(-4, 0.2), aro(-4, 2.1), aro(-2.6, 4.6), aro(0, 7), aro(3, 8.2)], { tapas: false });
+    for (let i = 0; i < 28; i++) { // facetas del reflector
+      const a = i / 28 * 360;
+      q.en([0, 0, 0], [a, 0, 0], (f) => f.caja(P.reflector, [0.2, 3.6, 0.22], [-0.9, 5.9, 0], [0, 0, -46]));
+    }
+    q.piel(P.mica, [aro(3, 8.3), aro(4, 7.7), aro(4.9, 5), aro(5.2, 1.4)], { tapas: false });
+    q.cil(P.cromo, 1.5, 2, [-1.4, 0, 0], 'x', 20);
   });
 }
 export function aroFaro() {
   const d = new Moto();
-  return recto(d, FARO, (q) => q.piel(P.cromoDoble, [[2.5, 17.2, 7.2, 7.6], [2.4, 19.9, 8.4, 8.8], [3.3, 19.9, 8.4, 8.8], [3.7, 18.4, 7.7, 8.1], [3.2, 17.2, 7.2, 7.6]].map(([x, w, a, b]) => anillo(x, 0, w, a, b, 2.9, 44)), { tapas: false }));
+  return recto(d, FARO, (q) => q.piel(P.cromoDoble, [[2.5, 8.2], [1.6, 9.3], [3.2, 9.5], [4, 8.9], [3.4, 8.2]].map(([x, r]) => anillo(x, 0, r * 2, r, r, 2, 56)), { tapas: false }));
 }
 export function foco(tipo) {
   const d = new Moto(); // y hacia la punta de vidrio
@@ -182,40 +177,55 @@ export function foco(tipo) {
   if (tipo === 'cola') d.cil(P.filamento, 0.07, 0.7, [0, 1.2, 0], 'x', 6);
   return d;
 }
-const caratula = () => impreso('moto-tablero', 1024, 560, (c, w, h) => {
-  c.fillStyle = '#0c0e11'; c.fillRect(0, 0, w, h);
-  const cx = 400, cy = 330, R = 250;
+const caratula = () => impreso('moto-velocimetro', 640, 640, (c, w) => {
+  const o = w / 2, R = 300;
+  c.fillStyle = '#0c0e11'; c.fillRect(0, 0, w, w);
   for (let v = 0; v <= 140; v += 5) {
-    const a = Math.PI * (0.92 + 1.16 * v / 140), g = v % 20 === 0;
-    c.strokeStyle = '#eef1f2'; c.lineWidth = g ? 8 : 3; c.beginPath();
-    c.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.lineTo(cx + Math.cos(a) * (R - (g ? 34 : 18)), cy + Math.sin(a) * (R - (g ? 34 : 18))); c.stroke();
-    if (g) texto(c, String(v), cx + Math.cos(a) * (R - 72), cy + Math.sin(a) * (R - 72), 44, '#eef1f2', { alinear: 'center' });
+    const a = Math.PI * (0.8 + 1.4 * v / 140), g = v % 20 === 0;
+    c.strokeStyle = '#eef1f2'; c.lineWidth = g ? 9 : 4; c.beginPath();
+    c.moveTo(o + Math.cos(a) * R, o + Math.sin(a) * R); c.lineTo(o + Math.cos(a) * (R - (g ? 40 : 22)), o + Math.sin(a) * (R - (g ? 40 : 22))); c.stroke();
+    if (g) texto(c, String(v), o + Math.cos(a) * (R - 82), o + Math.sin(a) * (R - 82), 52, '#eef1f2', { alinear: 'center' });
   }
-  texto(c, 'km/h', cx, cy - 70, 34, '#b9c0c4', { alinear: 'center' });
-  c.fillStyle = '#eef0ef'; c.fillRect(cx - 120, cy + 70, 240, 56);
-  texto(c, '000110', cx, cy + 99, 48, '#101214', { alinear: 'center', fuente: 'Consolas, monospace' });
-  c.strokeStyle = '#e5351f'; c.lineWidth = 11; c.beginPath(); c.moveTo(cx + 24, cy + 6); c.lineTo(cx - 205, cy - 8); c.stroke();
-  c.fillStyle = '#2a2d31'; c.beginPath(); c.arc(cx, cy, 34, 0, 7); c.fill();
-  for (const [i, t, col] of [[0, '◄ ►', '#35d06a'], [1, 'N', '#35d06a'], [2, '≡D', '#4aa3ff']]) { c.fillStyle = '#1a1d21'; c.fillRect(760, 90 + i * 135, 190, 105); texto(c, t, 855, 144 + i * 135, 56, col, { alinear: 'center' }); }
-  texto(c, 'YAMAHA', 855, 516, 38, '#d7dcdf', { alinear: 'center', peso: 800 });
+  texto(c, 'km/h', o, o - 80, 38, '#b9c0c4', { alinear: 'center' });
+  c.fillStyle = '#eef0ef'; c.fillRect(o - 125, o + 90, 250, 60);
+  texto(c, '000110', o, o + 121, 50, '#101214', { alinear: 'center', fuente: 'Consolas, monospace' });
+  texto(c, 'YAMAHA', o, o + 210, 38, '#d7dcdf', { alinear: 'center', peso: 800 });
+  const a = Math.PI * 0.8, f = [Math.cos(a), Math.sin(a)];
+  c.strokeStyle = '#e5351f'; c.lineWidth = 13; c.beginPath(); c.moveTo(o - f[0] * 40, o - f[1] * 40); c.lineTo(o + f[0] * 235, o + f[1] * 235); c.stroke();
+  c.fillStyle = '#2a2d31'; c.beginPath(); c.arc(o, o, 38, 0, 7); c.fill();
 }, { emite: 0.35, roughness: 0.4 });
-const tablero = (d, f) => d.en([11.6, 98, 0], [0, 0, -26 + 32], f);  // inclinado hacia el conductor
+const testigos = () => impreso('moto-testigos', 400, 420, (c, w, h) => {
+  c.fillStyle = '#0c0e11'; c.fillRect(0, 0, w, h);
+  for (const [i, t, col] of [[0, '◄ ►', '#35d06a'], [1, 'N', '#35d06a'], [2, '≡D', '#4aa3ff']]) { c.fillStyle = '#1a1d21'; c.fillRect(50, 24 + i * 130, w - 100, 108); texto(c, t, w / 2, 80 + i * 130, 60, col, { alinear: 'center' }); }
+}, { emite: 0.35, roughness: 0.4 });
+// Dos relojes: el redondo del velocimetro (izquierda) y el cuadro de luces testigo (derecha).
+const RELOJ = -5, LUCES = 5.4;
+const tablero = (d, f) => d.en([13, 102, 0], [0, 0, -26 + 32], f);  // inclinado hacia el conductor
 export function velocimetro() {
   const d = new Moto();
-  return tablero(d, (q) => q.placa(P.negro, rect(10, 18, 2.4), -1, 0.4, 0.2).geo(caratula(), plano(17.4, 9.5), [0, 0.45, 0], [-90, 0, -90]).cil(P.cromo, 0.7, 2.6, [1.4, -2, 1.4], 'y', 16));
+  return tablero(d, (q) => {
+    q.cil(P.negro, 5, 1.2, [0, -0.3, RELOJ], 'y', 48).geo(caratula(), new THREE.CircleGeometry(4.8, 48), [0, 0.36, RELOJ], [-90, 0, -90]);
+    q.placa(P.negro, rect(8, 8, 1, 0, -LUCES), -0.9, 0.2, 0.1).geo(testigos(), new THREE.PlaneGeometry(6.6, 7), [0, 0.26, LUCES], [-90, 0, -90]);
+    q.caja(P.negro, [4, 0.8, 5], [0, -0.6, 0]).cil(P.cromo, 0.7, 2.4, [0, -2, RELOJ], 'y', 16);
+  });
 }
-const plano = (w, h) => new THREE.PlaneGeometry(w, h);
 export function cajaTablero(cual) {
   const d = new Moto();
   return tablero(d, (q) => {
-    if (cual === 'arriba') return q.placa(P.plastico, conHuecos(rect(12.4, 20.6, 3), new THREE.Path(rect(10, 18, 2.4).getPoints(8).reverse())), -0.6, 1.8, 0.4).placa(P.mica, rect(10.6, 18.6, 2.5), 1.2, 1.35);
-    const s = [[-5.4, 8, 14], [-3.6, 10.6, 18], [-0.7, 12.2, 20.4]].map(([y, w, l]) => anillo(0, 0, l, w / 2, w / 2, 3.6, 40).map(([, v, u]) => [v, y, u]));
-    return q.piel(P.plastico, s).cil(P.hule, 0.9, 1, [1.4, -5.8, 1.4], 'y', 16);
+    if (cual === 'arriba') {
+      q.torno(P.plastico, [[5, -0.6], [5.7, -0.6], [5.7, 1.5], [5.3, 1.8], [4.8, 1.4], [5, -0.6]], [0, 0, RELOJ], 'y', 48).cil(P.mica, 4.9, 0.12, [0, 1.2, RELOJ], 'y', 44);
+      return q.placa(P.plastico, conHuecos(rect(10, 9.6, 1.4, 0, -LUCES), new THREE.Path(rect(7.4, 7.4, 0.8, 0, -LUCES).getPoints(8).reverse())), -0.6, 1.4, 0.3).placa(P.mica, rect(8, 8, 1, 0, -LUCES), 0.9, 1.02);
+    }
+    q.tornoSuave(P.plastico, [[0, -6.4], [3.6, -6.4], [4.8, -5.6], [5.4, -3.6], [5.7, -0.7]], [0, 0, RELOJ], 'y', 48);
+    const caja = [[-5, 6, 6], [-3.8, 8.6, 8.4], [-0.7, 10, 9.6]].map(([y, w, l]) => anillo(0, 0, l, w / 2, w / 2, 5, 40).map(([, v, u]) => [v, y, u + LUCES]));
+    q.piel(P.plastico, caja).suave(P.plastico, [6, 3, 6], [0, -3, 0], 0.6);
+    return q.cil(P.hule, 0.9, 1, [0, -6.8, RELOJ], 'y', 16).suave(P.cuadro, [3, 5, 6], [-3.6, -7, 0], 0.6);
   });
 }
+const FOCOS = [-7, -3.6, 4, 7];
 export function arnesTablero() {
   const d = new Moto();
-  return tablero(d, (q) => { [P.rojo, P.verde, P.amarillo, P.azul].forEach((m, i) => q.tubo(m, [[-2 + i * 0.4, -1.4, -4 + i * 2.6], [0, -2.6, -2 + i * 1.2], [2 + i * 0.2, -4, 0], [3, -7, 0.3 * i]], 0.13).cil(P.hule, 0.55, 1.1, [-2 + i * 0.4, -1.4, -4 + i * 2.6], 'y', 12)); q.suave(P.blanco, [1.6, 1.8, 2.4], [3, -7.6, 0.4], 0.2); });
+  return tablero(d, (q) => { [P.rojo, P.verde, P.amarillo, P.azul].forEach((m, i) => q.tubo(m, [[1.6, -1.4, FOCOS[i]], [2, -2.6, FOCOS[i] * 0.6], [2 + i * 0.2, -4, 0], [3, -7, 0.3 * i]], 0.13).cil(P.hule, 0.55, 1.1, [1.6, -1.4, FOCOS[i]], 'y', 12)); q.suave(P.blanco, [1.6, 1.8, 2.4], [3, -7.6, 0.4], 0.2); });
 }
 
 // ---------- Luces direccionales, comunes adelante y atras (apuntan a +z) ----------
@@ -237,8 +247,7 @@ export function soporteDireccional(s) { return new Moto().extr(P.cuadro, conHuec
 // ---------- Guardabarros delantero (coordenadas de la moto) ----------
 export function guardabarrosDelantero() {
   const d = new Moto();
-  arcoGuarda(d, P.pinturaRoja, EJE_DELANTERO, 31.4, 50, 198, 11.4, 4.6, 34);
-  arcoGuarda(d, P.plastico, EJE_DELANTERO, 31, 192, 216, 11, 4.2, 8);
+  arcoGuarda(d, P.pintura, EJE_DELANTERO, 31.4, 60, 186, 12, 6, 40);
   const inv = MARCOS.dir;
   doble((s) => { // orejas atornilladas a la horquilla
     for (const y of [47.4, 53]) {

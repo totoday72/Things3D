@@ -1,24 +1,21 @@
 // Ruedas, frenos y transmision final. Centro de la rueda en el origen, eje z.
 import * as THREE from 'three';
-import { Moto, P, contorno, rect, circulo, hueco, conHuecos, polar, correa, rad, EJE_TRASERO, CIGUENAL } from './forma.js';
+import { Moto, P, contorno, rect, circulo, hueco, conHuecos, polar, correa, rad, grados, EJE_TRASERO, CIGUENAL } from './forma.js';
 
 const RIN = 21.4;                       // radio del asiento de la llanta, 17 pulgadas
 
-// Rin de aleacion fundida, de cinco brazos.
+// Rin de aleacion fundida, de diez rayos.
 export function rin(delantero) {
   const d = new Moto(); d.redonda = true;
   const a = delantero ? 2 : 2.4;
   d.torno(P.rin, [[19.6, -a], [22.6, -a - 0.2], [22.6, -a + 0.2], [21.4, -a + 0.5], [20.5, -0.8], [20.5, 0.8], [21.4, a - 0.5], [22.6, a - 0.2], [22.6, a + 0.2],
     [19.6, a], [18.8, a - 0.9], [18.8, -a + 0.9], [19.6, -a]], [0, 0, 0], 'z', 96);
-  for (let i = 0; i < 5; i++) {
-    const g = i * 72 + 90;
-    d.en([0, 0, 0], [0, 0, g], (q) => {
-      for (const s of [-1, 1]) { // cada brazo se abre en dos hacia el aro
-        const pts = [[5.4, s * 0.2], [5.4, s * 2.9], [11, s * 2.5], [19.2, s * 4.6], [19.4, s * 2.7], [11.5, s * 0.55]];
-        q.extr(P.rin, contorno(pts, 0.7), -1.05, 1.05, 0.4);
-      }
-      q.extr(P.rin, contorno([[5.2, -2.6], [5.2, 2.6], [11.4, 1.7], [11.4, -1.7]], 0.6), -0.7, 0.7, 0.2);
-    });
+  for (let i = 0; i < 10; i++) { // cinco pares de rayos delgados, cada par nace junto en la maza
+    const lado = i % 2 ? 1 : -1, eje = Math.floor(i / 2) * 72 + 90;
+    const p = polar(7, rad(lado * 9)), q = polar(19.4, rad(lado * 18)), l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    d.en([0, 0, 0], [0, 0, eje], (b) => b.en([...p, 0], [0, 0, grados(Math.atan2(q[1] - p[1], q[0] - p[0]))], (r) => {
+      r.extr(P.rin, contorno([[-0.6, -1.15], [3, -0.75], [l - 2, -0.6], [l, -1.3], [l, 1.3], [l - 2, 0.6], [3, 0.75], [-0.6, 1.15]], 0.5), -0.95, 0.95, 0.35);
+    }));
   }
   const m = delantero ? 1 : -1;         // tambor de freno a la izquierda adelante, a la derecha atras
   const z = (v) => -m * v;

@@ -8,7 +8,8 @@ const mat = (color, metalness, roughness, extra = {}) =>
 
 export const P = {
   ...M,
-  pinturaRoja: new THREE.MeshPhysicalMaterial({ color: '#a80f1a', metalness: 0.35, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide }),
+  pintura: new THREE.MeshPhysicalMaterial({ color: '#0a76ad', metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide }),
+  negroBrillante: mat('#121417', 0.3, 0.2, { side: THREE.DoubleSide }),
   cuadro: mat('#15171a', 0.35, 0.36),
   plata: mat('#b4b8bc', 0.55, 0.36, { side: THREE.DoubleSide }),
   fundicion: mat('#a4a8ab', 0.75, 0.52),
@@ -29,6 +30,7 @@ export const P = {
   zinc: mat('#c8b98a', 0.8, 0.4),
   espuma: mat('#5b6268', 0, 1),
   espejo: mat('#dfe8ee', 1, 0.03),
+  reflector: mat('#eef2f4', 0.25, 0.25, { emissive: '#aab4ba', emissiveIntensity: 0.55, side: THREE.DoubleSide }),
   mica: mat('#e9f1f5', 0, 0.04, { transparent: true, opacity: 0.28, depthWrite: false }),
   micaRoja: mat('#c0101a', 0, 0.16),
   micaAmbar: mat('#ee8210', 0, 0.18),
