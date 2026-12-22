@@ -86,6 +86,7 @@ let fisicaActiva = true;
 let adherencia = false;       // cada pieza se queda donde esta aunque le falte apoyo
 let adherenciaElegida = false; // el usuario ya uso el boton: se respeta su eleccion
 let arrastre = null;
+let puertasAbiertas = false;   // solo en los modelos con puertas
 let seleccionado = null;
 let animacion = null;
 let vista = null;              // posicion hacia la que viaja la camara
@@ -283,8 +284,9 @@ function explicarEspera(b) {
 
 // ---------- Historial ----------
 function guardarHistorial() {
-  historial.push(bloques.map((b) => ({
-    pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), quitado: b.quitado })));
+  const estado = bloques.map((b) => ({
+    pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), quitado: b.quitado }));
+  historial.push(Object.assign(estado, { puertas: puertasAbiertas }));
   if (historial.length > MAX_HISTORIAL) historial.shift();
   $('deshacer').disabled = false;
 }
@@ -294,6 +296,7 @@ function deshacer() {
   pausarPasos();
   const estado = historial.pop();
   $('deshacer').disabled = !historial.length;
+  if (estado.puertas !== puertasAbiertas) ubicarPuertas(estado.puertas);
   animarHacia(estado, 0.35);
 }
 
@@ -313,8 +316,9 @@ function animarHacia(destinos, duracion, demora = () => 0) {
 function avanzarAnimacion(dt) {
   const a = animacion;
   a.t += dt;
-  for (const { b, d, pos, quat, demora } of a.piezas) {
+  for (const { b, d, pos, quat, demora, camino } of a.piezas) {
     const k = THREE.MathUtils.smoothstep(a.t - demora, 0, a.duracion);
+    if (camino) { const p = camino(k); b.malla.position.copy(p.pos); b.malla.quaternion.copy(p.quat); continue; }
     b.malla.position.lerpVectors(pos, d.pos, k);
     b.malla.position.y += Math.sin(Math.PI * k) * Math.min(1.5, pos.distanceTo(d.pos) * 0.2);
     b.malla.quaternion.slerpQuaternions(quat, d.quat, k);
@@ -330,6 +334,43 @@ function avanzarAnimacion(dt) {
   mostrarQuitados();
   a.alTerminar?.();
 }
+
+// ---------- Puertas ----------
+// Las piezas de una puerta giran con ella sobre su bisagra. abierta: de 0 a 1.
+function poseEnPuerta({ datos, cerrada }, abierta) {
+  const { x, z, giro } = modelo.puertas[datos.puerta], [ox, , oz] = modelo.origen;
+  const eje = new THREE.Vector3((x - ox) * modelo.escala, 0, (z - oz) * modelo.escala);
+  const vuelta = new THREE.Quaternion().setFromAxisAngle(EJE_Y, THREE.MathUtils.degToRad(giro * abierta));
+  return { pos: cerrada.pos.clone().sub(eje).applyQuaternion(vuelta).add(eje), quat: vuelta.clone().multiply(cerrada.quat), vuelta };
+}
+
+// Cambia el lugar donde encajan las piezas de las puertas.
+function ubicarPuertas(abiertas) {
+  puertasAbiertas = abiertas;
+  for (const l of lugares) {
+    if (!l.datos.puerta) continue;
+    l.cerrada ??= { pos: l.pos, quat: l.quat };
+    Object.assign(l, poseEnPuerta(l, +abiertas));
+    l.guia.position.copy(l.pos);
+    l.guia.quaternion.copy(l.quat);
+  }
+  $('puertas').textContent = abiertas ? 'Cerrar puertas' : 'Abrir puertas';
+  $('puertas').setAttribute('aria-pressed', abiertas);
+}
+
+function moverPuertas(abiertas, alTerminar) {
+  if (animacion || arrastre || !modelo?.puertas) return;
+  revisarLugares();
+  guardarHistorial();
+  const desde = +puertasAbiertas;
+  ubicarPuertas(abiertas);
+  const piezas = lugares.filter((l) => l.datos.puerta && l.ocupante).map((l) => ({
+    b: l.ocupante, d: { pos: l.pos, quat: l.quat, quitado: false }, demora: 0,
+    camino: (k) => poseEnPuerta(l, desde + (abiertas - desde) * k) }));
+  animacion = { piezas, duracion: 1, total: 1, t: 0, alTerminar, puertas: true };
+}
+
+$('puertas').onclick = () => { pausarPasos(); moverPuertas(!puertasAbiertas); };
 
 const destinoDe = (lugar, destinos) => bloques[destinos.findIndex((d) => d.pos === lugar.pos)];
 
@@ -441,6 +482,7 @@ function pasoSiguiente() {
   revisarLugares();
   const [lugar, despues] = lugaresPendientes();
   if (!lugar) return false;
+  if (modelo.puertas && !puertasAbiertas) { moverPuertas(true, pasoSiguiente); return true; } // cerradas taparian el interior
   guardarHistorial();
   const puestas = new Set(lugares.map((l) => l.ocupante));
   const propia = bloques[lugar.id];
@@ -489,6 +531,10 @@ function seguirPieza(lugar, despues) {
   const hacia = desde.pos.clone().sub(desde.centro);
   const lado = (l) => Math.sign(Math.abs(l.pos.z) > entera * 0.02 ? l.pos.z : 0);
   if (modelo.moto && lado(lugar) * hacia.z < 0 && (!despues || lado(despues) === lado(lugar))) hacia.z *= -1;
+  if (lugar.datos.mira) { // la pieza dice desde donde se ve mejor
+    hacia.set(...lugar.datos.mira);
+    if (lugar.vuelta) hacia.applyQuaternion(lugar.vuelta);
+  }
   hacia.setLength(THREE.MathUtils.clamp(Math.hypot(...lugar.datos.dim) * 2.6, entera * 0.42, entera));
   const punto = lugar.pos.clone();
   vista = { pos: punto.clone().add(hacia), centro: punto };
@@ -527,7 +573,7 @@ function alternarAutomatico() {
 
 function mostrarPaso() {
   const puestas = lugares.filter((l) => l.ocupante).length;
-  const actual = animacion?.piezas.length === 1 ? animacion.piezas[0] : null;
+  const actual = animacion?.piezas.length === 1 && !animacion.puertas ? animacion.piezas[0] : null;
   const coloca = actual && recorrido.at(-1)?.b === actual.b;
   $('paso-texto').textContent = actual
     ? `Paso ${puestas + (coloca ? 1 : -1)} de ${lugares.length}: ${coloca ? '' : 'sale '}${actual.b.datos.nombre}`
@@ -626,6 +672,7 @@ function mostrarFicha(b) {
   $('ficha-uso').textContent = info.uso;
   $('ficha-conexion').textContent = info.conexion;
   $('ficha-original').parentElement.hidden = !info.original;
+  $('ficha-original-titulo').textContent = modelo.original ?? 'En la moto original';
   $('ficha-original').textContent = info.original ?? '';
   $('ficha-cerca').hidden = !modelo.moto || b.quitado;
   $('ficha-cerca').onclick = () => verDeCerca(b);
@@ -868,8 +915,8 @@ function faltanEnCase() {
 }
 
 function avisarCompleto() {
-  const faltan = faltanEnCase();
-  if (faltan) avisar(`Todo conectado, pero ${modelo.moto ? 'al motor' : 'al case'} le ${faltan === 1 ? 'falta 1 pieza' : `faltan ${faltan} piezas`}`);
+  const faltan = faltanEnCase(), caso = bloques.find((b) => b.datos.abre);
+  if (faltan) avisar(`Todo conectado, pero ${caso.datos.abreNombre ?? (modelo.moto ? 'al motor' : 'al case')} le ${faltan === 1 ? 'falta 1 pieza' : `faltan ${faltan} piezas`}`);
   else avisar(modelo.montaje ? `${modelo.nombre}: armado completo` : 'Modelo completo');
 }
 
@@ -1023,6 +1070,7 @@ function vaciarEscena() {
   recorrido.length = 0;
   if (modelo?.montaje) {
     avances.set(modelo.id, {
+      puertas: puertasAbiertas,
       poses: bloques.map((b) => ({ pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), quitado: b.quitado })),
       puestas: new Set(lugares.filter((l) => l.ocupante?.fijo).map((l) => l.id)),
     });
@@ -1110,11 +1158,14 @@ async function cargarModelo(id) {
     if (cuenta) Object.assign(bloques.find((b) => b.datos.abre), cuenta);
     if (modelo.moto) {
       entorno = dibujarEntorno(modelo);
-      escena.add(...[entorno.silueta, entorno.banco].filter(Boolean));
+      for (const o of [entorno.silueta, entorno.banco]) if (o) escena.add(o);
     }
     control.minDistance = modelo.moto ? 0.8 : 3;
     crearListaPiezas();
     const avance = avances.get(id);
+    $('puertas').hidden = !modelo.puertas;
+    ubicarPuertas(!!modelo.puertas && (avance?.puertas ?? true));
+    for (const b of bloques) if (b.datos.puerta && !avance) ponerPose(b, lugares[b.datos.id].pos, lugares[b.datos.id].quat);
     if (avance) {
       bloques.forEach((b, i) => {
         const { pos, quat, quitado } = avance.poses[i];
@@ -1179,7 +1230,7 @@ async function iniciar() {
   $('aviso').classList.remove('visible');
   render.setAnimationLoop(ciclo);
   // Acceso desde la consola del navegador, util para pruebas.
-  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares, ponerAdherencia, cargarModelo, seleccionar, pasoSiguiente, pasoAnterior,
+  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares, ponerAdherencia, cargarModelo, seleccionar, pasoSiguiente, pasoAnterior, moverPuertas,
     get vista() { return vista; }, get control() { return control; }, get animacion() { return animacion; }, get automatico() { return automatico; },
     get bloques() { return bloques; }, get lugares() { return lugares; } };
 }
