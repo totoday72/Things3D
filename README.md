@@ -26,7 +26,7 @@ Modelos incluidos:
   (167), la parte trasera (107) o el chasis (241). Sigue el catálogo de repuestos de la
   versión con carburador; ver *Fuentes de la Apache*.
 
-Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 9 la H'ness y 9 la Apache.
+Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
 cualquier momento, sin perder lo armado.
 
@@ -131,9 +131,9 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Crux: azul, rojo y negro, según los distribuidores de Yamaha en Honduras y República
   Dominicana. El azul y el negro siguen fotos. Del rojo solo se confirmó el nombre de fábrica
   (Deep Red Metallic K); sus calcomanías son las del azul.
-- H'ness: las ocho combinaciones de 2025, según BikeDekho, Rushlane y 91Wheels, y el rojo con
-  guardabarros gris de la foto de referencia, anterior a esa lista. Las franjas de la DLX Pro
-  Chrome siguen las fotos de Rushlane.
+- H'ness: las ocho combinaciones de 2025, según BikeDekho, Rushlane y 91Wheels, más el
+  rojo y el verde mate con guardabarros gris de las fotos de referencia, anteriores a esa
+  lista. Las franjas de la DLX Pro Chrome siguen las fotos de Rushlane.
 - Apache: los cinco esquemas de 2018 y cuatro colores mate de 2016, según BikeDekho, BikeWale y
   Motoroids. Solo la negra mate sigue una foto; en las demás, el reparto de los colores entre
   los paneles es aproximado.
