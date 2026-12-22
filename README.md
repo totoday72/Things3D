@@ -35,12 +35,18 @@ Modelos incluidos:
   toda la moto (516 piezas), el motor (236), el sistema eléctrico (81), la parte frontal
   (167), la parte trasera (107) o el chasis (241). Sigue el catálogo de repuestos de la
   versión con carburador; ver *Fuentes de la Apache*.
+- **Vehículos › Hyundai Santa Fe (2006)**: primera generación, V6 de 2.7 litros, automática y
+  4x4. Un submenú para armar todo el vehículo (618 piezas; el motor cuenta como una), el motor
+  (343), la transmisión 4x4 (102), la suspensión, dirección, frenos y ruedas (230), la carrocería
+  (155), el interior (127) o el sistema eléctrico y las luces (99). Son 960 piezas distintas.
+  *Abrir puertas* abre las cuatro puertas, el cofre y el portón. Ver *Fuentes del Santa Fe*.
 
 Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
 cualquier momento, sin perder lo armado.
 
 El refrigerador también tiene sus acabados reales: acero inoxidable, blanco, negro y acero negro.
+El Santa Fe tiene sus ocho colores de fábrica de 2006, con interior gris o beige.
 
 En todos los modelos, menos la casa, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
@@ -54,7 +60,7 @@ El panel **Armar por pasos** funciona en todos los modelos. *Desde cero* desarma
 *Paso anterior* y *Siguiente paso* avanzan de una en una. Se puede elegir la velocidad y
 si la vista se acerca a cada pieza (en *Rápida* queda fija).
 
-El botón *Ver de cerca* de las motocicletas, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
+El botón *Ver de cerca* de las motocicletas, el Santa Fe, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
 
 ## Galería
 
@@ -96,6 +102,18 @@ El botón *Ver de cerca* de las motocicletas, el refrigerador y la bombilla acer
 
 ![Colores de la Apache](docs/imagenes/colores-apache.jpg)
 
+### Hyundai Santa Fe 2006
+
+| Vehículo completo | Puertas abiertas | Por debajo |
+| --- | --- | --- |
+| ![Vehículo completo](docs/imagenes/santafe.jpg) | ![Puertas abiertas](docs/imagenes/santafe-abierto.jpg) | ![Por debajo](docs/imagenes/santafe-debajo.jpg) |
+
+| Motor V6 | Suspensión, frenos y ruedas | Tablero, sin respaldos | Sistema eléctrico |
+| --- | --- | --- | --- |
+| ![Motor V6](docs/imagenes/santafe-motor.jpg) | ![Chasis](docs/imagenes/santafe-chasis.jpg) | ![Tablero](docs/imagenes/santafe-interior.jpg) | ![Sistema eléctrico](docs/imagenes/santafe-electrico.jpg) |
+
+![Colores del Santa Fe](docs/imagenes/colores-santafe.jpg)
+
 ### Bombilla LED
 
 | Encendida | Controlador | Placa de LEDs | Un LED por dentro |
@@ -136,8 +154,10 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
    (piezas detalladas que se fijan unas a otras).
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
-Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/` y
-`modelos/refri/`. Un modelo con `puertas` muestra el botón para abrirlas y cerrarlas.
+Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`,
+`modelos/refri/` y `modelos/santafe/`. Un modelo con `puertas` muestra el botón para abrirlas y
+cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
+`puertasCerradas` empiezan cerradas.
 
 Las piezas detalladas se dibujan con una función en `web/js/piezas/`; el campo
 `dibujo` de cada pieza dice cuál.
@@ -198,6 +218,22 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Aproximado: la forma y el lugar exactos de cada pieza, los dientes de los engranajes de
   la caja que no están publicados y los espejos, que no salen en la foto. Se omitieron los
   "piñones de arranque" de la figura 10, porque el catálogo no aclara cuáles son.
+
+## Fuentes del Santa Fe
+
+- Piezas y nombres: catálogo de repuestos de Hyundai para el Santa Fe 2006 de carrocería anterior,
+  en hyundaipartsdeal.com. Se consultaron bloque, árboles de levas, tapa delantera, admisión,
+  suspensión, freno delantero, parrilla, molduras, diferencial trasero, tablero y portón. Muchas de
+  esas láminas no traen cantidades: las que faltan son una estimación.
+- Cigüeñal, culata, frenos traseros, escape, soportes, asientos y transferencia: no se pudieron
+  consultar sus láminas. Siguen la construcción habitual de este tipo de vehículo.
+- La caja automática y la transferencia por dentro son una versión simplificada.
+- Medidas: 4.50 × 1.82 × 1.675 m, 2.62 m entre ejes, trochas de 1.54 m, motor de 86.7 × 75 mm
+  (auto-data.net); frenos, llantas 225/70 R16 y colores (Cars.com).
+- Colores: los ocho nombres de 2006 de Cars.com, con códigos de AutomotiveTouchup y PaintScratch.
+  Los tonos y qué moldura e interior acompañan a cada color son aproximados.
+- Aproximado: la forma de la carrocería y del interior, y el lugar exacto de cada pieza. No se
+  trabajó sobre planos ni fotos.
 
 ## Fuentes de la bombilla
 

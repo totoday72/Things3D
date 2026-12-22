@@ -23,6 +23,12 @@ import * as focoLuces from './bombilla/luces.js';
 import * as refriGabinete from './refri/gabinete.js';
 import * as refriFrio from './refri/frio.js';
 import * as refriHielo from './refri/hielo.js';
+import * as sfForma from './santafe/forma.js';
+import * as sfCarroceria from './santafe/carroceria.js';
+import * as sfMotor from './santafe/motor.js';
+import * as sfChasis from './santafe/chasis.js';
+import * as sfInterior from './santafe/interior.js';
+import { MARCOS_SANTAFE } from './santafe/medidas.js';
 import { MARCOS_REFRI } from './refri/medidas.js';
 import { MARCOS_APACHE } from './apache/medidas.js';
 import { MARCOS_HNESS } from './hness/medidas.js';
@@ -34,7 +40,9 @@ const DIBUJOS = { ...internas, ...externas };
 const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hnessMotor, ...hnessChasis, ...hnessRuedas, ...hnessFrente, ...hnessElectrico, ...apacheMotor, ...apacheChasis, ...apacheRuedas, ...apacheFrente, ...apacheElectrico, ...refriGabinete, ...refriFrio, ...refriHielo };
 // Las de la bombilla empiezan con foco, y las del interior de un LED con led.
 Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI };
+// Las del Santa Fe empiezan con sf.
+Object.assign(MOTO, sfForma, sfCarroceria, sfMotor, sfChasis, sfInterior);
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI, ...MARCOS_SANTAFE };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);
