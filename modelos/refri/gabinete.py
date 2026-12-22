@@ -1,0 +1,42 @@
+"""Gabinete, interiores, base, bisagras, repisas y cajones."""
+from ._refri import ATRAS, pieza, varias
+
+G = "gabinete"
+S = "Gabinete"
+pieza("gabinete", "Gabinete aislado", "rfGabinete", S, ("Caja de lámina de acero rellena de espuma de poliuretano, con un muro que separa los dos compartimientos.", "Sostiene todas las piezas y evita que el calor de la cocina entre.", "Es la base del armado. Abajo y atrás deja un hueco para el compresor."), (), (G,), numero=33)
+pieza("interiorCong", "Interior del congelador", "rfInterior", "Interior del congelador", ("Recubrimiento de plástico blanco, liso y de una sola pieza.", "Forma las paredes del congelador, fáciles de limpiar, y sujeta las repisas.", "Va en el lado izquierdo del gabinete, pegado a la espuma."), ["gabinete"], (G,), args=("cong", [39, 71, 103]), numero=1)
+pieza("interiorRefri", "Interior del refrigerador", "rfInterior", "Interior del refrigerador", ("Recubrimiento de plástico blanco del compartimiento de alimentos frescos.", "Forma sus paredes y sujeta repisas, cajones y luces.", "Va en el lado derecho del gabinete, pegado a la espuma."), ["gabinete"], (G,), args=("refri", [52, 79, 105, 131]), numero=1)
+varias("soporteRodillo", "Soporte de rodillo delantero", "rfSoporteRodillo", S, ("Horquilla de acero.", "Sostiene el rodillo y permite nivelar el refrigerador.", "Se atornilla bajo el gabinete, adelante."), ["gabinete"], (G,), pos=[(-36, 5, 22), (36, 5, 22)], sujeta="2 tornillos cada uno", numero=2)
+varias("rodillo", "Rodillo delantero", "rfRodillo", S, ("Rueda de plástico duro.", "Deja mover el refrigerador para limpiar o repararlo.", "Gira dentro de su soporte."), ["soporteRodillo1", "soporteRodillo2"], (G,), pos=[(-36, 2.2, 22), (36, 2.2, 22)], numero=4)
+varias("ejeRodillo", "Eje de rodillo", "rfEje", S, ("Pasador de acero.", "El rodillo gira sobre él.", "Cruza el soporte y el rodillo."), ["rodillo1", "rodillo2"], (G,), args=[(0.4, 4.4)] * 2, pos=[(-36, 2.2, 22), (36, 2.2, 22)], numero=5)
+varias("rodilloTras", "Rodillo trasero con soporte", "rfRodilloTrasero", S, ("Conjunto de rueda, eje y soporte.", "Carga la parte de atrás, donde está el compresor.", "Va en las esquinas traseras de la base."), ["gabinete"], (G,), pos=[(-43, 2.2, -29), (43, 2.2, -29)], mira=ATRAS, numero=15)
+pieza("desague", "Boquilla de desagüe", "rfDesague", S, ("Embudo de plástico.", "Recoge el agua del deshielo.", "Atraviesa el piso del congelador, debajo del evaporador."), ["interiorCong"], (G, "frio"), pos=(-29.5, 32.6, -27), numero=22)
+pieza("tuboDesague", "Extensión del desagüe", "rfTuboDesague", S, ("Tubo de plástico.", "Lleva el agua del deshielo a la charola de evaporación.", "Baja de la boquilla al compartimiento del compresor."), ["desague"], (G, "frio"), args=(19,), pos=(-29.5, 21.2, -27), mira=ATRAS, numero=23)
+varias("bisagraInf", "Bisagra inferior", "rfBisagraInf", S, ("Placa de acero con un pasador hacia arriba.", "Carga el peso de la puerta y la deja girar.", "Se atornilla abajo, al frente del gabinete: una por puerta."), ["gabinete"], (G, "puertas"), args=[(-1,), (1,)], pos=[(-44, 9.4, 39), (44, 9.4, 39)], sujeta="3 tornillos cada una", numero="13 y 25")
+varias("leva", "Leva de cierre", "rfLeva", S, ("Anillo de plástico con rampas.", "Al abrir, la puerta sube un poco por la rampa; su propio peso la ayuda a cerrarse.", "Va en el pasador de cada bisagra inferior."), ["bisagraInf1", "bisagraInf2"], (G, "puertas"), pos=[(-44, 9.9, 39), (44, 9.9, 39)], numero="30 y 36")
+
+S = "Repisas y cajones"
+varias("tetonRef", "Soporte de repisa del refrigerador", "rfPerno", S, ("Perno corto de plástico.", "Sostiene una esquina de la repisa de vidrio. Al cambiarlo de lugar, la repisa sube o baja.", "Se atornilla a la pared interior: cuatro por repisa."), ["interiorRefri"], (G,), pos=[(x, y - 0.75, z) for y in (53, 80, 106, 132) for z in (-24, 15) for x in (-4.3, 40.3)], giro=[(0, 180 * (i % 2), 0) for i in range(16)], sujeta="un tornillo cada uno", numero=4)
+R_ = ("Vidrio templado sin marco, de pared a pared.", "Soporta los alimentos y contiene los derrames.", "Descansa sobre cuatro soportes.")
+pieza("repisaFija", "Repisa fija de vidrio", "rfRepisa", S, (R_[0], "Soporta los alimentos y cubre el cajón de carnes.", R_[2]), [f"tetonRef{i}" for i in (1, 2, 3, 4)], (G,), args=(45.2, 52), pos=(18, 53, -4.6), numero=8)
+pieza("cajonVerduras", "Cajón de frutas y verduras", "rfCajon", S, ("Cajón ancho y transparente, con control de humedad.", "Conserva frescas las frutas y las verduras.", "Va en el fondo del refrigerador."), ["interiorRefri"], (G,), args=(43, 20.4, 22), pos=(18, 12.2, 10.6), numero=2)
+pieza("tapaVerduras", "Cubierta del cajón de verduras", "rfTapaCajon", S, ("Marco de plástico con vidrio.", "Cierra el cajón por arriba para guardar la humedad.", "Se apoya en el interior, sobre el cajón."), ["interiorRefri"], (G,), args=(45, 30), pos=(18, 34.9, 7.6), numero=1)
+pieza("cajaHumedad", "Marco del control de humedad", "rfCajaHumedad", S, ("Pieza con ranuras de ventilación.", "Deja salir el aire húmedo del cajón.", "Va al frente de la cubierta del cajón."), ["tapaVerduras"], (G,), pos=(18, 34.6, 23.1), numero=12)
+pieza("correderaHumedad", "Corredera de humedad", "rfCorredera", S, ("Lengüeta deslizante.", "Abre o cierra las ranuras: cerrada guarda más humedad, para las verduras de hoja.", "Corre sobre el marco del control."), ["cajaHumedad"], (G,), pos=(14, 34.4, 23.8), numero=11)
+pieza("cajonCarnes", "Cajón de carnes frías", "rfCajon", S, ("Cajón bajo de ancho completo.", "Guarda carnes frías y quesos en la zona más fría.", "Va entre la cubierta de verduras y la repisa fija."), ["interiorRefri", "tapaVerduras"], (G,), args=(43, 13, 40), pos=(18, 36.8, 0.6), numero=3)
+pieza("repisa1", "Repisa ajustable de vidrio 1", "rfRepisa", S, R_, [f"tetonRef{i}" for i in (5, 6, 7, 8)], (G,), args=(45.2, 52), pos=(18, 80, -4.6), tipo="repisa", cantidad=3, numero=8)
+pieza("repisa2", "Repisa del cajón de bocadillos", "rfRepisa", S, (R_[0], "Soporta los alimentos y, debajo, los rieles del cajón de bocadillos.", R_[2]), [f"tetonRef{i}" for i in (9, 10, 11, 12)], (G,), args=(45.2, 52), pos=(18, 106, -4.6), tipo="repisa", cantidad=3, numero=7)
+varias("rielBocadillos", "Riel del cajón de bocadillos", "rfRiel", S, ("Guía de plástico en forma de L.", "El cajón corre colgado de ella.", "Se fija bajo la repisa, uno a cada lado."), ["repisa2"], (G,), args=[(34,)] * 2, pos=[(-2.7, 104.2, 1), (38.7, 104.2, 1)], giro=[(0, 0, 0), (0, 180, 0)], numero=9)
+varias("topeBocadillos", "Sujetador del cajón", "rfGrapa", S, ("Grapa de plástico.", "Evita que el cajón se salga del riel.", "Va al final de cada riel."), ["rielBocadillos1", "rielBocadillos2"], (G,), pos=[(-1.6, 103, -17), (37.6, 103, -17)], numero=10)
+pieza("cajonBocadillos", "Cajón de bocadillos", "rfCajon", S, ("Cajón pequeño y bajo.", "Tiene a mano quesos, embutidos y bocadillos.", "Cuelga de los rieles de la repisa."), ["rielBocadillos1", "rielBocadillos2"], (G,), args=(38, 9.6, 33), pos=(18, 93.6, 2.4), numero=6)
+pieza("repisa3", "Repisa ajustable de vidrio 3", "rfRepisa", S, R_, [f"tetonRef{i}" for i in (13, 14, 15, 16)], (G,), args=(45.2, 52), pos=(18, 132, -4.6), tipo="repisa", cantidad=3, numero=8)
+
+S = "Interior del congelador"
+
+
+def congelador():
+    """Repisas del congelador: van despues del evaporador, que queda detras."""
+    varias("tetonCong", "Soporte de repisa del congelador", "rfPerno", S, ("Perno corto de plástico.", "Sostiene una esquina de la repisa.", "Se atornilla a la pared del congelador: cuatro por repisa."), ["interiorCong"], (G,), pos=[(x, y - 0.75, z) for y in (40, 72, 104) for z in (-16, 18) for x in (-40.3, -9.7)], giro=[(0, 180 * (i % 2), 0) for i in range(12)], sujeta="un tornillo cada uno", numero="3 y 9")
+    pieza("cajonCong", "Cajón del congelador", "rfCajon", S, ("Cajón blanco y profundo.", "Guarda bolsas y paquetes grandes.", "Va en el piso del congelador, delante del escalón."), ["interiorCong"], (G,), args=(29.6, 20, 24.4, "blanco"), pos=(-25, 12.2, 12.4), numero=6)
+    for i, (y, cual, n) in enumerate(((40, "inferior", 5), (72, "central", 2), (104, "superior", 10))):
+        pieza(f"repisaCong{i + 1}", f"Repisa {cual} del congelador", "rfRepisa", S, ("Vidrio templado de ancho completo.", "Soporta los alimentos congelados y deja pasar el aire frío.", "Descansa sobre cuatro soportes."), [f"tetonCong{i * 4 + k}" for k in (1, 2, 3, 4)], (G,), args=(31.2, 45), pos=(-25, y, 1.2), tipo="repisaCong", cantidad=3, numero=n)

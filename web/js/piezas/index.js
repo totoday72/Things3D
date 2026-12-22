@@ -20,17 +20,21 @@ import * as apacheElectrico from './apache/electrico.js';
 import * as focoCuerpo from './bombilla/cuerpo.js';
 import * as focoControlador from './bombilla/controlador.js';
 import * as focoLuces from './bombilla/luces.js';
+import * as refriGabinete from './refri/gabinete.js';
+import * as refriFrio from './refri/frio.js';
+import * as refriHielo from './refri/hielo.js';
+import { MARCOS_REFRI } from './refri/medidas.js';
 import { MARCOS_APACHE } from './apache/medidas.js';
 import { MARCOS_HNESS } from './hness/medidas.js';
 import { MARCOS as MARCOS_CRUX, Moto } from './moto/forma.js';
 import { cablePuesto, cableSuelto, guiaCable } from './cables.js';
 
 const DIBUJOS = { ...internas, ...externas };
-// Las piezas propias de la H'ness empiezan con h y las de la Apache con a; las demas sirven para cualquier moto.
-const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hnessMotor, ...hnessChasis, ...hnessRuedas, ...hnessFrente, ...hnessElectrico, ...apacheMotor, ...apacheChasis, ...apacheRuedas, ...apacheFrente, ...apacheElectrico };
+// Las piezas propias de la H'ness empiezan con h, las de la Apache con a y las del refrigerador con rf; las demas sirven para cualquier moto.
+const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hnessMotor, ...hnessChasis, ...hnessRuedas, ...hnessFrente, ...hnessElectrico, ...apacheMotor, ...apacheChasis, ...apacheRuedas, ...apacheFrente, ...apacheElectrico, ...refriGabinete, ...refriFrio, ...refriHielo };
 // Las de la bombilla empiezan con foco, y las del interior de un LED con led.
 Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE };
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);
