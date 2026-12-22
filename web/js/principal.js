@@ -146,8 +146,9 @@ function fijarPiezas() {
   const lugarDe = new Map(lugares.filter((l) => firmes.has(l.id)).map((l) => [l.ocupante, l]));
   for (const b of bloques) ponerFijo(b, lugarDe.get(b));
   mostrarPiezas();
-  const monitor = bloques.find((b) => b.pieza.suelto.userData.encender);
-  if (monitor) monitor.pieza.suelto.userData.encender(firmes.size === lugares.length && !faltanEnCase());
+  // El monitor o la bombilla encienden cuando no falta ninguna pieza.
+  const completo = modelo.enciende !== false && firmes.size === lugares.length && !faltanEnCase();
+  for (const b of bloques) b.pieza.suelto.userData.encender?.(completo);
   redibujar = true;
 }
 
@@ -595,7 +596,7 @@ function resaltar(b, si) {
   for (const aspecto of [b.pieza.suelto, b.pieza.puesto]) {
     aspecto.traverse(({ material: m }) => {
       // Las luces y la pantalla conservan su propio brillo.
-      if (!m || m.emissiveMap || (m.emissive.getHex() && !m.userData.resaltado)) return;
+      if (!m || m.emissiveMap || m.userData.luz || (m.emissive.getHex() && !m.userData.resaltado)) return;
       m.emissive.set(si ? '#2e1c05' : '#000000');
       m.userData.resaltado = si;
     });
@@ -626,6 +627,7 @@ function mostrarFicha(b) {
   $('ficha-uso').textContent = info.uso;
   $('ficha-conexion').textContent = info.conexion;
   $('ficha-original').parentElement.hidden = !info.original;
+  $('ficha-original-titulo').textContent = modelo.original ?? 'En la moto original';
   $('ficha-original').textContent = info.original ?? '';
   $('ficha-cerca').hidden = !modelo.moto || b.quitado;
   $('ficha-cerca').onclick = () => verDeCerca(b);

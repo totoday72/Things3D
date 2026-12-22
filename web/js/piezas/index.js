@@ -17,6 +17,9 @@ import * as apacheChasis from './apache/chasis.js';
 import * as apacheRuedas from './apache/ruedas.js';
 import * as apacheFrente from './apache/frente.js';
 import * as apacheElectrico from './apache/electrico.js';
+import * as focoCuerpo from './bombilla/cuerpo.js';
+import * as focoControlador from './bombilla/controlador.js';
+import * as focoLuces from './bombilla/luces.js';
 import { MARCOS_APACHE } from './apache/medidas.js';
 import { MARCOS_HNESS } from './hness/medidas.js';
 import { MARCOS as MARCOS_CRUX, Moto } from './moto/forma.js';
@@ -25,6 +28,8 @@ import { cablePuesto, cableSuelto, guiaCable } from './cables.js';
 const DIBUJOS = { ...internas, ...externas };
 // Las piezas propias de la H'ness empiezan con h y las de la Apache con a; las demas sirven para cualquier moto.
 const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hnessMotor, ...hnessChasis, ...hnessRuedas, ...hnessFrente, ...hnessElectrico, ...apacheMotor, ...apacheChasis, ...apacheRuedas, ...apacheFrente, ...apacheElectrico };
+// Las de la bombilla empiezan con foco, y las del interior de un LED con led.
+Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
 const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
@@ -102,6 +107,8 @@ function prepararPieza(datos, modelo) {
       return [...c.toArray(), Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)];
     });
   }
+  // Una pieza con luz propia dice como se enciende al completar el modelo.
+  if (d.encender) grupo.userData.encender = d.encender(grupo);
   return grupo;
 }
 
