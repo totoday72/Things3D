@@ -100,8 +100,8 @@ export function sfLlanta() { // 225/70 R16
   d.tornoSuave(F.hule, p, [0, 0, 0], 'z', 96);
   const n = 60, L = Math.PI * 2 * R / n;
   for (let i = 0; i < n; i++) d.en([0, 0, 0], [0, 0, i * 360 / n], (q) => {
-    lados((s) => q.caja(F.hule, [1, L * 0.7, w * 0.15], [R - 0.7, s * L * 0.16, s * w * 0.33], [s * 8, -s * 9, 0]).caja(F.hule, [0.9, L * 0.66, w * 0.13], [R - 0.05, -s * L * 0.1, s * w * 0.155], [s * 22, 0, 0]).caja(F.hule, [1.6, L * 0.5, 0.8], [R - 2.6, 0, s * w * 0.465], [0, -s * 24, 0]));
-    q.caja(F.hule, [0.9, L * 0.8, w * 0.1], [R + 0.05, 0, 0], [12, 0, 0]);
+    lados((s) => q.caja(F.hule, [1, L * 0.84, w * 0.17], [R - 0.7, s * L * 0.16, s * w * 0.33], [s * 5, -s * 9, 0]).caja(F.hule, [0.9, L * 0.86, w * 0.14], [R - 0.05, -s * L * 0.1, s * w * 0.155], [s * 14, 0, 0]));
+    q.caja(F.hule, [0.9, L * 0.9, w * 0.12], [R + 0.05, 0, 0], [12, 0, 0]);
   });
   lados((s) => d.aro(F.hule, RA + h * 0.62, 0.18, [0, 0, s * w * 0.495], 'z', 80)); return d;
 }

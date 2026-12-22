@@ -15,14 +15,14 @@ const laca = (color, metalness = 0.5) =>
 export const F = {
   ...P,
   pintura: pintable('sfPintura', laca('#8b9095')),
-  moldura: pintable('sfMoldura', mat('#4b4f54', 0.35, 0.5, DOBLE)),
+  moldura: pintable('sfMoldura', mat('#5e6266', 0.3, 0.42, DOBLE)),
   interior: pintable('sfInterior', mat('#7f8284', 0, 0.78, DOBLE)),
   interiorOscuro: pintable('sfInteriorOscuro', mat('#3c3e41', 0, 0.8, DOBLE)),
   tela: pintable('sfTela', mat('#8a8c8e', 0, 0.94, DOBLE)),
   chasis: mat('#24262a', 0.4, 0.55, DOBLE),
   imprimado: mat('#9aa0a4', 0.35, 0.6, DOBLE),
-  vidrioA: mat('#5d7f7c', 0.1, 0.04, { transparent: true, opacity: 0.32, depthWrite: false, ...DOBLE }),
-  vidrioOsc: mat('#1d2b2c', 0.2, 0.05, { transparent: true, opacity: 0.55, depthWrite: false, ...DOBLE }),
+  vidrioA: mat('#2f383b', 0.15, 0.04, { transparent: true, opacity: 0.6, depthWrite: false, ...DOBLE }),
+  vidrioOsc: mat('#1d2528', 0.2, 0.05, { transparent: true, opacity: 0.76, depthWrite: false, ...DOBLE }),
   lente: mat('#eef5f8', 0, 0.03, { transparent: true, opacity: 0.24, depthWrite: false, ...DOBLE }),
   rojoLente: mat('#a80d14', 0.1, 0.14, { emissive: '#5a0508', emissiveIntensity: 0.5, ...DOBLE }),
   ambarLente: mat('#e27a12', 0.1, 0.16, DOBLE),
@@ -93,20 +93,21 @@ export function ancho(x, y) {
 }
 export const costado = (x, y) => [x, y, ancho(x, y)];
 
-const NARIZ = curva([[20, 208], [28, 215], [38, 219.5], [50, 221], [62, 219.8], [73, 216], [83, 212], [91, 208]]);
+const NARIZ = curva([[20, 208], [28, 215], [38, 219.5], [50, 221.5], [62, 221], [69, 219.4], [73, 213.6], [80, 212], [87, 208.4], [92, 196], [95.5, 180], [99.5, 167]]);
 const COLA = curva([[20, -216], [30, -224], [44, -229], [58, -227.5], [66, -222], [72, -217], [90, -215], [104, -211.5], [112, -207], [130, -195.5], [146, -185], [156, -178]]);
 export const LARGO = 115;                      // recorrido del centro al inicio del costado
 const EXP = 2.9;
 // Punta redondeada. q: distancia desde el centro; pasado LARGO sigue por el costado.
-function punta(q, y, base, extremo) {
+function punta(q, y, base, extremo, ancho) {
   const s = q < 0 ? -1 : 1, a = Math.abs(q), signo = Math.sign(extremo - base);
   if (a >= LARGO) { const x = base - signo * (a - LARGO); return [x, y, s * ancho(x, y)]; }
   const t = (1 - a / LARGO) * Math.PI / 2, c = Math.cos(t), v = Math.sin(t);
   const r = (c ** EXP + v ** EXP) ** (-1 / EXP);
   return [base + (extremo - base) * v * r, y, s * ancho(base, y) * c * r];
 }
-export const frente = (q, y) => punta(q, y, 166, NARIZ(y));
-export const cola = (q, y) => punta(q, y, COLA(y) + 44, COLA(y));
+export const NACE = 166;                       // donde el costado empieza a curvarse hacia el frente
+export const frente = (q, y) => punta(q, y, NACE, NARIZ(y), anchoAlto);
+export const cola = (q, y) => punta(q, y, COLA(y) + 44, COLA(y), ancho);
 // q que corresponde a un punto z de la punta.
 export function qDe(f, z, y) {
   let a = 0, b = LARGO;
@@ -118,6 +119,21 @@ const COFRE = curva([[94, 108.5], [115, 107.6], [140, 105], [165, 102.4], [185, 
 export const cofreY = (x, z) => COFRE(x) - 5.2 * (Math.abs(z) / 70) ** 2 + 1.1 * suave((46 - Math.abs(z)) / 9) * suave((206 - x) / 40);
 export const cofre = (x, z) => [x, cofreY(x, z), z];
 export const bordeCofre = (x) => 71 - 7 * suave((x - 110) / 95);   // medio ancho del cofre
+// Altura de la nariz por recorrido, como en guarda: v crece parejo aunque arriba la lamina se acueste.
+export const NARIZ_V = (y) => { const b = cofreY(NACE, bordeCofre(NACE) + 0.5) - 15; return y <= b ? y : b + 27 * Math.asin(Math.min(1, (y - b) / 15)) / (Math.PI / 2); };
+export const nariz = (q, v) => { const b = cofreY(NACE, bordeCofre(NACE) + 0.5) - 15; return frente(q, v <= b ? v : b + 15 * Math.sin(Math.min(1, (v - b) / 27) * Math.PI / 2)); };
+// Medio ancho del frente: arriba se cierra como el guardabarros, para que los dos coincidan.
+function anchoAlto(x, y) {
+  const zh = bordeCofre(NACE) + 0.5, yb = cofreY(NACE, zh) - 15;
+  return y <= yb ? ancho(x, y) : zh + (ancho(x, yb) - zh) * Math.sqrt(Math.max(0, 1 - ((y - yb) / 15) ** 2));
+}
+// q que corresponde a un punto x del costado, tambien donde ya se curva hacia el frente.
+export function qCosta(x, y) {
+  if (x <= NACE) return LARGO + NACE - x;
+  let a = 40, b = LARGO;
+  for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (frente(m, y)[0] > x) a = m; else b = m; }
+  return a;
+}
 // Guardabarros: costado abajo y una curva que se cierra contra el cofre. v: recorrido vertical.
 export function guarda(x, v) {
   const h = 15, zh = bordeCofre(x) + 0.5, yb = cofreY(x, zh) - h, L = 27;

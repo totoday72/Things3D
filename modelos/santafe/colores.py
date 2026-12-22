@@ -16,7 +16,7 @@ def color(id, nombre, detalle, tono, moldura, interior, metal=0.5):
 
 
 COLORES = [
-    color("peltre", "Peltre (Pewter)", "Gris plata metálico, código LS. Interior gris.", "#8f9499", "#53575c", GRIS),
+    color("peltre", "Peltre (Pewter)", "Gris plata metálico, código LS. Interior gris.", "#c4c7c9", "#575a5e", GRIS, 0.55),
     color("blanco-nordico", "Blanco nórdico (Nordic White)", "Blanco sólido, código NW. Interior gris.", "#eceeec", "#9da1a4", GRIS, 0),
     color("blanco-ceramica", "Blanco cerámica (Ceramic White)", "Blanco cálido. Interior beige.", "#e6e2d6", "#a39d92", BEIGE, 0.1),
     color("negro", "Obsidiana negra (Black Obsidian)", "Negro, código EB. Interior gris.", "#0c0d0f", "#4b4f54", GRIS, 0.2),

@@ -8,15 +8,17 @@ HACIA_TABLERO = (-1, 0.6, 0.3)
 # ---------- Luces ----------
 S = "Luces delanteras"
 FB = ("Bombillo de vidrio con filamento.",)
-par("faro", "Faro delantero", "sfFaro", S, ("Carcasa con tres reflectores.", "Alumbra el camino y lleva la luz direccional.", "Va entre la parrilla y el guardabarros."), ["soporteRadiador"], sujeta="4 pernos", mira=FRENTE, **EC)
-for clave, nom, q, y, uso, amb in (("focoAlta", "Bombillo de luz alta", 63, 80.6, "Alumbra lejos.", False), ("focoBaja", "Bombillo de luz baja", 80, 81.4, "Alumbra cerca sin deslumbrar.", False), ("focoDir", "Bombillo direccional delantero", 95, 80.8, "Avisa los giros.", True)):
+par("faro", "Faro delantero", "sfFaro", S, ("Carcasa ovalada con un reflector principal y uno para la direccional.", "Alumbra el camino y lleva la luz direccional.", "Va entre la parrilla y el guardabarros."), ["soporteRadiador"], sujeta="4 pernos", mira=FRENTE, **EC)
+for clave, nom, q, y, uso, amb in (("focoPrincipal", "Bombillo principal de dos filamentos", 62.4, 78.6, "Un filamento da la luz baja y el otro la alta.", False), ("focoDir", "Bombillo direccional y de posición", 86.6, 81.4, "Avisa los giros y marca el ancho del vehículo.", True)):
     par(clave, nom, "sfFoco", S, (*FB, uso, "Va dentro del faro."), ["faro*"], args=("frente", q, y, 9.4, amb), sujeta="portalámparas", mira=FRENTE, **E)
 par("micaFaro", "Mica del faro", "sfMicaFaro", S, ("Cubierta transparente de policarbonato.", "Protege los reflectores del agua y las piedras.", "Va al frente del faro."), ["faro*"], genero="a", mira=FRENTE, **EC)
-par("antiniebla", "Faro antiniebla", "sfAntiniebla", S, ("Faro redondo y bajo.", "Alumbra bajo la niebla.", "Va en la parte baja de la defensa."), ["faldonDel"], sujeta="2 tornillos", mira=FRENTE, **EC)
+par("antiniebla", "Faro antiniebla", "sfAntiniebla", S, ("Faro redondo y bajo.", "Alumbra bajo la niebla.", "Va en la defensa, al lado de la toma de aire."), ["defensaDel"], sujeta="2 tornillos", mira=FRENTE, **EC)
+par("luzLateral", "Luz lateral delantera", "sfLuzLateral", S, ("Lámpara ámbar rectangular.", "Hace visible el vehículo desde el costado.", "Va en la defensa, delante de la rueda."), ["defensaDel"], genero="a", **EC)
 S = "Luces traseras"
-par("farolTras", "Farol trasero", "sfFarolTrasero", S, ("Farol rojo con tres círculos.", "Señala frenado, giro y reversa.", "Va en la esquina trasera."), ["costado*"], sujeta="3 tuercas", mira=ATRAS, **EC)
-for clave, nom, q, y, uso, amb in (("focoFreno", "Bombillo de freno y posición", 98, 87, "Se enciende al frenar y con las luces de noche.", False), ("focoDirTras", "Bombillo direccional trasero", 79, 95, "Avisa los giros.", True), ("focoReversa", "Bombillo de reversa", 80, 80.5, "Alumbra al retroceder.", False)):
+par("farolTras", "Farol trasero", "sfFarolTrasero", S, ("Farol rojo con una franja transparente abajo.", "Señala frenado, giro y reversa.", "Va en la esquina trasera."), ["costado*"], sujeta="3 tuercas", mira=ATRAS, **EC)
+for clave, nom, q, y, uso, amb in (("focoFreno", "Bombillo de freno y posición", 96, 89, "Se enciende al frenar y con las luces de noche.", False), ("focoDirTras", "Bombillo direccional trasero", 101, 72, "Avisa los giros.", True), ("focoReversa", "Bombillo de reversa", 80, 72, "Alumbra al retroceder.", False)):
     par(clave, nom, "sfFoco", S, (*FB, uso, "Va detrás del farol trasero."), ["farolTras*"], args=("cola", q, y, 6, amb), sujeta="portalámparas", mira=(1, 0.3, 0.3), tapa=(), **E)
+par("nieblaTras", "Luz antiniebla trasera", "sfNieblaTrasera", S, ("Lámpara roja ovalada.", "Hace visible el vehículo por detrás cuando hay niebla.", "Va en la esquina de la defensa trasera."), ["defensaTras"], genero="a", sujeta="2 tornillos", mira=ATRAS, **EC)
 pieza("tercerStop", "Tercera luz de freno", "sfTercerStop", S, ("Tira de luz roja.", "Hace visible el frenado desde más lejos.", "Va arriba del portón."), ["porton"], sujeta="2 tornillos", puerta="porton", mira=ATRAS, **EC)
 varias("luzPlaca", "Luz de la placa", [["caja", "plastico", [3, 1.4, 6], [0, 0, 0], 0.4], ["caja", "luzCabina", [2, 0.6, 4], [0, -0.8, 0], 0.2]], S, ("Lámpara pequeña.", "Alumbra la placa.", "Va bajo el adorno del portón."), [(-215.4, 90.6, 14), (-215.4, 90.6, -14)], ["molduraPorton"], puerta="porton", mira=ATRAS, sujeta="2 tornillos", **EC)
 S = "Luces interiores"
@@ -51,7 +53,7 @@ forma("interruptorFreno", "Interruptor de la luz de freno", [["x", "negro", 1.2,
 
 # ---------- Limpiadores ----------
 S = "Limpiadores"
-pieza("motorLimpia", "Motor y varillaje de los limpiadores", "sfMotorLimpia", S, ("Motor eléctrico con barras articuladas.", "Mueve los dos limpiadores al mismo tiempo.", "Va dentro del vierteaguas."), ["cubretablero"], pos=(99, 102.4, 0), sujeta="4 pernos", mira=ARRIBA, **E)
+pieza("motorLimpia", "Motor y varillaje de los limpiadores", "sfMotorLimpia", S, ("Motor eléctrico con barras articuladas.", "Mueve los dos limpiadores al mismo tiempo.", "Va dentro del vierteaguas."), ["cubretablero"], pos=(98.4, 97.6, 0), sujeta="4 pernos", mira=ARRIBA, **E)
 for i, (z, nom) in enumerate(((-52, "del conductor"), (6, "del acompañante"))):
     pieza(f"plumilla{i + 1}", f"Limpiador {nom}", "sfPlumilla", S, ("Brazo con resorte y hule.", "Barre el agua del parabrisas.", "Va al pie del parabrisas."), ["motorLimpia", "parabrisas"], args=(z,), sujeta="1 tuerca", mira=FRENTE, **EC)
 forma("motorLimpiaTras", "Motor del limpiador trasero", [["caja", "fundicionClara", [4, 7, 9], [0, 0, 0], 1], ["z", "negro", 2.6, 9, [0.6, 0, 8]], ["x", "zinc", 0.8, 7, [-4, 0, 0]]], S, ("Motor eléctrico pequeño.", "Mueve el limpiador del vidrio trasero.", "Va dentro del portón."), ["porton"], pos=(-203, 101, 0), sujeta="3 pernos", puerta="porton", mira=(1, 0.3, 0.4), **E)

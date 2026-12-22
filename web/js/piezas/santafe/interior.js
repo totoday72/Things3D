@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
 import { contorno, rect, rad } from './../moto/forma.js';
 import { F, Moto, par, lados, ancho, frente, cola, techo, parabrisas, parabrisasW, EJE, suave } from './medidas.js';
-import { pisoY } from './carroceria.js';
+import { asiento, pisoY } from './carroceria.js';
 
 const tira = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const super2 = (a, e) => Math.sign(a) * Math.abs(a) ** e;
@@ -134,7 +134,7 @@ export function sfHebilla() { const d = new Moto(); return d.suave(F.plastico, [
 const SUP = { frente, cola };
 export const sfFoco = par((donde, q, y, hondo, ambar) => { // bombillo con su portalamparas, dentro de la lampara
   const p = SUP[donde](q, y), s = donde === 'cola' ? -1 : 1;
-  return new Moto().en([p[0] - s * hondo, y, p[2] - 2], [0, s > 0 ? 0 : 180, 0], (e) => e.cil(F.plastico, 1.7, 2.6, [-2, 0, 0], 'x', 20).cil(F.zinc, 0.9, 1.6, [0, 0, 0], 'x', 18).tornoSuave(ambar ? F.ambarLente : F.lente, [[0.85, 0.6], [1.05, 1.6], [1, 3], [0.6, 3.8], [0, 4]], [0, 0, 0], 'x', 20).cil(F.luzCabina, 0.15, 1.2, [2.2, 0, 0], 'z', 8));
+  return new Moto().en(s > 0 ? asiento(q, y, hondo, 0.85)[0] : [p[0] + hondo, y, p[2] - 2], s > 0 ? asiento(q, y, hondo, 0.85)[1] : [0, 180, 0], (e) => e.cil(F.plastico, 1.7, 2.6, [-2, 0, 0], 'x', 20).cil(F.zinc, 0.9, 1.6, [0, 0, 0], 'x', 18).tornoSuave(ambar ? F.ambarLente : F.lente, [[0.85, 0.6], [1.05, 1.6], [1, 3], [0.6, 3.8], [0, 4]], [0, 0, 0], 'x', 20).cil(F.luzCabina, 0.15, 1.2, [2.2, 0, 0], 'z', 8));
 });
 export function sfBateria() { const d = new Moto(), m = impreso('sf-bateria', 512, 256, (c, w, h) => { c.fillStyle = '#e9ecee'; c.fillRect(0, 0, w, h); c.fillStyle = '#b3171d'; c.fillRect(0, 0, w, 62); texto(c, 'BATERÍA', w / 2, 33, 40, '#fff', { alinear: 'center' }); texto(c, '12 V  68 Ah', w / 2, 130, 54, '#17191c', { alinear: 'center', peso: 800 }); texto(c, '600 CCA', w / 2, 200, 36, '#17191c', { alinear: 'center' }); }); d.suave(F.plastico, [17, 17, 23], [0, 0, 0], 0.7).suave(F.plastico, [17.6, 2.4, 23.6], [0, 8.4, 0], 0.5); for (const [z, c] of [[-8, 'rojo'], [8, 'negro']]) d.cil(F.zinc, 0.95, 2, [5, 10.4, z], 'y', 20).cil(F[c], 1.5, 0.4, [5, 9.7, z], 'y', 20); return d.lamina(m, rect(20, 10, 0.4), (z, y) => [8.6, y - 1.6, z], { canto: 0, paso: 60, dentro: [0, 0, 0] }); }
 export function sfCajaFusibles(l, w, relevos, fusibles) { const d = new Moto(); d.suave(F.plastico, [l, 7, w], [0, 0, 0], 0.8); for (let i = 0; i < relevos; i++) d.suave(F.negroMate, [2.6, 3, 2.6], [-l / 2 + 2.6 + (i % 5) * 3, 4.6, -w / 2 + 2.4 + Math.floor(i / 5) * 3], 0.2); const col = ['rojo', 'azul', 'amarillo', 'verde', 'naranja']; for (let i = 0; i < fusibles; i++) d.caja(F[col[i % 5]], [0.5, 1.4, 1.6], [-l / 2 + 1.8 + (i % 14) * 1.12, 4, w / 2 - 2 - Math.floor(i / 14) * 2.2]); return d; }
