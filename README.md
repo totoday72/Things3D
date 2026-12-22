@@ -3,6 +3,8 @@
 Programa en Python con interfaz web para armar y desarmar modelos 3D. Cada pieza
 se puede mover, y si se quita una la física afecta al resto.
 
+![Honda H'ness CB350 armada en Things3D](docs/imagenes/hness.jpg)
+
 Modelos incluidos:
 
 - **Edificios › Casa**: bloques sólidos apilados.
@@ -37,6 +39,36 @@ El panel **Armar por pasos** funciona en todos los modelos. *Desde cero* desarma
 si la vista se acerca a cada pieza (en *Rápida* queda fija).
 
 El botón *Ver de cerca* de las motocicletas acerca la vista a la pieza seleccionada.
+
+## Galería
+
+### Casa y computadora
+
+| Casa | Computadora | Case por piezas |
+| --- | --- | --- |
+| ![Casa](docs/imagenes/casa.jpg) | ![Computadora](docs/imagenes/computadora.jpg) | ![Case por piezas](docs/imagenes/case.jpg) |
+
+### Yamaha Crux 110
+
+| Moto completa | Motor | Sistema eléctrico |
+| --- | --- | --- |
+| ![Moto completa](docs/imagenes/crux.jpg) | ![Motor](docs/imagenes/crux-motor.jpg) | ![Sistema eléctrico](docs/imagenes/crux-electrico.jpg) |
+
+### Honda H'ness CB350
+
+| Lado izquierdo | Motor abierto |
+| --- | --- |
+| ![Lado izquierdo](docs/imagenes/hness-izquierda.jpg) | ![Motor abierto](docs/imagenes/hness-motor.jpg) |
+
+### TVS Apache RTR 200 4V
+
+| Lado derecho | Lado izquierdo | Motor abierto |
+| --- | --- | --- |
+| ![Lado derecho](docs/imagenes/apache.jpg) | ![Lado izquierdo](docs/imagenes/apache-izquierda.jpg) | ![Motor abierto](docs/imagenes/apache-motor.jpg) |
+
+### Armar por pasos
+
+![Apache a medio armar con el panel Armar por pasos](docs/imagenes/armar-por-pasos.jpg)
 
 ## Instalar y ejecutar (Windows)
 
