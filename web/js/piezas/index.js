@@ -2,15 +2,23 @@
 import * as THREE from 'three';
 import * as internas from './internas.js';
 import * as externas from './externas.js';
+import * as motor from './moto/motor.js';
+import * as ruedas from './moto/ruedas.js';
+import * as chasis from './moto/chasis.js';
+import * as frente from './moto/frente.js';
+import * as electrico from './moto/electrico.js';
+import { MARCOS, Moto } from './moto/forma.js';
 import { cablePuesto, cableSuelto, guiaCable } from './cables.js';
 
 const DIBUJOS = { ...internas, ...externas };
+const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);
 
 // Giro que lleva la pieza, acostada, a su posicion en el modelo.
 export function giroDe(datos) {
+  if (datos.quat) return datos.quat.clone();
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...datos.ejes.map(vector)));
 }
 
@@ -21,7 +29,8 @@ function escalar(grupo, escala) {
 
 // Devuelve los dos aspectos de la pieza. Solo los cables cambian al colocarse.
 // interior: { modelo, puestas } del case, para mostrar dentro lo que ya se armo.
-export function dibujarPieza(datos, escala, interior) {
+export function dibujarPieza(datos, modelo, interior) {
+  const { escala } = modelo;
   if (datos.dibujo === 'cable') {
     return { suelto: escalar(cableSuelto(datos, escala), escala), puesto: escalar(cablePuesto(datos, escala), escala) };
   }
@@ -29,8 +38,89 @@ export function dibujarPieza(datos, escala, interior) {
     const g = caseArmado(interior, escala);
     return { suelto: g, puesto: g };
   }
+  if (datos.dibujo === 'motorArmado') {
+    const g = motorArmado(datos, interior, modelo);
+    return { suelto: g, puesto: g };
+  }
+  if (datos.marco) {
+    const g = prepararPieza(datos, modelo);
+    return { suelto: g, puesto: g };
+  }
   const g = escalar(DIBUJOS[datos.dibujo](), escala);
   return { suelto: g, puesto: g };
+}
+
+// ---------- Motocicleta ----------
+// Sus piezas se dibujan en el lugar que ocupan, dentro de un marco inclinado si hace falta.
+// De ahi salen su tamaño, su posicion y la forma en que descansan sobre la mesa.
+const matrizDe = ({ marco, pos, giro }) => {
+  const e = new THREE.Euler(...giro.map(THREE.MathUtils.degToRad));
+  return MARCOS[marco].clone().multiply(new THREE.Matrix4().makeRotationFromEuler(e).setPosition(...pos));
+};
+const ACOSTAR = {
+  x: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2),
+  y: new THREE.Quaternion(),
+  z: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2),
+};
+
+function prepararPieza(datos, modelo) {
+  const { escala, origen } = modelo;
+  const d = MOTO[datos.dibujo](...datos.args);
+  const grupo = d.terminar();
+  const caja = new THREE.Box3();
+  const medir = () => { caja.makeEmpty(); grupo.children.forEach(({ geometry: g }) => { g.computeBoundingBox(); caja.union(g.boundingBox); }); return caja.getSize(new THREE.Vector3()); };
+  const t = medir();
+  const arriba = datos.acostar ?? (t.y <= t.x && t.y <= t.z ? 'y' : t.z <= t.x ? 'z' : 'x');
+  const giro = ACOSTAR[arriba];
+  grupo.children.forEach((o) => o.geometry.applyQuaternion(giro));
+  const dim = medir(), centro = caja.getCenter(new THREE.Vector3());
+  grupo.children.forEach((o) => { o.geometry.translate(-centro.x, -centro.y, -centro.z); o.geometry.scale(escala, escala, escala); });
+
+  const m = matrizDe(datos), inverso = giro.clone().invert();
+  datos.pos = centro.clone().applyQuaternion(inverso).applyMatrix4(m).sub(new THREE.Vector3(...origen)).multiplyScalar(escala).toArray();
+  datos.quat = new THREE.Quaternion().setFromRotationMatrix(m).multiply(inverso);
+  datos.dim = dim.multiplyScalar(escala).toArray().map((v) => Math.max(v, 0.012));
+  datos.redonda = !!d.redonda && Math.abs(dim.x - dim.z) < dim.x * 0.05;
+  if (d.cajas) {
+    datos.cajas = d.cajas.map(([x, y, z, ...medidas]) => {
+      const c = new THREE.Vector3(x, y, z).applyQuaternion(giro).sub(centro).multiplyScalar(escala);
+      const s = new THREE.Vector3(...medidas).applyQuaternion(giro).multiplyScalar(escala);
+      return [...c.toArray(), Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)];
+    });
+  }
+  return grupo;
+}
+
+// Varias piezas en su lugar, unidas en pocas mallas: el motor armado, la silueta de fondo.
+function unirPiezas(piezas, origen) {
+  const todo = new Moto();
+  for (const p of piezas) if (p.dibujo !== 'cable') todo.unir(MOTO[p.dibujo](...p.args), matrizDe(p));
+  const grupo = todo.terminar();
+  grupo.children.forEach((o) => o.geometry.translate(...origen.map((v) => -v)));
+  return grupo;
+}
+
+function motorArmado(datos, { modelo, puestas }, { escala, origen }) {
+  const completo = unirPiezas(modelo.bloques, [0, 0, 0]);
+  const caja = new THREE.Box3().setFromObject(completo), centro = caja.getCenter(new THREE.Vector3());
+  liberar(completo);
+  const grupo = unirPiezas(modelo.bloques.filter((b) => puestas.has(b.id)), centro.toArray());
+  datos.dim = caja.getSize(new THREE.Vector3()).multiplyScalar(escala).toArray();
+  datos.pos = centro.clone().sub(new THREE.Vector3(...origen)).multiplyScalar(escala).toArray();
+  datos.quat = new THREE.Quaternion();
+  return escalar(grupo, escala);
+}
+
+// Lo que rodea al modelo y no se arma: el banco de trabajo y la silueta del resto de la moto.
+export function dibujarEntorno({ fondo = [], banco, escala, origen }) {
+  const entorno = { silueta: null, banco: null };
+  if (fondo.length) {
+    const material = new THREE.MeshStandardMaterial({ color: '#5f7d92', transparent: true, opacity: 0.13, roughness: 0.6, depthWrite: false });
+    entorno.silueta = escalar(unirPiezas(fondo, origen), escala);
+    entorno.silueta.children.forEach((o) => { o.material.dispose(); o.material = material; o.castShadow = o.receiveShadow = false; });
+  }
+  if (banco) entorno.banco = escalar(unirPiezas([banco], origen), escala);
+  return entorno;
 }
 
 function caseArmado({ modelo, puestas }, escala) {
@@ -39,7 +129,7 @@ function caseArmado({ modelo, puestas }, escala) {
   const centro = new THREE.Vector3(...modelo.bloques[0].pos);
   for (const datos of modelo.bloques) {
     if (!puestas.has(datos.id)) continue;
-    const g = dibujarPieza(datos, modelo.escala).puesto;
+    const g = dibujarPieza(datos, modelo).puesto;
     const marco = new THREE.Group().add(g);
     marco.position.set(...datos.pos).sub(centro);
     marco.quaternion.copy(giroDe(datos));
