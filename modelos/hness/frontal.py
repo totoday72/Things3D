@@ -172,7 +172,7 @@ pieza("soporteMangD", "Soporte de la manguera", "hPlacaMontaje", S, ("Placa de a
 # ---------- Guardabarros delantero ----------
 S = "Guardabarros delantero"
 pieza("tiranteGuarda", "Tirante del guardabarros", "hTiranteGuarda", S, ("Arco de acero.", "Une las dos botellas y sostiene el guardabarros.", "Se atornilla por dentro de las botellas."), ["botella1", "botella2"], F, sujeta="4 pernos")
-pieza("guardaDel", "Guardabarros delantero", "hGuardaDelantero", S, ("Lámina de color gris oscuro mate.", "Evita que la rueda lance agua y lodo.", "Se atornilla al tirante, encima de la rueda."), ["tiranteGuarda"], F, sujeta="4 tuercas de copa y 2 tuercas U")
+pieza("guardaDel", "Guardabarros delantero", "hGuardaDelantero", S, ("Lámina curva. Según la versión es oscura, del color del tanque o cromada.", "Evita que la rueda lance agua y lodo.", "Se atornilla al tirante, encima de la rueda."), ["tiranteGuarda"], F, sujeta="4 tuercas de copa y 2 tuercas U")
 for i, (s, lado, _) in enumerate(DER_IZQ, 1):
     pieza(f"baseReflector{i}", f"Soporte del reflector {lado}", "hReflectorHorq", S, ("Placa de plástico.", "Sostiene el reflector lateral.", f"Va en la botella del lado {lado}."), [f"botella{i}"], F, (s, "soporte"), DIR, sujeta="tornillos")
     pieza(f"reflector{i}", f"Reflector lateral {lado}", "hReflectorHorq", S, ("Pieza ámbar reflectante.", "Hace visible la moto de lado en la noche.", "Va en su soporte."), [f"baseReflector{i}"], F, (s, "reflector"), DIR, tipo="reflector", cantidad=2)

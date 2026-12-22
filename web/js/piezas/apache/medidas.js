@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { marco, rad } from './../moto/forma.js';
 import { impreso } from './../taller.js';
+import { pintable } from './../pintura.js';
 import { H, Moto as MotoH } from './../hness/medidas.js';
 
 const mat = (color, metalness, roughness, extra = {}) =>
@@ -13,6 +14,9 @@ export const A = {
   ...H,
   negroMateP: new THREE.MeshPhysicalMaterial({ color: '#191a1c', metalness: 0.25, roughness: 0.46, clearcoat: 0.25, clearcoatRoughness: 0.5, side: THREE.DoubleSide }),
   negroP: new THREE.MeshPhysicalMaterial({ color: '#0d0e10', metalness: 0.2, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide }),
+  cuerpo: pintable('aCuerpo', new THREE.MeshPhysicalMaterial({ color: '#191a1c', metalness: 0.25, roughness: 0.46, clearcoat: 0.25, clearcoatRoughness: 0.5, side: THREE.DoubleSide })), // tanque, cubiertas y farola
+  cola: pintable('aCola', new THREE.MeshPhysicalMaterial({ color: '#0d0e10', metalness: 0.2, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide })), // cola y guardabarros
+  filete: pintable('aFilete', mat('#d2121b', 0.1, 0.36, { side: THREE.DoubleSide })),       // raya de los rines
   grisP: new THREE.MeshPhysicalMaterial({ color: '#3b3d41', metalness: 0.4, roughness: 0.5, clearcoat: 0.2, clearcoatRoughness: 0.5, side: THREE.DoubleSide }),
   rojoP: mat('#d2121b', 0.1, 0.36, { side: THREE.DoubleSide }),
   bronce: mat('#a98455', 0.75, 0.36),               // botellas de la horquilla y tubo de escape
@@ -65,7 +69,7 @@ export function rotulo(clave, s, [x0, y0, x1, y1], pintar, px = 26) {
     const en = ([x, y]) => [(s > 0 ? x - x0 : x1 - x) * px, (y1 - y) * px];
     const camino = (pts) => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(...en(p)) : c.moveTo(...en(p)))); };
     pintar({
-      poli(color, pts) { camino(pts); c.closePath(); c.fillStyle = color; c.fill(); },
+      poli(color, pts) { if (!color) return; camino(pts); c.closePath(); c.fillStyle = color; c.fill(); },
       linea(color, ancho, pts) { camino(pts); c.lineJoin = 'round'; c.lineWidth = ancho * px; c.strokeStyle = color; c.stroke(); },
       letra(t, p, alto, color, { fuente = 'Arial, sans-serif', peso = 'italic 900', giro = 0, hueca = 0, ancho } = {}) {
         c.save(); c.translate(...en(p)); c.rotate(-rad(giro) * s); c.font = `${peso} ${alto * px}px ${fuente}`; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -74,7 +78,7 @@ export function rotulo(clave, s, [x0, y0, x1, y1], pintar, px = 26) {
         c.restore();
       },
     });
-  }, { transparent: true, metalness: 0.2, roughness: 0.4, alphaTest: 0.05, side: THREE.DoubleSide });
+  }, { repintable: true, transparent: true, metalness: 0.2, roughness: 0.4, alphaTest: 0.05, side: THREE.DoubleSide });
 }
 
 export class Moto extends MotoH {

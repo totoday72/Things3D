@@ -2,10 +2,12 @@
 // y sube por el eje de direccion y x apunta al frente. El eje de la rueda queda en (4.12, 31.03).
 import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
+import { tinta } from './../pintura.js';
 import { contorno, rect, circulo, hueco, conHuecos, polar, anillo, rad } from './../moto/forma.js';
 import { Moto, A, DEL, MARCOS_APACHE, LANZAMIENTO, lados, orden, lado, rotulo } from './medidas.js';
 
-const X = 4.12, Z = 9.2, EJE = 31.03, ROJO = '#d2121b';
+const X = 4.12, Z = 9.2, EJE = 31.03;
+const acento = () => tinta('acento', '#d2121b'), clara = () => tinta('clara', '#e8eaec');
 const redonda = () => { const d = new Moto(); d.redonda = true; return d; };
 const INV = MARCOS_APACHE.aDir.clone().invert();
 // Dibuja con coordenadas de la moto una pieza que pertenece al marco de la direccion.
@@ -159,17 +161,17 @@ const MASCARA = [
   [[38.6, 83.6, 12], [44, 84, 13.2], [50, 83, 12.8], [56.6, 81.8, 10.8]],
   [[42.6, 78, 11.4], [47, 77.6, 12], [52, 76.4, 10.8], [57.8, 75.6, 8.4]],
   [[48, 73.4, 8.6], [51.4, 72.4, 8.2], [55, 71.4, 7], [59.4, 70.6, 5]]];
-export function aCubiertaFarola(s) { const d = enMoto((q) => q.manto(A.negroMateP, MASCARA, s)); d.cajas = [[2, 91, s * 12, 14, 18, 4]]; return d; }
+export function aCubiertaFarola(s) { const d = enMoto((q) => q.manto(A.cuerpo, MASCARA, s)); d.cajas = [[2, 91, s * 12, 14, 18, 4]]; return d; }
 export function aCalcaFarola(s) {
   const z = [36, 69, 60, 95];
   return enMoto((d) => d.calcomania(rotulo('mascara', s, z, (r) => {
-    r.poli(ROJO, [[37, 92], [44, 93.4], [51, 89], [55, 84], [49, 85.6], [42, 89.4], [37, 89.4]]);
-    r.poli('#d6d9dc', [[37, 86.6], [44, 86.6], [52, 81.6], [44, 84.6], [37, 84.8]]);
-    r.poli(ROJO, [[40, 81], [48, 79.4], [54, 74.4], [47, 76.6], [41, 78.8]]);
+    r.poli(acento(), [[37, 92], [44, 93.4], [51, 89], [55, 84], [49, 85.6], [42, 89.4], [37, 89.4]]);
+    r.poli(clara(), [[37, 86.6], [44, 86.6], [52, 81.6], [44, 84.6], [37, 84.8]]);
+    r.poli(acento(), [[40, 81], [48, 79.4], [54, 74.4], [47, 76.6], [41, 78.8]]);
   }), MASCARA, s, z));
 }
 export function aCubiertaFrente() { // pieza del centro, entre los costados y encima de la farola
-  return enMoto((d) => d.piel(A.negroP, [[37, 94.2, 8.2], [42, 95.8, 8.8], [48, 95.8, 9], [53, 93, 9.2], [56, 89.2, 7.4]].map(([x, y, k]) => Array.from({ length: 17 }, (_, i) => { const t = i / 8 - 1; return [x, y - Math.abs(t) ** 2.6 * 1.3, t * k]; })), { tapas: false, cerrada: false }));
+  return enMoto((d) => d.piel(A.cola, [[37, 94.2, 8.2], [42, 95.8, 8.8], [48, 95.8, 9], [53, 93, 9.2], [56, 89.2, 7.4]].map(([x, y, k]) => Array.from({ length: 17 }, (_, i) => { const t = i / 8 - 1; return [x, y - Math.abs(t) ** 2.6 * 1.3, t * k]; })), { tapas: false, cerrada: false }));
 }
 export function aComplementoFarola() { return enMoto((d) => d.piel(A.plastico, [[45, 72.6, 9], [51, 70.4, 8.4], [56, 69, 6.6], [59.4, 69.4, 5]].map(([x, y, k]) => Array.from({ length: 13 }, (_, i) => { const t = i / 6 - 1; return [x, y + Math.abs(t) ** 2.4 * 1.6, t * k]; })), { tapas: false, cerrada: false })); }
 export function aSoporteFarola() { // estructura de acero que une farola y velocimetro con la horquilla
@@ -215,7 +217,7 @@ const HOJA = (g) => { // media anchura y altura de la hoja segun el angulo, medi
 export function aGuardaDelantero() {
   return enMoto((d) => {
     const hoja = (dr) => Array.from({ length: 45 }, (_, i) => { const g = 156 - 128 * i / 44, { k, r, caida } = HOJA(g); return Array.from({ length: 17 }, (_, j) => { const t = j / 8 - 1, p = polar(r + dr - Math.abs(t) ** 2.6 * caida, rad(g), DEL.x, DEL.y); return [...p, t * k]; }); });
-    d.piel(A.negroP, hoja(0), { tapas: false, cerrada: false }).piel(A.negroMate, hoja(-0.3).reverse(), { tapas: false, cerrada: false });
+    d.piel(A.cola, hoja(0), { tapas: false, cerrada: false }).piel(A.negroMate, hoja(-0.3).reverse(), { tapas: false, cerrada: false });
     d.cajas = [[DEL.x + 4, DEL.y + 30, 0, 40, 8, 12]];
   });
 }
@@ -224,9 +226,9 @@ export function aComplementoGuarda(s) { // costado que llega a la botella
     [[53, 58.6, 5.8], [62, 60.4, 6.4], [72, 59.6, 6.4], [82, 55.4, 5.4]],
     [[51.6, 53, 7], [60, 55, 7.7], [70, 55, 7.5], [79, 52.4, 6]],
     [[53.4, 45.4, 7], [59, 47.4, 7.4], [65, 50, 7.3], [73, 51.2, 6.4]]];
-  return enMoto((d) => d.manto(A.negroP, p, s, { nu: 24, nv: 12 }));
+  return enMoto((d) => d.manto(A.cola, p, s, { nu: 24, nv: 12 }));
 }
-export function aCalcaGuarda() { return enMoto((d) => lados((s) => d.en([82, 57.4, s * 4.9], [0, 0, -30], (q) => q.lamina(rotulo('guarda', s, [0, 0, 6, 3], (r) => { r.poli('#e8eaec', [[0, 0.4], [1.8, 0.4], [2.6, 2.6], [0.8, 2.6]]); r.poli(ROJO, [[2.2, 0.4], [4, 0.4], [4.8, 2.6], [3, 2.6]]); }, 60), 3.6, 1.8, [0, 0, s * 0.35], lado(s))))); }
+export function aCalcaGuarda() { return enMoto((d) => lados((s) => d.en([82, 57.4, s * 4.9], [0, 0, -30], (q) => q.lamina(rotulo('guarda', s, [0, 0, 6, 3], (r) => { r.poli(clara(), [[0, 0.4], [1.8, 0.4], [2.6, 2.6], [0.8, 2.6]]); r.poli(acento(), [[2.2, 0.4], [4, 0.4], [4.8, 2.6], [3, 2.6]]); }, 60), 3.6, 1.8, [0, 0, s * 0.35], lado(s))))); }
 export function aSoporteGuarda() { // platina entre las botellas
   const d = new Moto(), Y = 49.2;
   lados((s) => d.suave(A.zinc, [2, 8, 0.35], [X - 0.8, Y, s * 6], 0.12).perno([X - 0.8, 46, s * 6.2], lado(-s), 0.36).perno([X - 0.8, 52, s * 6.2], lado(-s), 0.36));

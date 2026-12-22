@@ -1,6 +1,7 @@
 """Honda H'ness CB350 (2025): la moto completa y sus cinco partes armables."""
 from .._moto import banco
 from ._moto import HNESS, modelo
+from .colores import COLORES  # noqa: F401
 
 # El orden de importacion es el orden de armado.
 from . import chasis, motor, frontal, electrico, trasera  # noqa: E402,F401  isort: skip

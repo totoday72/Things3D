@@ -3,6 +3,7 @@
 // 100/90-19 y 130/70-18, diametro por carrera 70 x 90.5 mm.
 import * as THREE from 'three';
 import { Moto as MotoBase, P, marco, rad } from './../moto/forma.js';
+import { pintable } from './../pintura.js';
 
 const mat = (color, metalness, roughness, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extra });
@@ -10,10 +11,13 @@ const mat = (color, metalness, roughness, extra = {}) =>
 export const H = {
   ...P,
   rojo: new THREE.MeshPhysicalMaterial({ color: '#86091a', metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide }),
+  pintura: pintable('hPintura', new THREE.MeshPhysicalMaterial({ color: '#86091a', metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide })),
+  guardaDel: pintable('hGuardaDel', new THREE.MeshPhysicalMaterial({ color: '#45484c', metalness: 0.25, roughness: 0.55, clearcoat: 0, side: THREE.DoubleSide })),
+  guardaTras: pintable('hGuardaTras', new THREE.MeshPhysicalMaterial({ color: '#1d1f22', metalness: 0.05, roughness: 0.62, clearcoat: 0, side: THREE.DoubleSide })),
+  asiento: pintable('hAsiento', mat('#202225', 0, 0.72)),
   motorNegro: mat('#232427', 0.45, 0.46),
   tapaNegra: mat('#191a1d', 0.4, 0.34, { side: THREE.DoubleSide }),
   zinc: mat('#b4b3ad', 0.85, 0.4),
-  mate: mat('#45484c', 0.25, 0.55, { side: THREE.DoubleSide }),   // guardabarros delantero
   pulido: mat('#dcdfe2', 1, 0.24),
   filo: mat('#d9dcde', 0.95, 0.3),           // canto maquinado de las aletas
   gris: mat('#33363a', 0.3, 0.5, { side: THREE.DoubleSide }),

@@ -2,6 +2,7 @@
 // escape de la H'ness CB350. Coordenadas de la moto completa, salvo que se indique.
 import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
+import { tinta } from './../pintura.js';
 import { contorno, rect, circulo, hueco, conHuecos, polar, anillo, rad } from './../moto/forma.js';
 import { panel, arcoGuarda } from './../moto/chasis.js';
 import { Moto, H, TRAS, PIVOTE, AMORT, deDir, lados } from './medidas.js';
@@ -215,12 +216,39 @@ const corte = (x) => {
 };
 // Distancia del centro a la superficie del tanque en (x, y): para pegar el rotulo.
 const piso = (x, y) => { const [, c, w, a, b] = corte(x), h = Math.abs(y - c) / (y > c ? a : b); return w / 2 * Math.max(0, 1 - h ** EXP) ** (1 / EXP); };
+// Franjas pintadas del tanque: solo las lleva la version DLX Pro Chrome.
+const FX = [-16, 33], FV = [0.02, 0.66];       // zona: largo, y alto como fraccion de la seccion
+const franjas = () => impreso('hness-franjas', 2048, 512, (c, w, h) => {
+  const tonos = tinta('franjas', null);
+  if (!tonos) return;
+  const Y = (v) => h * (1 - (v - FV[0]) / (FV[1] - FV[0]));
+  let v = 0.36;
+  tonos.forEach((color, i) => { // se angostan hacia el asiento
+    const alto = 0.09 - i * 0.012;
+    c.fillStyle = color; c.beginPath(); c.moveTo(w * 0.05, Y(0.3 + i * 0.03));
+    c.bezierCurveTo(w * 0.3, Y(v), w * 0.6, Y(v), w * 0.97, Y(v));
+    c.lineTo(w * 0.97, Y(v + alto)); c.bezierCurveTo(w * 0.6, Y(v + alto), w * 0.3, Y(v + alto), w * 0.05, Y(0.32 + i * 0.03)); c.fill();
+    v += alto + 0.02;
+  });
+}, { repintable: true, transparent: true, metalness: 0.3, roughness: 0.3, alphaTest: 0.05, side: THREE.DoubleSide });
+function laminaFranjas(s) {
+  const g = new THREE.PlaneGeometry(1, 1, 60, 16), p = g.attributes.position, u = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const k = p.getX(i) + 0.5, v = p.getY(i) + 0.5, x = FX[0] + (FX[1] - FX[0]) * k, [, c, , a] = corte(x);
+    const y = c + a * (FV[0] + (FV[1] - FV[0]) * v);
+    p.setXYZ(i, x, y, s * (piso(x, y) + 0.1));
+    u.setXY(i, k, v);
+  }
+  g.computeVertexNormals();
+  return g;
+}
 export function hTanque() {
   const d = new Moto();
   const tunel = (x) => 81 + Math.max(0, x - 14) * 0.24;
-  d.piel(H.rojo, SECCIONES.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, EXP, 72).map(([, v, z], i) => [x, Math.abs(i - 54) <= 4 ? Math.max(v, Math.min(tunel(x), y + a * 0.6)) : v, z])));
+  d.piel(H.pintura, SECCIONES.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, EXP, 72).map(([, v, z], i) => [x, Math.abs(i - 54) <= 4 ? Math.max(v, Math.min(tunel(x), y + a * 0.6)) : v, z])));
+  lados((s) => d.geo(franjas(), laminaFranjas(s)));
   // Pestaña de union, boca del combustible y anclajes
-  lados((s) => d.tubo(H.rojo, SECCIONES.slice(6, -5).map(([x, y, w, , b]) => [x, y - b * 0.72, s * (w / 2 * 0.768 + 0.12)]), 0.32, 120, 8));
+  lados((s) => d.tubo(H.pintura, SECCIONES.slice(6, -5).map(([x, y, w, , b]) => [x, y - b * 0.72, s * (w / 2 * 0.768 + 0.12)]), 0.32, 120, 8));
   d.cil(H.cuadro, 3.3, 0.8, [15, 96.6, 0], 'y', 36).caja(H.cuadro, [5, 0.5, 3.4], [-19.4, 79, 0]);
   d.cajas = [[8, 85, 9.5, 48, 18, 10], [8, 85, -9.5, 48, 18, 10], [8, 90, 0, 44, 9, 12]];
   return d;
@@ -263,7 +291,7 @@ const ASIENTO = [[-86.4, 81.8, 7, 2.2, 1.4], [-85, 81.8, 13, 4, 2.4], [-82, 81.6
   [-28, 77.3, 25.6, 2.7, 3.6], [-22, 78, 22.4, 2.9, 3.4], [-17.6, 79, 18.6, 3, 2.8], [-15.4, 79.6, 12, 1.8, 1.8]];
 export function hAsiento() {
   const d = new Moto();
-  d.piel(H.vinilo, ASIENTO.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 3, 48)));
+  d.piel(H.asiento, ASIENTO.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, 3, 48)));
   d.piel(H.plastico, ASIENTO.map(([x, y, w, , b]) => anillo(x, y - b * 0.9, w + 0.3, 0.4, b * 0.3, 4, 48)));
   d.tubo(H.negroMate, [...ASIENTO.map(([x, y, w, a]) => [x, y + a * 0.62, w * 0.465]), ...[...ASIENTO].reverse().map(([x, y, w, a]) => [x, y + a * 0.62, -w * 0.465])], 0.16, 180, 6);
   d.cajas = [[-30, 77.4, 0, 28, 6, 25], [-65, 81, 0, 42, 11, 23]];
@@ -280,7 +308,7 @@ export function hCasco() { return new Moto().extr(H.zinc, contorno([[-1, -1.4], 
 const LATERAL = [[-20.4, 69.6], [-20, 63], [-22.6, 53.6], [-26.6, 51], [-33, 51.8], [-43, 57.4], [-50, 64.6], [-51.6, 69], [-48.6, 71.6], [-34, 71.4]];
 export function hTapaLateral(s) {
   const d = new Moto();
-  panel(d, H.rojo, LATERAL, s, 14, 16.2, 0.4);
+  panel(d, H.pintura, LATERAL, s, 14, 16.2, 0.4);
   if (s > 0) d.cil(H.cromo, 0.9, 0.5, [-25.6, 55.6, 15], 'z', 22).caja(H.negroMate, [0.9, 0.2, 0.1], [-25.6, 55.6, 15.28]);
   for (const [x, y] of [[-24, 66.6], [-46, 67], [-29, 55]]) d.cil(H.plastico, 0.5, 1.6, [x, y, s * 13.2], 'z', 14);
   return d;
@@ -379,7 +407,7 @@ export function hSensorOxigeno() { return new Moto().cil(H.zinc, 0.95, 1, [0, 0.
 // ---------- Guardabarros trasero y porta placa ----------
 export function hGuardaTrasero() {
   const d = new Moto();
-  arcoGuarda(d, H.plastico, [-74, 35.4], 35.6, 34, 156, 18.6, 4, 40);
+  arcoGuarda(d, H.guardaTras, [-74, 35.4], 35.6, 34, 156, 18.6, 4, 40);
   lados((s) => d.caja(H.plastico, [10, 3, 0.5], [-60, 69.6, s * 9.4]));
   d.cajas = [[-74, 69, 0, 40, 4, 18], [-102, 58, 0, 8, 20, 18]];
   return d;

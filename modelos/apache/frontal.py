@@ -93,7 +93,7 @@ pieza("levaFreno", "Leva del freno delantero", "aLeva", S, ("Palanca de aluminio
 
 # ---------- Rueda delantera ----------
 S = "Rueda delantera"
-pieza("rinDel", "Rin delantero de aluminio (17 pulgadas)", "aRin", S, ("Rueda negra de aluminio con brazos delgados y filete rojo.", "Sostiene la llanta y el disco de freno.", "Gira sobre el eje, entre las dos botellas."), ["botella1", "botella2"], F, (True,), pos=RUEDA)
+pieza("rinDel", "Rin delantero de aluminio (17 pulgadas)", "aRin", S, ("Rueda negra de aluminio con brazos delgados y un filete de color.", "Sostiene la llanta y el disco de freno.", "Gira sobre el eje, entre las dos botellas."), ["botella1", "botella2"], F, (True,), pos=RUEDA)
 pieza("valvulaDel", "Válvula de la llanta delantera", "hValvula", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinDel"], F, (20.1,), pos=RUEDA, giro=(0, 0, 126))
 pieza("llantaDel", "Llanta delantera 90/90-17 sin neumático", "hLlanta", S, ("Cubierta de hule. No usa neumático: el aire queda entre la llanta y el rin.", "Agarra el camino y da dirección a la moto.", "Se monta en el rin."), ["rinDel", "valvulaDel"], F, (29.7, 9, 21.6), pos=RUEDA)
 serie(2, "rodDel", "Rodamiento delantero (6302)", "rodamiento", S, ("Rodamiento de bolas de 15×42×13 mm.", "Deja girar la rueda casi sin fricción.", "Entra a presión en la maza."), ["rinDel"], F, args=lambda i: (2.1, 0.76, 1.3), pos=lambda i: eje((3.1, -4.4)[i]))
@@ -141,9 +141,9 @@ pieza("guiaMangD", "Guía de la manguera", "hGrapaCable", S, ("Grapa de acero.",
 S = "Guardabarros delantero"
 pieza("soporteGuarda", "Platina soporte del guardabarros", "aSoporteGuarda", S, ("Arco de acero.", "Une las dos botellas y sostiene el guardabarros.", "Se atornilla por dentro de las botellas."), ["botella1", "botella2"], F, (), DIR, sujeta="4 tornillos M6")
 serie(4, "bujeGuarda", "Buje del guardabarros", "hAnillo", S, (BUJE, "Impide que el tornillo aplaste el plástico.", "Va en cada tornillo del guardabarros."), ["soporteGuarda"], F, args=lambda i: ("zinc", 0.6, 0.38, 0.6), marco=DIR, pos=lambda i: (X - 0.8, (46, 52)[i % 2], (6.2, -6.8)[i // 2]))
-pieza("guardaDel", "Guardabarros delantero", "aGuardaDelantero", S, ("Lámina negra que termina en punta.", "Evita que la rueda lance agua y lodo.", "Va encima de la rueda delantera."), ["soporteGuarda"], F, (), DIR, sujeta="4 tornillos M6")
+pieza("guardaDel", "Guardabarros delantero", "aGuardaDelantero", S, ("Lámina del color de la moto que termina en punta.", "Evita que la rueda lance agua y lodo.", "Va encima de la rueda delantera."), ["soporteGuarda"], F, (), DIR, sujeta="4 tornillos M6")
 for i, (s, l, lf) in enumerate(LADOS, 1):
-    pieza(f"compGuarda{i}", f"Complemento {l} del guardabarros", "aComplementoGuarda", S, ("Panel de plástico negro.", "Cierra el costado y une el guardabarros con la botella.", f"Va del lado {l}."), ["guardaDel"], F, (s,), DIR, sujeta="2 tornillos")
+    pieza(f"compGuarda{i}", f"Complemento {l} del guardabarros", "aComplementoGuarda", S, ("Panel de plástico del color de la moto.", "Cierra el costado y une el guardabarros con la botella.", f"Va del lado {l}."), ["guardaDel"], F, (s,), DIR, sujeta="2 tornillos")
 pieza("calcaGuarda", "Calcomanía del guardabarros", "aCalcaGuarda", "Calcomanías", ("Lámina adhesiva con el emblema de TVS Racing.", "Da los colores de la versión Racing.", "Va en la punta del guardabarros."), ["guardaDel"], F, (), DIR)
 
 # ---------- Farola ----------

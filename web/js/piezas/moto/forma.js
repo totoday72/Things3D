@@ -2,13 +2,17 @@
 // Ejes de la moto: +x adelante, +y arriba, +z lado derecho del conductor.
 import * as THREE from 'three';
 import { Dibujo, M } from './../taller.js';
+import { pintable } from './../pintura.js';
 
 const mat = (color, metalness, roughness, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extra });
 
 export const P = {
   ...M,
-  pintura: new THREE.MeshPhysicalMaterial({ color: '#0a76ad', metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide }),
+  pintura: pintable('cTanque', new THREE.MeshPhysicalMaterial({ color: '#0a76ad', metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide })),
+  pinturaGuarda: pintable('cGuarda', new THREE.MeshPhysicalMaterial({ color: '#0a76ad', metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide })),
+  botella: pintable('cBotella', mat('#b4b8bc', 0.55, 0.36, { side: THREE.DoubleSide })),
+  cuna: pintable('cCuna', mat('#b4b8bc', 0.55, 0.36, { side: THREE.DoubleSide })),
   negroBrillante: mat('#121417', 0.3, 0.2, { side: THREE.DoubleSide }),
   cuadro: mat('#15171a', 0.35, 0.36),
   plata: mat('#b4b8bc', 0.55, 0.36, { side: THREE.DoubleSide }),

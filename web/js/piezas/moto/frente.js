@@ -15,11 +15,11 @@ export function barraInterior(s) {
 }
 export function botella(s) {
   const d = new Moto();
-  d.tornoSuave(P.plata, [[0, 25.4], [1.4, 25.4], [1.9, 26.6], [1.95, 34], [2.05, 36], [2.05, 54], [2.35, 54.6], [2.35, 57.6], [1.5, 57.8]], [X, 0, s * Z], 'y', 32);
-  d.buje(P.plata, 1.6, 0.66, s * Z - 1.9, s * Z + 1.9, [X, 29.2]);
+  d.tornoSuave(P.botella, [[0, 25.4], [1.4, 25.4], [1.9, 26.6], [1.95, 34], [2.05, 36], [2.05, 54], [2.35, 54.6], [2.35, 57.6], [1.5, 57.8]], [X, 0, s * Z], 'y', 32);
+  d.buje(P.botella, 1.6, 0.66, s * Z - 1.9, s * Z + 1.9, [X, 29.2]);
   // Orejas del guardabarros y tope del plato de freno
-  for (const y of [47.4, 53]) d.suave(P.plata, [1.6, 1.5, 1.4], [X - 0.6, y, s * (Z - 1.9)], 0.3);
-  if (s < 0) d.suave(P.plata, [1.6, 5, 1.2], [X - 1.8, 36, s * (Z - 1)], 0.4);
+  for (const y of [47.4, 53]) d.suave(P.botella, [1.6, 1.5, 1.4], [X - 0.6, y, s * (Z - 1.9)], 0.3);
+  if (s < 0) d.suave(P.botella, [1.6, 5, 1.2], [X - 1.8, 36, s * (Z - 1)], 0.4);
   return d.cil(P.zinc, 0.4, 0.4, [X + 1.7, 27.6, s * Z], 'x', 6);
 }
 export function resorteHorquilla(s) { return new Moto().en([X, 40, s * Z], [0, 0, 0], (d) => d.resorte(P.oscuroMetal, 0.95, 0, 34, 44, 0.16)); }
@@ -247,7 +247,7 @@ export function soporteDireccional(s) { return new Moto().extr(P.cuadro, conHuec
 // ---------- Guardabarros delantero (coordenadas de la moto) ----------
 export function guardabarrosDelantero() {
   const d = new Moto();
-  arcoGuarda(d, P.pintura, EJE_DELANTERO, 31.4, 60, 186, 12, 6, 40);
+  arcoGuarda(d, P.pinturaGuarda, EJE_DELANTERO, 31.4, 60, 186, 12, 6, 40);
   const inv = MARCOS.dir;
   doble((s) => { // orejas atornilladas a la horquilla
     for (const y of [47.4, 53]) {

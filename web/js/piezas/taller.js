@@ -148,6 +148,8 @@ export class Dibujo {
 
 // ---------- Texturas dibujadas ----------
 const texturas = new Map();
+const repintables = [];        // calcomanias que cambian con el color de la moto
+export const repintar = () => repintables.forEach((f) => f());
 
 // Material con un dibujo hecho en canvas. pintar(ctx, ancho, alto) usa pixeles.
 export function impreso(clave, ancho, alto, pintar, opciones = {}) {
@@ -158,9 +160,10 @@ export function impreso(clave, ancho, alto, pintar, opciones = {}) {
     c.textBaseline = 'middle';
     pintar(c, ancho, alto);
     const t = new THREE.CanvasTexture(lienzo);
+    if (opciones.repintable) repintables.push(() => { c.clearRect(0, 0, ancho, alto); pintar(c, ancho, alto); t.needsUpdate = true; });
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
-    const { emite, ...resto } = opciones;
+    const { emite, repintable, ...resto } = opciones;
     const m = new THREE.MeshStandardMaterial({ map: t, metalness: 0, roughness: 0.6, ...resto });
     if (emite) { m.emissiveMap = t; m.emissive.set('#ffffff'); m.emissiveIntensity = emite; }
     texturas.set(clave, m);
