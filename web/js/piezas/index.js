@@ -12,14 +12,20 @@ import * as hnessChasis from './hness/chasis.js';
 import * as hnessRuedas from './hness/ruedas.js';
 import * as hnessFrente from './hness/frente.js';
 import * as hnessElectrico from './hness/electrico.js';
+import * as apacheMotor from './apache/motor.js';
+import * as apacheChasis from './apache/chasis.js';
+import * as apacheRuedas from './apache/ruedas.js';
+import * as apacheFrente from './apache/frente.js';
+import * as apacheElectrico from './apache/electrico.js';
+import { MARCOS_APACHE } from './apache/medidas.js';
 import { MARCOS_HNESS } from './hness/medidas.js';
 import { MARCOS as MARCOS_CRUX, Moto } from './moto/forma.js';
 import { cablePuesto, cableSuelto, guiaCable } from './cables.js';
 
 const DIBUJOS = { ...internas, ...externas };
-// Las piezas propias de la H'ness empiezan con h; las demas sirven para cualquier moto.
-const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hnessMotor, ...hnessChasis, ...hnessRuedas, ...hnessFrente, ...hnessElectrico };
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS };
+// Las piezas propias de la H'ness empiezan con h y las de la Apache con a; las demas sirven para cualquier moto.
+const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hnessMotor, ...hnessChasis, ...hnessRuedas, ...hnessFrente, ...hnessElectrico, ...apacheMotor, ...apacheChasis, ...apacheRuedas, ...apacheFrente, ...apacheElectrico };
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);

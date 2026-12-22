@@ -46,6 +46,7 @@
     <dt>Arrastrar una pieza</dt><dd>Moverla</dd>
     <dt>Rueda al arrastrar</dt><dd>Alejar o acercar la pieza</dd>
     <dt>Q / E al arrastrar</dt><dd>Girar la pieza</dd>
+    <dt>Automático</dt><dd>Arma el modelo solo, pieza por pieza</dd>
     <dt>Adherencia activa</dt><dd>Ninguna pieza se cae</dd>
     <dt>Doble clic o Supr</dt><dd>Quitar la pieza</dd>
     <dt>Arrastrar el fondo</dt><dd>Girar la vista</dd>
@@ -70,6 +71,26 @@
   <button id="ficha-abrir">Abrir y armar el case</button>
 </section>
 </div>
+
+<section id="pasos" aria-label="Armar por pasos">
+  <p id="paso-texto">Armar por pasos</p>
+  <div>
+    <button id="paso-cero" disabled title="Desarma todo para empezar desde la primera pieza">Desde cero</button>
+    <button id="paso-atras" disabled aria-label="Paso anterior">◀ <span class="largo">Paso anterior</span></button>
+    <button id="paso-auto" disabled aria-pressed="false">▶ Automático</button>
+    <button id="paso-sigue" disabled aria-label="Siguiente paso"><span class="largo">Siguiente paso</span> ▶</button>
+  </div>
+  <div>
+    <label>Velocidad
+      <select id="paso-ritmo">
+        <option value="lenta">Lenta</option>
+        <option value="normal" selected>Normal</option>
+        <option value="rapida">Rápida</option>
+      </select>
+    </label>
+    <label><input id="paso-seguir" type="checkbox" checked> Acercar la vista a cada pieza</label>
+  </div>
+</section>
 
 <nav id="acciones" aria-label="Acciones">
   <button id="desarmar" disabled>Desarmar todo</button>
