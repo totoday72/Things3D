@@ -98,5 +98,5 @@ pieza("tuercaTras", "Tuerca del eje trasero", "tuerca", S,
       ("Tuerca de seguridad con anillo de nylon.", "Fija la rueda sin aflojarse con la vibración.",
        "Va en la punta izquierda del eje."), ["ejeTras"], T, pos=eje(-11.9), giro=(0, 180, 0), sujeta="2 arandelas")
 pieza("guardabarrosTras", "Guardabarros trasero", "guardabarrosTrasero", "Guardabarros",
-      ("Cubierta de plástico negro con porta placa.", "Detiene el agua y el lodo que lanza la rueda.",
+      ("Cubierta de plástico negro con una cola larga.", "Detiene el agua y el lodo que lanza la rueda.",
        "Se atornilla al cuadro, encima de la rueda."), ["cuadro"], T, sujeta="3 pernos con brida y 3 collarines")
