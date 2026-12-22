@@ -226,6 +226,7 @@ function revisarLugares() {
   if (!animacion) fijarPiezas();
   $('colocados').textContent = llenos;
   $('avance').style.transform = `scaleX(${lugares.length ? llenos / lugares.length : 0})`;
+  if (!animacion) mostrarPaso();
   return llenos;
 }
 
@@ -289,6 +290,7 @@ function guardarHistorial() {
 
 function deshacer() {
   if (animacion || arrastre || !historial.length) return;
+  pausarPasos();
   const estado = historial.pop();
   $('deshacer').disabled = !historial.length;
   animarHacia(estado, 0.35);
@@ -325,12 +327,14 @@ function avanzarAnimacion(dt) {
   revisarLugares();
   despertar();
   mostrarQuitados();
+  a.alTerminar?.();
 }
 
 const destinoDe = (lugar, destinos) => bloques[destinos.findIndex((d) => d.pos === lugar.pos)];
 
 function armar() {
   if (animacion || arrastre) return;
+  pausarPasos();
   guardarHistorial();
   // Los bloques que ya estan en un lugar se quedan; los demas llenan los huecos.
   revisarLugares();
@@ -355,7 +359,17 @@ function armar() {
 
 function desarmar() {
   if (animacion || arrastre) return;
+  pausarPasos();
   guardarHistorial();
+  const destinos = repartoEnMesa();
+  const alto = Math.max(...bloques.map((b) => b.malla.position.y));
+  vista = vistas.piezas;
+  const paso = Math.min(0.06, 8 / bloques.length);
+  animarHacia(destinos, 0.8, (i) => (modelo.montaje ? (bloques.length - i) * paso : (alto - bloques[i].malla.position.y) * 0.18));
+}
+
+// Lugar de cada pieza sobre la mesa, con el modelo desarmado.
+function repartoEnMesa() {
   // Muros al frente y techo atras, en filas ordenadas por tipo.
   const destinos = [];
   const { ancho, adelante, atras } = modelo.reparto ?? { ancho: 24, adelante: 4.2, atras: -4.8 };
@@ -382,10 +396,7 @@ function desarmar() {
       fondo = Math.max(fondo, dz);
     }
   }
-  const alto = Math.max(...bloques.map((b) => b.malla.position.y));
-  vista = vistas.piezas;
-  const paso = Math.min(0.06, 8 / bloques.length);
-  animarHacia(destinos, 0.8, (i) => (modelo.montaje ? (bloques.length - i) * paso : (alto - bloques[i].malla.position.y) * 0.18));
+  return destinos;
 }
 
 // Pone lo mas voluminoso atras, hasta igualar el espacio que ocupa cada zona.
@@ -398,9 +409,140 @@ function repartirZonas([frente, fondo]) {
 
 const vaAtras = (b) => b.datos.zona === 'atras' || ['madera', 'teja', 'relleno'].includes(b.datos.material);
 
+// ---------- Armar por pasos ----------
+const RITMOS = { lenta: { mover: 1.4, pausa: 2.4 }, normal: { mover: 0.8, pausa: 0.8 }, rapida: { mover: 0.3, pausa: 0.05 } };
+let automatico = null;        // { espera }: segundos que faltan para el siguiente paso
+const recorrido = [];         // pasos dados, para volver atras: pieza, lugar y donde estaba
+
+const ritmo = () => RITMOS[$('paso-ritmo').value];
+const ocupado = (id) => !!lugares[id].ocupante;
+
+// Huecos libres en el orden en que se arma de verdad.
+function lugaresPendientes() {
+  const libres = lugares.filter((l) => !l.ocupante);
+  const listos = libres.filter((l) => l.apoyos.every(ocupado) && !l.despejar.some(ocupado));
+  // Si una tapa ya puesta estorba, la pieza se coloca de todos modos.
+  return listos.length ? listos : libres;
+}
+
+function moverPieza(b, pos, quat, alTerminar) {
+  ponerQuitado(b, false);
+  if (b.pieza) ponerFijo(b, null);
+  const { mover: duracion } = ritmo();
+  const pieza = { b, d: { pos, quat, quitado: false }, pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), demora: 0 };
+  animacion = { piezas: [pieza], duracion, total: duracion, t: 0, alTerminar };
+}
+
+// Coloca la pieza que sigue. Devuelve false si no quedaba ninguna.
+function pasoSiguiente() {
+  if (animacion || arrastre || !modelo) return true;
+  if (!adherencia) { ponerAdherencia(true); avisar('Adherencia activada, para que nada se caiga entre un paso y otro'); }
+  revisarLugares();
+  const [lugar, despues] = lugaresPendientes();
+  if (!lugar) return false;
+  guardarHistorial();
+  const puestas = new Set(lugares.map((l) => l.ocupante));
+  const propia = bloques[lugar.id];
+  const b = puestas.has(propia) ? bloques.find((x) => !puestas.has(x) && x.clave === lugar.clave) : propia;
+  recorrido.push({ b, lugar, pos: b.malla.position.clone(), quat: b.malla.quaternion.clone() });
+  seleccionar(b);
+  seguirPieza(lugar, despues);
+  moverPieza(b, lugar.pos, giroEquivalente(b.malla.quaternion, lugar).quat, () => {
+    if (automatico) automatico.espera = ritmo().pausa;
+    if (lugares.every((l) => l.ocupante)) { pausarPasos(); vista = vistas.modelo; avisarCompleto(); }
+  });
+  mostrarPaso();
+  return true;
+}
+
+// Devuelve a la mesa la ultima pieza colocada.
+function pasoAnterior() {
+  if (animacion || arrastre || !modelo) return;
+  pausarPasos();
+  revisarLugares();
+  let paso = recorrido.pop();
+  while (paso && paso.lugar.ocupante !== paso.b) paso = recorrido.pop();
+  if (!paso) { // el modelo no se armo por pasos: sale la ultima que no sostiene ni tapa a otra
+    const sostienen = new Set(lugares.filter((l) => l.ocupante).flatMap((l) => l.apoyos));
+    const lugar = lugares.findLast((l) => l.ocupante && !l.datos.base && !sostienen.has(l.id) && !l.despejar.some(ocupado));
+    if (!lugar) return;
+    const b = lugar.ocupante;
+    paso = { b, lugar, ...repartoEnMesa()[bloques.indexOf(b)] };
+  }
+  if (!adherencia) ponerAdherencia(true);
+  guardarHistorial();
+  seleccionar(paso.b);
+  seguirPieza(paso.lugar);
+  moverPieza(paso.b, paso.pos, paso.quat);
+  mostrarPaso();
+}
+
+// Acerca la camara al lugar de la pieza. Cambia de lado solo si tambien lo pide la que sigue.
+function seguirPieza(lugar, despues) {
+  if (!$('paso-seguir').checked || $('paso-ritmo').value === 'rapida') {
+    if (recorrido.length <= 1) vista = vistas.modelo;
+    return;
+  }
+  const { pos, centro } = vistas.modelo, entera = pos.distanceTo(centro);
+  const desde = recorrido.length <= 1 ? vistas.modelo : vista ?? { pos: camara.position, centro: control.target };
+  const hacia = desde.pos.clone().sub(desde.centro);
+  const lado = (l) => Math.sign(Math.abs(l.pos.z) > entera * 0.02 ? l.pos.z : 0);
+  if (modelo.moto && lado(lugar) * hacia.z < 0 && (!despues || lado(despues) === lado(lugar))) hacia.z *= -1;
+  hacia.setLength(THREE.MathUtils.clamp(Math.hypot(...lugar.datos.dim) * 2.6, entera * 0.42, entera));
+  const punto = lugar.pos.clone();
+  vista = { pos: punto.clone().add(hacia), centro: punto };
+  vista.pos.y = Math.max(vista.pos.y, 0.6);
+}
+
+// Con el modelo ya completo, primero se desarma.
+function empezarPasos(continuar) {
+  if (animacion || arrastre || !modelo) return;
+  revisarLugares();
+  if (lugares.some((l) => !l.ocupante)) { continuar(); return; }
+  desdeCero(continuar);
+}
+
+function desdeCero(alTerminar) {
+  if (animacion || arrastre || !modelo) return;
+  recorrido.length = 0;
+  desarmar();
+  animacion.alTerminar = () => { mostrarPaso(); alTerminar?.(); };
+}
+
+function pausarPasos() {
+  automatico = null;
+  $('paso-auto').textContent = '▶ Automático';
+  $('paso-auto').setAttribute('aria-pressed', false);
+}
+
+function alternarAutomatico() {
+  if (automatico) { pausarPasos(); return; }
+  empezarPasos(() => {
+    automatico = { espera: 0 };
+    $('paso-auto').textContent = '⏸ Pausar';
+    $('paso-auto').setAttribute('aria-pressed', true);
+  });
+}
+
+function mostrarPaso() {
+  const puestas = lugares.filter((l) => l.ocupante).length;
+  const actual = animacion?.piezas.length === 1 ? animacion.piezas[0] : null;
+  const coloca = actual && recorrido.at(-1)?.b === actual.b;
+  $('paso-texto').textContent = actual
+    ? `Paso ${puestas + (coloca ? 1 : -1)} de ${lugares.length}: ${coloca ? '' : 'sale '}${actual.b.datos.nombre}`
+    : `${puestas} de ${lugares.length} piezas colocadas`;
+}
+
+$('paso-cero').onclick = () => desdeCero();
+$('paso-atras').onclick = pasoAnterior;
+$('paso-auto').onclick = alternarAutomatico;
+$('paso-ritmo').onchange = () => { $('paso-seguir').disabled = $('paso-ritmo').value === 'rapida'; }; // en rápida la vista queda fija
+$('paso-sigue').onclick = () => { pausarPasos(); empezarPasos(pasoSiguiente); };
+
 // ---------- Quitar y devolver ----------
 function quitar(b) {
   if (!b || b.quitado || animacion || arrastre) return;
+  pausarPasos();
   guardarHistorial();
   seleccionar(null);
   ponerQuitado(b, true);
@@ -583,6 +725,7 @@ lienzo.addEventListener('pointermove', (e) => {
 
 function empezarArrastre() {
   const { b, punto } = pulsado;
+  pausarPasos();
   guardarHistorial();
   // Una pieza montada sale hacia la camara, para no quedar atrapada dentro del case.
   const salida = b.fijo ? modelo.sacar : 0;
@@ -826,6 +969,10 @@ function pasoFisico() {
 
 function avanzar(dt) {
   if (animacion) { avanzarAnimacion(dt); redibujar = true; return; }
+  if (automatico && !arrastre && (automatico.espera -= dt) <= 0) {
+    if (!pasoSiguiente()) pausarPasos();
+    return;
+  }
   if (arrastre) actualizarArrastre();
   sobrante = Math.min(sobrante + dt, PASO * 3); // en equipos lentos va mas despacio, sin saltos
   let movimiento = false;
@@ -869,8 +1016,10 @@ async function pedir(ruta) {
 
 function vaciarEscena() {
   soltar();
+  pausarPasos();
   seleccionar(null);
-  if (animacion) { animacion.t = animacion.total; avanzarAnimacion(0); }
+  if (animacion) { animacion.alTerminar = null; animacion.t = animacion.total; avanzarAnimacion(0); }
+  recorrido.length = 0;
   if (modelo?.montaje) {
     avances.set(modelo.id, {
       poses: bloques.map((b) => ({ pos: b.malla.position.clone(), quat: b.malla.quaternion.clone(), quitado: b.quitado })),
@@ -941,7 +1090,7 @@ async function cargarModelo(id) {
     $('total').textContent = lugares.length;
     $('estado').hidden = false;
     $('menu-ayuda').hidden = true;
-    for (const boton of ['armar', 'desarmar', 'adherencia']) $(boton).disabled = false;
+    for (const boton of ['armar', 'desarmar', 'adherencia', 'paso-cero', 'paso-atras', 'paso-auto', 'paso-sigue']) $(boton).disabled = false;
     // La casa empieza con piezas que se caen, y los montajes con piezas que se sostienen.
     ponerAdherencia(adherenciaElegida ? adherencia : !!modelo.montaje);
     for (const boton of $('menu-lista').querySelectorAll('button')) {
@@ -992,7 +1141,8 @@ async function iniciar() {
   $('aviso').classList.remove('visible');
   render.setAnimationLoop(ciclo);
   // Acceso desde la consola del navegador, util para pruebas.
-  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares, ponerAdherencia, cargarModelo, seleccionar,
+  window.things3d = { camara, escena, render, mundo, avanzar, quitar, deshacer, armar, desarmar, revisarLugares, ponerAdherencia, cargarModelo, seleccionar, pasoSiguiente, pasoAnterior,
+    get vista() { return vista; }, get control() { return control; }, get animacion() { return animacion; }, get automatico() { return automatico; },
     get bloques() { return bloques; }, get lugares() { return lugares; } };
 }
 
