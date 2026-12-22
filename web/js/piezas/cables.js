@@ -20,6 +20,10 @@ const ESTILOS = {
   manguera: { hilos: [M.negroMate], filas: 1, r: 0.48, paso: 0, punta: [1.3, 1.3, 0.7, M.acero] },
   tierra: { hilos: [M.negro], filas: 1, r: 0.32, paso: 0, punta: [1.3, 0.4, 1.8, M.niquel] },
   arnes: { hilos: [M.negroMate], filas: 1, r: 0.8, ramal: 0.34, paso: 0, punta: [2.6, 1.5, 2.2, M.blanco] },
+  // Automovil
+  cableGrueso: { hilos: [M.rojo], filas: 1, r: 0.5, paso: 0, punta: [1.8, 0.7, 2.2, M.niquel] },
+  tuboAcero: { hilos: [M.acero, M.acero], filas: 1, r: 0.26, paso: 0.9, punta: [1.8, 1, 1.2, M.niquel] },
+  mangueraGruesa: { hilos: [M.negroMate], filas: 1, r: 1.9, paso: 0, punta: [4.4, 4.4, 1.2, M.acero] },
   // Refrigerador
   tuboCobre: { hilos: [M.cobre], filas: 1, r: 0.32, paso: 0, punta: [0.8, 0.8, 0.8, M.cobre] },
   tuboFino: { hilos: [M.cobre], filas: 1, r: 0.13, paso: 0, punta: [0.4, 0.4, 0.8, M.cobre] },

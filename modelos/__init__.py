@@ -5,7 +5,7 @@ misma estructura que casa.py (bloques sueltos) o case.py (piezas que se fijan un
 otras) y anotalo en su categoria. El menu se arma solo. Un modelo con "partes" muestra
 un submenu con una opcion por parte y, si tiene "colores", un selector de color.
 """
-from . import apache, bombilla, casa, case, computadora, crux, hness, refri
+from . import apache, bombilla, casa, case, computadora, crux, hness, refri, santafe
 
 CATEGORIAS = [
     {"nombre": "Edificios", "modelos": [
@@ -23,6 +23,7 @@ CATEGORIAS = [
         {"id": "yamaha-crux", "nombre": "Motocicleta Yamaha Crux 110 (2022)", "partes": crux.PARTES, "colores": crux.COLORES},
         {"id": "honda-hness", "nombre": "Motocicleta Honda H'ness CB350 (2025)", "partes": hness.PARTES, "colores": hness.COLORES},
         {"id": "tvs-apache", "nombre": "Motocicleta TVS Apache RTR 200 4V (carburada)", "partes": apache.PARTES, "colores": apache.COLORES},
+        {"id": "hyundai-santafe", "nombre": "Hyundai Santa Fe (2006)", "partes": santafe.PARTES, "colores": santafe.COLORES},
     ]},
 ]
 

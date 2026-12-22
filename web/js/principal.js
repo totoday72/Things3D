@@ -8,7 +8,7 @@ import { dibujarEntorno, dibujarPieza, giroDe, guiaDe, liberar } from './piezas/
 import { aplicarVariante } from './piezas/pintura.js';
 
 const $ = (id) => document.getElementById(id);
-const EJE_Y = new THREE.Vector3(0, 1, 0);
+const EJE_Y = new THREE.Vector3(0, 1, 0), EJE_Z = new THREE.Vector3(0, 0, 1);
 const TOLERANCIA = 0.12;      // distancia maxima para contar un bloque "en su lugar"
 const VEL_MAX = 9;            // velocidad del bloque que se arrastra
 const MAX_HISTORIAL = 40;
@@ -339,9 +339,9 @@ function avanzarAnimacion(dt) {
 // ---------- Puertas ----------
 // Las piezas de una puerta giran con ella sobre su bisagra. abierta: de 0 a 1.
 function poseEnPuerta({ datos, cerrada }, abierta) {
-  const { x, z, giro } = modelo.puertas[datos.puerta], [ox, , oz] = modelo.origen;
-  const eje = new THREE.Vector3((x - ox) * modelo.escala, 0, (z - oz) * modelo.escala);
-  const vuelta = new THREE.Quaternion().setFromAxisAngle(EJE_Y, THREE.MathUtils.degToRad(giro * abierta));
+  const { x = 0, y = 0, z = 0, giro, eje: sobre = 'y' } = modelo.puertas[datos.puerta];
+  const eje = new THREE.Vector3(x, y, z).sub(new THREE.Vector3(...modelo.origen)).multiplyScalar(modelo.escala);
+  const vuelta = new THREE.Quaternion().setFromAxisAngle(sobre === 'z' ? EJE_Z : EJE_Y, THREE.MathUtils.degToRad(giro * abierta));
   return { pos: cerrada.pos.clone().sub(eje).applyQuaternion(vuelta).add(eje), quat: vuelta.clone().multiply(cerrada.quat), vuelta };
 }
 
@@ -1165,7 +1165,7 @@ async function cargarModelo(id) {
     crearListaPiezas();
     const avance = avances.get(id);
     $('puertas').hidden = !modelo.puertas;
-    ubicarPuertas(!!modelo.puertas && (avance?.puertas ?? true));
+    ubicarPuertas(!!modelo.puertas && (avance?.puertas ?? !modelo.puertasCerradas));
     for (const b of bloques) if (b.datos.puerta && !avance) ponerPose(b, lugares[b.datos.id].pos, lugares[b.datos.id].quat);
     if (avance) {
       bloques.forEach((b, i) => {
