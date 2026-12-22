@@ -20,6 +20,14 @@ const ESTILOS = {
   manguera: { hilos: [M.negroMate], filas: 1, r: 0.48, paso: 0, punta: [1.3, 1.3, 0.7, M.acero] },
   tierra: { hilos: [M.negro], filas: 1, r: 0.32, paso: 0, punta: [1.3, 0.4, 1.8, M.niquel] },
   arnes: { hilos: [M.negroMate], filas: 1, r: 0.8, ramal: 0.34, paso: 0, punta: [2.6, 1.5, 2.2, M.blanco] },
+  // Refrigerador
+  tuboCobre: { hilos: [M.cobre], filas: 1, r: 0.32, paso: 0, punta: [0.8, 0.8, 0.8, M.cobre] },
+  tuboFino: { hilos: [M.cobre], filas: 1, r: 0.13, paso: 0, punta: [0.4, 0.4, 0.8, M.cobre] },
+  tuboAluminio: { hilos: [M.aluminio], filas: 1, r: 0.42, paso: 0, punta: [1, 1, 1, M.aluminio] },
+  tuboAgua: { hilos: [M.blanco], filas: 1, r: 0.34, paso: 0, punta: [1, 1, 1.4, M.gris] },
+  mangueraAgua: { hilos: [M.acero], filas: 1, r: 0.6, paso: 0, punta: [2, 2, 1.8, M.oro] },
+  arnesFino: { hilos: [M.grafito], filas: 1, r: 0.42, ramal: 0.24, paso: 0, punta: [1.8, 1, 1.5, M.blanco] },
+  cordon: { hilos: [M.gris], filas: 1, r: 0.42, paso: 0, punta: [2.6, 1.8, 3.2, M.gris], metal: [1.4, 0.6] },
   audio: { hilos: [M.negro], filas: 1, r: 0.17, paso: 0, punta: [0.9, 0.9, 2, M.verde], metal: [0.35, 0.35] },
 };
 
