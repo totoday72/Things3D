@@ -19,6 +19,10 @@ Modelos incluidos:
   moto (512 piezas), el motor (246), el sistema eléctrico (113), la parte frontal (185),
   la parte trasera (151) o el chasis (166). Sigue el catálogo de repuestos de Honda; ver
   *Fuentes de la H'ness*.
+- **Vehículos › Motocicleta TVS Apache RTR 200 4V (carburada)**: el mismo submenú para
+  toda la moto (516 piezas), el motor (236), el sistema eléctrico (81), la parte frontal
+  (167), la parte trasera (107) o el chasis (241). Sigue el catálogo de repuestos de la
+  versión con carburador; ver *Fuentes de la Apache*.
 
 En la computadora y las motocicletas, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
@@ -26,6 +30,11 @@ utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostie
 El botón **Adherencia** decide qué pasa con las piezas sin apoyo. Activa: cada pieza se
 queda donde la dejas y nada se cae al quitar o arrastrar otra. Apagada: la física hace
 caer lo que se queda sin apoyo. La casa empieza apagada y los demás modelos, activa.
+
+El panel **Armar por pasos** funciona en todos los modelos. *Desde cero* desarma todo,
+*Automático* coloca las piezas una por una en orden de armado (y se puede pausar), y
+*Paso anterior* y *Siguiente paso* avanzan de una en una. Se puede elegir la velocidad y
+si la vista se acerca a cada pieza (en *Rápida* queda fija).
 
 El botón *Ver de cerca* de las motocicletas acerca la vista a la pieza seleccionada.
 
@@ -58,7 +67,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
    (piezas detalladas que se fijan unas a otras).
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
-Un modelo con `partes` muestra un submenú; mira `modelos/crux/` y `modelos/hness/`.
+Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/` y `modelos/apache/`.
 
 Las piezas detalladas se dibujan con una función en `web/js/piezas/`; el campo
 `dibujo` de cada pieza dice cuál.
@@ -80,3 +89,14 @@ El menú se actualiza solo al reiniciar el programa.
   cantidades, así que las cantidades de esas piezas son una estimación.
 - Medidas generales: ficha técnica y folleto de Honda. La forma de cada pieza y su lugar
   exacto son aproximados, porque los catálogos no traen planos.
+
+## Fuentes de la Apache
+
+- Piezas, nombres y cantidades: catálogo de partes de Auteco para la Apache RTR 200 4V
+  (43 figuras), con la lámina del carburador (12A).
+- Medidas generales: ficha técnica y manuales de TVS (197.75 cc, 66 × 57.8 mm, discos de
+  270 y 240 mm, llantas 90/90-17 y 130/70-17, distancia entre ejes de 1353 mm).
+- Exterior: foto de la versión negra mate con franjas rojas.
+- Aproximado: la forma y el lugar exactos de cada pieza, los dientes de los engranajes de
+  la caja que no están publicados y los espejos, que no salen en la foto. Se omitieron los
+  "piñones de arranque" de la figura 10, porque el catálogo no aclara cuáles son.
