@@ -1,5 +1,5 @@
 """Lo que hereda del Wrangler de dos puertas: se quita, se corre hacia atras, se alarga o cambia de acabado."""
-from ._base import L, adaptar, alargar_ruta, apoyar, cambiar, correr, quitar
+from ._base import L, RUBICON, adaptar, alargar_ruta, apoyar, cambiar, correr, quitar
 
 quitar("insigniaSahara*", "insigniaJeep*", "emblemaJeep", "emblemaWrangler", "apliqueDef", "antena",
        "motorLimpiaTras", "limpiadorTras", "tetonPuerta*", "respaldoTras", "cabeceraTras*", "focoFaro*",
@@ -46,7 +46,8 @@ cambiar("tanque", que="Depósito de plástico de 85 litros, más largo que el de
 
 # La puerta delantera es 8 cm mas corta que la del dos puertas.
 CORTA = [[10, 10], [-30, -22]]
-adaptar("puertaDer", "puertaIzq", "vidrioPuerta*", "canalVidrio*", "burleteVidrio*", "burletePuerta*", "varillaPuerta*",
+cambiar("puertaDer", "puertaIzq", dibujo="rkPuertaDel")
+adaptar("vidrioPuerta*", "canalVidrio*", "burleteVidrio*", "burletePuerta*", "varillaPuerta*",
         "forroPuerta*", estira=CORTA)
 correr("chapaPuerta*", dx=8)
 for lado, s in (("Der", 1), ("Izq", -1)):
@@ -54,9 +55,18 @@ for lado, s in (("Der", 1), ("Izq", -1)):
     apoyar(f"puerta{lado}", f"pilar{lado}")
     cambiar(f"arnesPuerta{lado}", nombre=f"Cableado de la puerta delantera {'derecha' if s > 0 else 'izquierda'}")
 
+# El porton y su vidrio son mas angostos, con esquinas anchas en la carroceria y el techo.
+ANGOSTO = [[0, 0], [62, 56.4]]
+adaptar("porton", "luneta", "selloLuneta", "umbralTras", "burletePorton", "forroPorton", angosta=ANGOSTO)
+for clave in ("manijaPorton", "chapaPorton", "tetonPorton", "topePorton1", "topePorton2", "amortLunetaDer", "amortLunetaIzq"):
+    for p in RUBICON.piezas:
+        if p["clave"] == clave:
+            p["pos"][2] = round(p["pos"][2] * 0.91, 1)
+
 # ---------- Acabado negro rugoso, como en las fotos ----------
 NEGRO = {"pintura": "textura"}
-adaptar("aletaTras*", "panelLibre*", "bisagraFija*", "bisagraMovil*", "bisagraParabrisas*", **NEGRO)
-cambiar("aletaTras*", que="Pieza ancha de plástico con recubrimiento negro rugoso.")
+adaptar("panelLibre*", "bisagraFija*", "bisagraMovil*", "bisagraParabrisas*", **NEGRO)
+cambiar("aletaTras*", dibujo="rkAletaTras", que="Pieza ancha de plástico con recubrimiento negro rugoso.")
 cambiar("panelLibre*", que="Panel de fibra con aislante y recubrimiento negro rugoso.")
 cambiar("bisagraFija*", que="Hoja de acero negra, a la vista.")
+adaptar("parabrisas", "vidrioPuerta*", vidrioA="vidrioPolar")

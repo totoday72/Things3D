@@ -66,11 +66,16 @@ def alargar_ruta(*claves):
             p["args"] = _puntos(p["args"], x_nueva)
 
 
-def adaptar(*claves, estira=None, **acabado):
-    """estira: puntos [x, x nueva]. acabado: material original = material nuevo."""
+def adaptar(*claves, estira=None, angosta=None, **acabado):
+    """estira: puntos [x, x nueva]. angosta: puntos [z, z nueva], desde el centro. acabado: material original = material nuevo."""
+    o = {**({"estira": estira} if estira else {}), **({"angosta": angosta} if angosta else {})}
     for p in _elegir(claves):
-        o = {"acabado": acabado, **({"estira": estira} if estira else {})}
-        p.update(dibujo="rkAdaptada", args=[p["dibujo"], p["args"], o])
+        if p["dibujo"] == "rkAdaptada":            # ya estaba adaptada: se suman los cambios
+            dibujo, args, antes = p["args"]
+        else:
+            dibujo, args, antes = p["dibujo"], p["args"], {}
+        nuevo = {**antes, **o, "acabado": {**antes.get("acabado", {}), **acabado}}
+        p.update(dibujo="rkAdaptada", args=[dibujo, args, nuevo])
 
 
 def cambiar(*claves, nombre=None, que=None, uso=None, donde=None, **datos):
@@ -106,7 +111,7 @@ def terminar():
 PUERTAS = {
     "delDer": {"x": 53, "z": 79, "giro": 62}, "delIzq": {"x": 53, "z": -79, "giro": -62},
     "trasDer": {"x": -41, "z": 80, "giro": 62}, "trasIzq": {"x": -41, "z": -80, "giro": -62},
-    "porton": {"x": -180 - L, "z": 63, "giro": 88},
+    "porton": {"x": -180 - L, "z": 57.6, "giro": 88},
     "cofre": {"x": 85, "y": 117, "giro": 42, "eje": "z"},
     "luneta": {"x": -165 - L, "y": 176, "giro": -80, "eje": "z"},
 }

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { J, curva, esquina, qAtras, casco, techo } from './../jeep/medidas.js';
 
+export const PORTON = 56.4;                        // media anchura del hueco del porton
 export const LARGO = 52.3;                         // lo que se alarga por detras de las puertas delanteras
 const mat = (color, metalness, roughness, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide, ...extra });
@@ -15,7 +16,8 @@ export const R = {
   rinMate: mat('#141517', 0.2, 0.5),
   maquinado: mat('#c9cccf', 0.95, 0.24),
   dorado: mat('#b99a5b', 0.8, 0.34),
-  aroLed: mat('#eef3f6', 0, 0.3, { emissive: '#dfeaf2', emissiveIntensity: 0.75 }),
+  aroLed: mat('#e6e6dc', 0, 0.35, { emissive: '#d8d6c4', emissiveIntensity: 0.35 }),
+  vidrioPolar: mat('#1b2124', 0.2, 0.04, { transparent: true, opacity: 0.66, depthWrite: false }),
   ambarLed: mat('#d98a2b', 0, 0.3, { emissive: '#c26a10', emissiveIntensity: 0.6 }),
 };
 

@@ -51,6 +51,10 @@ for n, y in enumerate((103, 71)):
             (0, "bisagraTrasFija", "mitad fija", ("Hoja de acero negra, a la vista.", "Recibe la puerta trasera, que se levanta para quitarla.", "Va atornillada al pilar central."), f"pilar{suf}", K),
             (1, "bisagraTrasMovil", "mitad de la puerta", ("Hoja de acero con pasador.", "Gira sobre la mitad fija.", "Va atornillada a la puerta trasera."), f"puertaTras{suf}", {**K, "puerta": f"tras{suf}"})):
             pieza(f"{clave}{n + 1}{suf}", f"Bisagra {alto} de la puerta trasera {lado}, {nom}", "rkAdaptada", S, info, [ap], args=("jpBisagraPuerta", [m, s], {"acabado": {"pintura": "textura"}}), sujeta="tornillos Torx", **O, **o)
+for n, y in enumerate((103, 71)):
+    alto = "superior" if not n else "inferior"
+    for clave, nom, pos, puerta, ap in (("Del", "delantera", (0, y, 0), "del*", f"bisagraMovil{n + 1}*"), ("Tras", "trasera", (-94, y, 0.9), "tras*", f"bisagraTrasMovil{n + 1}*")):
+        par(f"cubreBisagra{clave}{n + 1}", f"Cubierta de la bisagra {alto} {nom}", "rkCubreBisagra", S, (f"Bloque de plástico con {RUGOSO}.", "Tapa las hojas y los tornillos de la bisagra.", f"Va a presión sobre la bisagra de la puerta {nom}."), [ap], genero="a", pos=pos, sujeta="presión y adhesivo", puerta=puerta, **K)
 par("puertaTras", "Puerta trasera", "rkPuertaTras", S, ("Puerta de acero desmontable con marco para el vidrio.", "Da entrada al asiento trasero.", "Va entre el pilar central y el panel trasero."), ["bisagraTrasFija1*", "bisagraTrasFija2*", "zocalo*"], genero="a", sujeta="2 tuercas en las bisagras y 1 perno en la correa", grupos=("carroceria", "interior"), puerta="tras*")
 par("vidrioTras", "Vidrio de la puerta trasera", "rkVidrioTras", S, ("Vidrio oscuro templado.", "Sube y baja.", "Va dentro del marco de la puerta."), ["puertaTras*"], args=(False,), sujeta="2 tornillos al elevador", **D)
 par("vidrioFijoTras", "Vidrio fijo de la puerta trasera", "rkVidrioTras", S, ("Vidrio oscuro angosto.", "Completa la ventana donde el otro vidrio no cabe al bajar.", "Va en la parte de atrás del marco."), ["puertaTras*"], args=(True,), sujeta="el divisor", **D)
@@ -79,7 +83,7 @@ for n, y in enumerate((106, 76)):
     alto = "superior" if not n else "inferior"
     pieza(f"bisagraPortonFija{n + 1}", f"Bisagra {alto} del portón, mitad fija", "rkBisagraPorton", S, ("Hoja de acero negra, a la vista.", "Sostiene el portón y la llanta de repuesto.", "Va en la esquina derecha."), ["costadoDer", "umbralTras"], args=(0,), pos=(-L, y, 0), sujeta="2 tornillos", mira=ATRAS, **K)
     pieza(f"bisagraPortonMovil{n + 1}", f"Bisagra {alto} del portón, mitad móvil", "rkBisagraPorton", S, ("Brazo largo de acero con pasador.", "Reparte el peso de la llanta de repuesto y gira sobre la mitad fija.", "Va atornillado al portón."), ["porton"], args=(1,), pos=(-L, y, 0), sujeta="tornillos", **P)
-pieza("banderaPorton", "Calcomanía de bandera", "rkBandera", S, ("Adhesivo en grises.", "Es un adorno.", "Va a la derecha del portón, entre las bisagras."), ["porton"], pos=(-182.4 - L, 91, 49), sujeta="adhesivo", **P)
+pieza("banderaPorton", "Calcomanía de bandera", "rkBandera", S, ("Adhesivo en grises.", "Es un adorno.", "Va a la derecha del portón, entre las bisagras."), ["porton"], pos=(-182.4 - L, 91, 45), sujeta="adhesivo", **P)
 
 # ---------- Defensas y estribos ----------
 S = "Defensas y estribos"

@@ -8,14 +8,22 @@ import { J } from './../jeep/medidas.js';
 
 const PIEZAS = { ...jpForma, ...jpChasis, ...jpCarroceria, ...jpInterior };
 
-// estira: puntos [x, x nueva]. acabado: { material original: material nuevo }.
-export function rkAdaptada(dibujo, args, { estira, acabado = {} } = {}) {
+// estira: puntos [x, x nueva]. angosta: lo mismo con el ancho, medido desde el centro. acabado: { material original: material nuevo }.
+export function rkAdaptada(dibujo, args, { estira, angosta, acabado = {} } = {}) {
   const d = PIEZAS[dibujo](...args);
   for (const [de, a] of Object.entries(acabado)) {
     const lista = d.partes.get(J[de]);
     if (!lista) continue;
     d.partes.delete(J[de]);
     d.partes.set(R[a], [...(d.partes.get(R[a]) ?? []), ...lista]);
+  }
+  if (angosta) {
+    const f = estirar(angosta);
+    for (const lista of d.partes.values()) for (const g of lista) {
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setZ(i, Math.sign(p.getZ(i)) * f(Math.abs(p.getZ(i))));
+    }
+    if (d.cajas) d.cajas = d.cajas.map(([x, y, z, w, h, l, ...resto]) => { const c = Math.sign(z) * f(Math.abs(z)), m = z ? l : 2 * f(l / 2); return [x, y, c, w, h, m, ...resto]; });
   }
   if (!estira) return d;
   const f = estirar(estira);
