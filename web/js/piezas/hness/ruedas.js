@@ -26,7 +26,7 @@ export function hRin(delantero) {
   }
   return d;
 }
-export function hValvula(R) { return new Moto().cil(H.hule, 0.6, 1.4, [R, 0, 0], 'x', 16).cil(H.zinc, 0.36, 2.6, [R - 1.6, 0, 0], 'x', 12).cil(H.negro, 0.45, 0.9, [R - 3.2, 0, 0], 'x', 12); }
+export function hValvulaLlanta(R) { return new Moto().cil(H.hule, 0.6, 1.4, [R, 0, 0], 'x', 16).cil(H.zinc, 0.36, 2.6, [R - 1.6, 0, 0], 'x', 12).cil(H.negro, 0.45, 0.9, [R - 3.2, 0, 0], 'x', 12); }
 export function hContrapeso(R, z) { return new Moto().extr(H.zinc, (() => { const s = new THREE.Shape(); s.absarc(0, 0, R, rad(-4), rad(4), false); s.absarc(0, 0, R - 0.5, rad(4), rad(-4), true); s.closePath(); return s; })(), z, z + 1.8, 0.1); }
 
 // Disco perforado. del: 310 mm con 7 anclajes; atras: 240 mm con 4.

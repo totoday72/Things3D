@@ -203,7 +203,7 @@ export function sfEmblema(r) {
 
 // ---------- Faros ----------
 const escalado = (pts, k, [cx, cy]) => pts.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
-export { asiento };
+export { asiento as sfAsentar };   // «asiento» a secas es una pieza de la Crux
 export const sfFaro = par(() => {
   const d = new Moto(), op = { paso: 5, dentro: [120, 60, 0] };
   const borde = contorno(FARO, 3), atras = (q, y) => { const p = frente(q, y); return [p[0] - 13, y, p[2] * 0.93]; };
