@@ -26,8 +26,10 @@ const FIGURAS = {
     return d;
   },
 };
-export const sfForma = par((figuras, opciones = {}) => {
+// materiales: la paleta del vehiculo. Cada uno tiene la suya, para que sus colores no se mezclen.
+export const formaCon = (materiales) => par((figuras, opciones = {}) => {
   const d = new Moto();
-  for (const [figura, material, ...resto] of figuras) FIGURAS[figura](d, F[material], ...resto);
+  for (const [figura, material, ...resto] of figuras) FIGURAS[figura](d, materiales[material], ...resto);
   return Object.assign(d, opciones);
 });
+export const sfForma = formaCon(F);
