@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
 import { contorno, rect, rad } from './../moto/forma.js';
 import { F, Moto, par, lados, ancho, frente, cola, techo, parabrisas, parabrisasW, EJE, suave } from './medidas.js';
-import { asiento, pisoY } from './carroceria.js';
+import { sfAsentar as asiento, pisoY } from './carroceria.js';
 
 const tira = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const super2 = (a, e) => Math.sign(a) * Math.abs(a) ** e;
