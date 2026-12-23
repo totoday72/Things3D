@@ -1,4 +1,4 @@
-// Medidas del Jeep Wrangler Unlimited Rubicon (JK, cuatro puertas) de las fotos de Erick, en centimetros.
+// Medidas del Jeep Wrangler Unlimited Rubicon (JK, cuatro puertas) de las fotos, en centimetros.
 // Comparte ejes, frente y ancho con el Wrangler de dos puertas (jeep/medidas.js); la diferencia es la
 // distancia entre ejes: 294.6 en vez de 242.3. x = 0 sigue siendo el centro entre los ejes del de dos puertas.
 // Llantas 33x12.50 R20 y repuesto LT255/75 R17. La carroceria es aproximada.
