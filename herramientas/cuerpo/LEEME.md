@@ -29,3 +29,6 @@ Los nombres y las explicaciones están en `modelos/cuerpo/`. Cada línea de esos
 `mallas|nombre|qué es|para qué sirve|dónde va`. Si agregas una pieza, corre desde `construir.py`.
 
 Las fuentes y licencias están en `web/datos/cuerpo/LICENCIA.md`.
+
+`huesos_mujer.py` lo usa `construir.py`: lleva cada hueso del atlas entero al cuerpo de la mujer, unido por sus articulaciones, y lo que
+lo rodea va con los huesos que tiene cerca.
