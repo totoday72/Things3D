@@ -66,10 +66,9 @@ for suf, s in (("Der", 1), ("Izq", -1)):
 
 # ---------- Direccion ----------
 S = "Dirección"
-heredar("cajaDireccion", "ejeIntermedio", cambios={
+heredar("cajaDireccion", "ejeIntermedioDir", cambios={
     "cajaDireccion": {"definicion": "Caja de aluminio de bolas recirculantes con asistencia electrohidráulica, relación 14.9:1."},
     "barraMando": {"conexion": "Va del brazo Pitman a la mangueta derecha."},
-    "ejeIntermedio": {"clave": "ejeColumna", "tipo": "ejeColumna"},   # el motor ya tiene un ejeIntermedio
 })
 forma("bombaElectroDir", "Bomba eléctrica de la dirección", [["y", "fundicionClara", 5, 9, [0, -3, 0]], ["y", "negro", 5.4, 7, [0, 5, 0]], ["caja", "aluminio", [9, 6, 11], [-3, -3, 0], 0.8], *[["caja", "aluminio", [9, 0.4, 11.4], [-3, -5 + i * 1.3, 0], 0.1] for i in range(4)], ["y", "negro", 2.4, 1.8, [0, 9.4, 0]], ["x", "fundicionClara", 1.2, 4, [5, -4, 2]], ["x", "fundicionClara", 1.2, 4, [5, -4, -2]]], S,
       ("Motor eléctrico con bomba, computadora y depósito en una sola pieza.", "Da presión al aceite de la dirección solo cuando hace falta. Reemplaza la bomba movida por correa.", "Va adelante, a la derecha, junto al ventilador."), ["soporteRadiador"], pos=(152, 66, 31), sujeta="3 pernos sobre hule", grupos=("chasis", "electrico"), mira=(1, 0.8, 0.6))

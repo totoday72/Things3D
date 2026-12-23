@@ -53,7 +53,7 @@ forma("burleteParabrisas", "Empaque inferior del marco", [["tubo", "hule", [[60.
 
 # ---------- Puertas delanteras ----------
 D = {"seccion": "Puertas delanteras"}
-heredar("bisagraFija1Der", "vidrioEspejoIzq", cambios={
+heredar("bisagraFija1Der", "vidrioEspejoIzq", mover=lambda x: x, cambios={  # la puerta delantera mide lo mismo que la del JK
     **{f"{c}*": D for c in ("bisagraFija1", "bisagraFija2", "bisagraMovil1", "bisagraMovil2", "elevador", "manijaExt", "chapaPuerta", "varillaPuerta", "correaPuerta")},
     "puerta*": {**D, "dibujo": "jlPuerta", "args": lambda p: [False, p["args"][-1]], "nombre": lambda p: p["nombre"].replace("Puerta", "Puerta delantera"),
                 "definicion": "Puerta de aluminio desmontable con marco para el vidrio.", "conexion": "Va entre el pilar delantero y el poste central."},

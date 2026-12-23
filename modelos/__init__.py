@@ -5,7 +5,7 @@ misma estructura que casa.py (bloques sueltos) o case.py (piezas que se fijan un
 otras) y anotalo en su categoria. El menu se arma solo. Un modelo con "partes" muestra
 un submenu con una opcion por parte y, si tiene "colores", un selector de color.
 """
-from . import apache, bombilla, casa, case, computadora, crux, hness, jeep, jl, refri, santafe
+from . import apache, bombilla, casa, case, computadora, crux, hness, jeep, jl, refri, rubicon_jk, santafe
 
 CATEGORIAS = [
     {"nombre": "Edificios", "modelos": [
@@ -25,7 +25,8 @@ CATEGORIAS = [
         {"id": "tvs-apache", "nombre": "Motocicleta TVS Apache RTR 200 4V (carburada)", "partes": apache.PARTES, "colores": apache.COLORES},
         {"id": "hyundai-santafe", "nombre": "Hyundai Santa Fe (2006)", "partes": santafe.PARTES, "colores": santafe.COLORES},
         {"id": "jeep-wrangler", "nombre": "Jeep Wrangler Sahara (2016)", "partes": jeep.PARTES, "colores": jeep.COLORES},
-        {"id": "jeep-rubicon-2026-jl", "nombre": "Jeep Wrangler Rubicon (2026)", "partes": jl.PARTES, "colores": jl.COLORES},
+        {"id": "jeep-rubicon-jk", "nombre": "Jeep Wrangler Rubicon de cuatro puertas (JK modificado)", "partes": rubicon_jk.PARTES, "colores": rubicon_jk.COLORES},
+        {"id": "jeep-rubicon-jl", "nombre": "Jeep Wrangler Rubicon de fábrica (2026)", "partes": jl.PARTES, "colores": jl.COLORES},
     ]},
 ]
 

@@ -34,6 +34,9 @@ import * as jpTransmision from './jeep/transmision.js';
 import * as jpChasis from './jeep/chasis.js';
 import * as jpCarroceria from './jeep/carroceria.js';
 import * as jpInterior from './jeep/interior.js';
+import * as rkAdaptar from './rubicon-jk/adaptar.js';
+import * as rkCarroceria from './rubicon-jk/carroceria.js';
+import * as rkChasis from './rubicon-jk/chasis.js';
 import { MARCOS_JEEP } from './jeep/medidas.js';
 import * as jlForma from './jl/forma.js';
 import * as jlCarroceria from './jl/carroceria.js';
@@ -56,6 +59,8 @@ Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
 Object.assign(MOTO, sfForma, sfCarroceria, sfMotor, sfChasis, sfInterior);
 // Las del Jeep empiezan con jp; usa ademas algunas piezas mecanicas sf.
 Object.assign(MOTO, jpForma, jpMotor, jpTransmision, jpChasis, jpCarroceria, jpInterior);
+// Las de la Rubicon de cuatro puertas empiezan con rk; el resto son las del Jeep, corridas o alargadas.
+Object.assign(MOTO, rkAdaptar, rkCarroceria, rkChasis);
 // Las del Rubicon 2026 empiezan con jl; las que no cambiaron siguen siendo jp y sf.
 Object.assign(MOTO, jlForma, jlCarroceria, jlMecanica, jlInterior);
 const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_JEEP, ...MARCOS_JL };

@@ -1,5 +1,5 @@
 """Interior: tablero con pantalla de 12.3 pulgadas, dos filas de asientos, barra antivuelco larga y bolsas de aire."""
-from ._jl import ARRIBA, LADOS, LARGO, cabina, forma, heredar, par, pieza, varias
+from ._jl import ARRIBA, LARGO, cabina, forma, heredar, par, pieza, varias
 
 I = {"grupos": "interior"}
 IE = {"grupos": ("interior", "electrico")}

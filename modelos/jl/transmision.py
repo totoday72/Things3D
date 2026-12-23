@@ -3,10 +3,10 @@
 Los cuatro juegos planetarios, los cinco grupos de discos y que se aplica en cada marcha siguen la
 informacion de servicio de la 850RE. Los dientes y las medidas interiores son aproximados.
 """
-from math import atan2, cos, degrees, hypot, pi, sin
+from math import cos, pi, sin
 
 from ..jeep import transmision as jk
-from ._jl import DEBAJO, DERECHA, IZQUIERDA, JL, X, XT, Y, forma, heredar, pieza, sin_lamina, varias
+from ._jl import DEBAJO, DERECHA, IZQUIERDA, JL, VEHICULO, X, XT, Y, forma, heredar, pieza, sin_lamina, varias
 
 M = {"grupos": "transmision", "marco": "jMotor"}
 G = {"grupos": ("transmision", "chasis"), "mira": DEBAJO}
@@ -108,20 +108,13 @@ simple("adaptadorTransf", "Adaptador de la caja a la transferencia", [["torno", 
 
 # ---------- Cardanes ----------
 S = "Ejes cardán"
-
-
-def cardan(clave, nombre, a, b, r, info, apoyos):
-    dx, dy, dz = (b[i] - a[i] for i in range(3))
-    pieza(clave, nombre, "sfCardan", S, info, apoyos, args=(round(hypot(dx, dy, dz), 1), r, [1, 1]), pos=a, giro=(0, round(degrees(atan2(dz, -dx)), 2), round(degrees(atan2(-dy, -dx)), 2)), sujeta="4 pernos en cada punta", **G)
-
-
 ACERO = "Tubo de acero con una cruceta en cada punta."
-cardan("cardanDel", "Cardán delantero", (100, 41, -23), (19.5, 50.8, -17), 2.6, (ACERO, "Lleva el giro de la transferencia al eje delantero.", "Va por el lado izquierdo, junto a la caja."), ["bridaTransfDel"])
-cardan("cardanTras", "Cardán trasero", (-19, 57, 0), (-159, 42.6, 0), 3.6, (ACERO, "Lleva el giro de la transferencia al eje trasero.", "Va por el centro."), ["bridaTransfTras"])
+jk.cardan("cardanDel", "Cardán delantero", (100, 41, -23), (19.5, 50.8, -17), 2.6, (ACERO, "Lleva el giro de la transferencia al eje delantero.", "Va por el lado izquierdo, junto a la caja."), ["bridaTransfDel"], v=VEHICULO)
+jk.cardan("cardanTras", "Cardán trasero", (-19, 57, 0), (-159, 42.6, 0), 3.6, (ACERO, "Lleva el giro de la transferencia al eje trasero.", "Va por el centro."), ["bridaTransfTras"], v=VEHICULO)
 
 # ---------- Ejes ----------
-jk.eje("Del", "delantero", "Dana 44", X, -23, -1, 12.8, 210, "4.10", 56, 3.4, True, pieza=pieza, forma=forma)
-jk.eje("Tras", "trasero", "Dana 44 HD", XT, 0, 1, 14, 220, "4.10", 66, 3.6, False, pieza=pieza, forma=forma)
+jk.eje(VEHICULO, "Del", "delantero", "Dana 44", X, -23, -1, 12.8, 210, "4.10", 56, 3.4, True)
+jk.eje(VEHICULO, "Tras", "trasero", "Dana 44 HD", XT, 0, 1, 14, 220, "4.10", 66, 3.6, False)
 for p in JL.piezas:
     if p["seccion"].startswith("Eje "):
         sin_lamina(p)
