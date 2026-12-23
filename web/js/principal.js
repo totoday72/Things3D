@@ -6,6 +6,8 @@ import { crearMundo, crearCuerpo, conectarCuerpo, inmovilizar, PASO } from './fi
 import { COLORES, claveForma, geometriaDe, materialDe } from './bloques.js';
 import { dibujarEntorno, dibujarPieza, giroDe, guiaDe, liberar } from './piezas/index.js';
 import { aplicarVariante } from './piezas/pintura.js';
+import { cargarMallas } from './piezas/cuerpo/mallas.js';
+import { prepararCapas, quedaCortado, sePuedeTocar } from './capas.js';
 
 const $ = (id) => document.getElementById(id);
 const EJE_Y = new THREE.Vector3(0, 1, 0), EJE_Z = new THREE.Vector3(0, 0, 1);
@@ -19,6 +21,7 @@ const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
 render.setPixelRatio(Math.min(devicePixelRatio, 2));
 render.shadowMap.enabled = true;
 render.shadowMap.type = THREE.PCFShadowMap;
+render.localClippingEnabled = true;
 
 const escena = new THREE.Scene();
 escena.background = new THREE.Color('#dbe6ea');
@@ -680,6 +683,12 @@ function mostrarFicha(b) {
   $('ficha-abrir').hidden = !b.datos.abre;
   $('ficha-abrir').textContent = b.datos.abreTexto ?? 'Abrir y armar el case';
   $('ficha-abrir').onclick = () => cargarModelo(b.datos.abre);
+  $('ficha-detalle').hidden = !b.datos.detalle;
+  if (b.datos.detalle) {
+    const [otro, texto] = b.datos.detalle;
+    $('ficha-detalle').textContent = texto;
+    $('ficha-detalle').onclick = () => cargarModelo(otro);
+  }
   $('ficha').scrollTop = 0;
 }
 
@@ -737,8 +746,8 @@ function apuntar(e) {
 }
 
 function bloqueBajoCursor(excepto) {
-  const mallas = bloques.filter((b) => !b.quitado && b !== excepto).map((b) => b.malla);
-  return rayo.intersectObjects(mallas, true)[0];
+  const mallas = bloques.filter((b) => !b.quitado && b !== excepto && sePuedeTocar(b)).map((b) => b.malla);
+  return rayo.intersectObjects(mallas, true).find((t) => !quedaCortado(t.point));
 }
 
 function bloqueDe(objeto) {
@@ -1142,6 +1151,7 @@ async function cargarModelo(id) {
     // Una pieza puede ser otro modelo entero, como el case: se dibuja con lo que lleva dentro.
     const conjunto = nuevo.bloques.find((b) => b.abre);
     const dentro = conjunto && await pedir(`/api/modelos/${encodeURIComponent(conjunto.abre)}`);
+    await cargarMallas(nuevo.mallas);
     if (carga !== cargaActual) return;
     vaciarEscena();
     modelo = { ...nuevo, id };
@@ -1162,6 +1172,7 @@ async function cargarModelo(id) {
       for (const o of [entorno.silueta, entorno.banco]) if (o) escena.add(o);
     }
     control.minDistance = modelo.moto ? 0.8 : 3;
+    prepararCapas(modelo, bloques, () => { redibujar = true; });
     crearListaPiezas();
     const avance = avances.get(id);
     $('puertas').hidden = !modelo.puertas;
@@ -1184,6 +1195,7 @@ async function cargarModelo(id) {
     ponerAdherencia(adherenciaElegida ? adherencia : !!modelo.montaje);
     for (const boton of $('menu-lista').querySelectorAll('button')) {
       boton.setAttribute('aria-current', boton.dataset.modelo === id);
+      if (boton.dataset.modelo === id) for (let d = boton.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     }
     const armado = revisarLugares() > lugares.length / 2;
     despertar();

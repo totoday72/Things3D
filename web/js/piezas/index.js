@@ -34,6 +34,7 @@ import * as jpTransmision from './jeep/transmision.js';
 import * as jpChasis from './jeep/chasis.js';
 import * as jpCarroceria from './jeep/carroceria.js';
 import * as jpInterior from './jeep/interior.js';
+import * as cuerpo from './cuerpo/index.js';
 import * as rkAdaptar from './rubicon-jk/adaptar.js';
 import * as rkCarroceria from './rubicon-jk/carroceria.js';
 import * as rkChasis from './rubicon-jk/chasis.js';
@@ -70,6 +71,8 @@ Object.assign(MOTO, jpForma, jpMotor, jpTransmision, jpChasis, jpCarroceria, jpI
 Object.assign(MOTO, rkAdaptar, rkCarroceria, rkChasis);
 // Las del Rubicon 2026 empiezan con jl; las que no cambiaron siguen siendo jp y sf.
 Object.assign(MOTO, jlForma, jlCarroceria, jlMecanica, jlInterior);
+// Las del cuerpo humano empiezan con cu; sus mallas se leen de web/datos/cuerpo/.
+Object.assign(MOTO, cuerpo);
 const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_JEEP, ...MARCOS_JL };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
