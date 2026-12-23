@@ -53,7 +53,14 @@ import { cablePuesto, cableSuelto, guiaCable } from './cables.js';
 
 const DIBUJOS = { ...internas, ...externas };
 // Las piezas propias de la H'ness empiezan con h, las de la Apache con a y las del refrigerador con rf; las demas sirven para cualquier moto.
-const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hnessMotor, ...hnessChasis, ...hnessRuedas, ...hnessFrente, ...hnessElectrico, ...apacheMotor, ...apacheChasis, ...apacheRuedas, ...apacheFrente, ...apacheElectrico, ...refriGabinete, ...refriFrio, ...refriHielo };
+// Si dos archivos exportan el mismo nombre se conserva la primera pieza y se avisa en la consola:
+// antes la ultima tapaba a las demas y dejaba de cargar otro modelo.
+const MOTO = new Proxy({}, { set(piezas, nombre, valor) {
+  if (!(nombre in piezas)) piezas[nombre] = valor;
+  else if (typeof valor === 'function' && piezas[nombre] !== valor) console.error(`Pieza repetida: ${nombre}. Cambia el nombre en uno de los archivos.`);
+  return true;
+} });
+Object.assign(MOTO, motor, ruedas, chasis, frente, electrico, hnessMotor, hnessChasis, hnessRuedas, hnessFrente, hnessElectrico, apacheMotor, apacheChasis, apacheRuedas, apacheFrente, apacheElectrico, refriGabinete, refriFrio, refriHielo);
 // Las de la bombilla empiezan con foco, y las del interior de un LED con led.
 Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
 // Las del Santa Fe empiezan con sf.
