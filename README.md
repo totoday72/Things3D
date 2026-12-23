@@ -46,7 +46,7 @@ Modelos incluidos:
   y ruedas (275), la carrocería (190), el interior (117) o el sistema eléctrico y las luces (112).
   Son 1101 piezas distintas. *Abrir puertas* abre las dos puertas, el cofre, el portón y el vidrio
   trasero. Ver *Fuentes del Jeep*.
-- **Vehículos › Jeep Wrangler Rubicon de cuatro puertas (JK modificado)**: el de las fotos de Erick, con
+- **Vehículos › Jeep Wrangler Rubicon de cuatro puertas (JK modificado)**: hecho a partir de fotos, con
   parrilla agresiva, snorkel, estribos con escalones, techo negro y llantas para lodo. Un submenú para
   armar todo el vehículo (780 piezas; el motor cuenta como una), el motor (402), la transmisión y los
   ejes con bloqueo (161), la suspensión, dirección, frenos y ruedas (276), la carrocería (251), el
