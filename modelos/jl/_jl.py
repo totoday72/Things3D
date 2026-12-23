@@ -12,10 +12,10 @@ from math import cos, radians, sin
 from .._vehiculo import ARRIBA, ATRAS, DEBAJO, DERECHA, FRENTE, IZQUIERDA, LADOS, Vehiculo  # noqa: F401
 from ..jeep import JEEP
 
-_VEHICULO = Vehiculo({"motor", "transmision", "chasis", "carroceria", "interior", "electrico"}, "jlForma")
-JL = _VEHICULO.catalogo
-pieza, forma, par, varias = _VEHICULO.pieza, _VEHICULO.forma, _VEHICULO.par, _VEHICULO.varias
-cable, modelo = _VEHICULO.cable, _VEHICULO.modelo
+VEHICULO = Vehiculo({"motor", "transmision", "chasis", "carroceria", "interior", "electrico"}, "jlForma")
+JL = VEHICULO.catalogo
+pieza, forma, par, varias = VEHICULO.pieza, VEHICULO.forma, VEHICULO.par, VEHICULO.varias
+cable, modelo = VEHICULO.cable, VEHICULO.modelo
 
 LARGO, PISO = 58.5, -1.5
 X, XT, Y = 121.15, -179.65, 40                    # ejes de las ruedas

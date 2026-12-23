@@ -1,5 +1,5 @@
 """Luces LED, baterias, computadoras, camaras, sensores, limpiadores, sonido y cableado."""
-from ._jl import ARRIBA, ATRAS, FRENTE, LADOS, LARGO, XT, cable, forma, heredar, par, pieza, varias
+from ._jl import ARRIBA, ATRAS, FRENTE, LADOS, LARGO, forma, heredar, par, pieza
 
 E = {"grupos": "electrico"}
 EC = {"grupos": ("electrico", "carroceria")}
@@ -64,11 +64,10 @@ heredar("subwoofer", "subwoofer")
 # ---------- Cableado ----------
 S = "Cableado"
 heredar("arnesFrente", "arnesPuertaIzq", cambios={
-    "arnesMotor": {"clave": "arnesComputadora", "tipo": "arnesComputadora"},   # el motor tiene su propio arnesMotor
     "arnesFrente": {"args": [[[142, 88, 52], [158, 80, 55], [166, 74, 50], [169, 68, 30], [169, 68, -30], [166, 74, -50], [158, 82, -55], [126, 82, -52]],
                              [[[166, 74, 50], [165, 84, 46], [164, 90, 41]], [[166, 74, -50], [165, 84, -46], [164, 90, -41]], [[169, 68, 30], [181, 58, 44], [187, 55, 50]], [[169, 68, -30], [181, 58, -44], [187, 55, -50]], [[158, 80, 55], [164, 90, 66], [166, 95, 78]], [[158, 82, -55], [164, 90, -66], [166, 95, -78]]]],
                     "uso": "Alimenta faros, luces de las aletas, bocinas, sensores y luces antiniebla."},
     "arnesPorton": {"args": lambda p: [p["args"][0], [p["args"][1][0], [[-233.5, 98, 10], [-242, 112, 3], [-252, 132, 1.6], [-252, 155, 1.6]], [[-242, 112, 3], [-256, 110, 1], [-263, 110, 0]]]], "uso": "Alimenta la cámara de reversa, la tercera luz de freno y la cerradura."},
-}, mover=lambda x: x if x >= -20 else round(x - LARGO, 2) if x <= -60 else round(-20 - (-20 - x) * 98.5 / 40, 2))
+}, mover=lambda x: x if x >= -20 or x == -38 else round(x - LARGO, 2) if x <= -60 else round(-20 - (-20 - x) * 98.5 / 40, 2))
 for suf, s in LADOS:
     pieza(f"arnesPuertaTras{suf}", f"Cableado de la puerta trasera {'derecha' if s > 0 else 'izquierda'}", "sfCableado", S, ("Mazo de cables con conectores.", "Alimenta el vidrio eléctrico y el seguro.", "Va dentro de la puerta trasera."), [f"puertaTras{suf}"], args=([[-52, 92, s * 70], [-62, 88, s * 72], [-78, 84, s * 72.6], [-100, 92, s * 72.6], [-113, 96, s * 72]], [[[-78, 84, s * 72.6], [-78, 76, s * 72]]]), sujeta="grapas", puerta=f"tras{suf}", mira=(0.35, 0.35, s), **E)
