@@ -52,6 +52,12 @@ Modelos incluidos:
   ejes con bloqueo (161), la suspensión, dirección, frenos y ruedas (276), la carrocería (251), el
   interior (130) o el sistema eléctrico y las luces (128). Son 1181 piezas distintas. *Abrir puertas*
   abre las cuatro puertas, el cofre, el portón y el vidrio trasero. Ver *Fuentes de la Rubicon JK*.
+- **Vehículos › Jeep Wrangler Rubicon de fábrica (2026)**: el JL de cuatro puertas sin accesorios, con V6
+  de 3.6 litros, caja automática de 8 velocidades, ejes Dana 44 con bloqueo y techo negro. Un submenú para
+  armar todo el vehículo (757 piezas; el motor cuenta como una), el motor (401), la transmisión y los
+  ejes (155), la suspensión, dirección, frenos y ruedas (283), la carrocería (234), el interior (131) o
+  el sistema eléctrico y las luces (132). Son 1157 piezas distintas. *Abrir puertas* abre las cuatro
+  puertas, el cofre, el portón y el vidrio trasero. Ver *Fuentes del Jeep 2026*.
 
 Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
@@ -60,6 +66,7 @@ cualquier momento, sin perder lo armado.
 El refrigerador también tiene sus acabados reales: acero inoxidable, blanco, negro y acero negro.
 El Santa Fe tiene sus ocho colores de fábrica de 2006, con interior gris o beige.
 El Jeep Sahara tiene diez colores de fábrica de 2016. La Rubicon JK tiene esos diez y el gris de las fotos.
+La Rubicon 2026 tiene los diez de su guía de pedidos, siempre con techo y aletas negros.
 
 En todos los modelos, menos la casa, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
@@ -159,6 +166,22 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigera
 
 ![Colores de la Rubicon JK](docs/imagenes/colores-rubicon-jk.jpg)
 
+### Jeep Wrangler Rubicon 2026 de fábrica
+
+| Vehículo completo | Por atrás | Puertas abiertas |
+| --- | --- | --- |
+| ![Vehículo completo](docs/imagenes/rubicon-2026.jpg) | ![Por atrás](docs/imagenes/rubicon-2026-atras.jpg) | ![Puertas abiertas](docs/imagenes/rubicon-2026-abierto.jpg) |
+
+| Motor V6 | Transmisión y ejes | Suspensión, frenos y ruedas |
+| --- | --- | --- |
+| ![Motor V6](docs/imagenes/rubicon-2026-motor.jpg) | ![Transmisión y ejes](docs/imagenes/rubicon-2026-transmision.jpg) | ![Suspensión, frenos y ruedas](docs/imagenes/rubicon-2026-chasis.jpg) |
+
+| Tablero | Sistema eléctrico | Por debajo |
+| --- | --- | --- |
+| ![Tablero](docs/imagenes/rubicon-2026-interior.jpg) | ![Sistema eléctrico](docs/imagenes/rubicon-2026-electrico.jpg) | ![Por debajo](docs/imagenes/rubicon-2026-debajo.jpg) |
+
+![Colores de la Rubicon 2026](docs/imagenes/colores-rubicon-2026.jpg)
+
 ### Bombilla LED
 
 | Encendida | Controlador | Placa de LEDs | Un LED por dentro |
@@ -200,7 +223,8 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
 Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`,
-`modelos/refri/`, `modelos/santafe/`, `modelos/jeep/` y `modelos/rubicon_jk/` (parte de las piezas del otro Jeep y cambia las que son distintas). Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
+`modelos/refri/`, `modelos/santafe/`, `modelos/jeep/`, `modelos/rubicon_jk/` y
+`modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas). Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
 cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
 `puertasCerradas` empiezan cerradas.
 
@@ -306,6 +330,18 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Supuesto, porque no se ve en las fotos: motor V6 de 3.6 litros, caja manual y relación 4.10.
 - Aproximado: medida de las llantas y los rines (33x12.50 R20), y la forma y el lugar exactos de cada
   pieza. No se trabajó sobre planos.
+
+## Fuentes del Jeep 2026
+
+- Medidas y mecánica: [ficha técnica de Stellantis](https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2026_JP_Wrangler_SPl4u58u77eeicb0t51n2lc8s5fg.pdf)
+  del Wrangler 2026. 4.785 × 1.877 × 1.868 m, 3.008 m entre ejes, 285 hp, caja 850RE, transferencia
+  NV241OR (4.0:1), ejes Dana 44 con relación 4.10, discos de 330 y 342 mm, llantas LT285/70 R17.
+- Equipo y colores: folleto de la Rubicon y guía de pedidos de 2026. Los tonos son aproximados.
+- Piezas: las que no cambiaron vienen del modelo de 2016. Muchas cantidades no están publicadas; las que
+  faltan son una estimación.
+- Se eligieron las cuatro puertas, el motor V6 con caja automática y el techo rígido negro.
+- Aproximado: la forma y el lugar exactos de cada pieza. No se trabajó sobre planos ni se pudo comparar
+  con fotos reales.
 
 ## Fuentes de la bombilla
 

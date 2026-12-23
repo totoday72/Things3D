@@ -143,7 +143,7 @@ def eje(v, k, donde, dana, x, zc, dr, R, corona, relacion, largo, rt, frontal):
     I = {"grupos": "transmision", "mira": (-dr, 0.5, 0.6)}
     r = R / 13.5
     c, p = (x, 40, zc), lambda d: (round(x + dr * d, 2), 40, zc)
-    pieza(f"carcasaEje{k}", f"Carcasa del eje {donde}", "jpCarcasaEje", S, ("Carcasa de hierro con dos tubos de acero.", f"Sostiene las ruedas {donde}s y contiene el diferencial.", "Va de rueda a rueda, colgada de los brazos de la suspensión."), ["chasis"], args=(zc, dr, R, rt, largo, frontal), pos=base, numero=2, **D)
+    pieza(f"carcasaEje{k}", f"Carcasa del eje {donde}", "jpCarcasaEje", S, ("Carcasa de hierro con dos tubos de acero.", f"Sostiene las ruedas {donde[:-1]}as y contiene el diferencial.", "Va de rueda a rueda, colgada de los brazos de la suspensión."), ["chasis"], args=(zc, dr, R, rt, largo, frontal), pos=base, numero=2, **D)
     pieza(f"pinon{k}", f"Piñón del diferencial {donde}", "jpPinon", S, ("Engrane cónico con su eje.", "Recibe el giro del cardán y mueve la corona.", "Va en la nariz de la carcasa."), [f"carcasaEje{k}"], args=(11, 3.3 * r, 19 - 6 * r), pos=p(6 * r), giro=(0, 90 * dr, 0), numero=5, **I)
     for i, (d, re, n) in enumerate(((11, 4.4, "interior"), (16.6, 3.55, "exterior"))):
         forma(f"rodPinon{k}{i + 1}", f"Rodamiento {n} del piñón {donde}", [["rodamiento", "acero", re, 2 if not i else 1.65, -0.9, 0.9]], S, (*ROD, "Va en el eje del piñón."), [f"pinon{k}"], pos=p(d), giro=(0, 90, 0), numero=5, **I)
