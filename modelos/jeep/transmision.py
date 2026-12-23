@@ -1,7 +1,7 @@
 """Embrague, caja manual NSG370 de 6 velocidades, transferencia NV241 y ejes Dana 30 y Dana 44."""
 from math import atan2, degrees, hypot
 
-from ._jeep import DEBAJO, DERECHA, IZQUIERDA, forma, pieza, varias
+from ._jeep import _VEHICULO, DEBAJO, DERECHA, IZQUIERDA, forma, pieza, varias
 
 M = {"grupos": "transmision", "marco": "jMotor"}
 EC = -8.2                                         # contraeje, debajo del eje principal
@@ -122,10 +122,10 @@ S = "Ejes cardán"
 G = {"grupos": ("transmision", "chasis"), "mira": DEBAJO}
 
 
-def cardan(clave, nombre, a, b, r, info, apoyos):
+def cardan(clave, nombre, a, b, r, info, apoyos, v=_VEHICULO):
     """Va del punto a (adelante) al punto b (atras), en [x, y, z]."""
     dx, dy, dz = (b[i] - a[i] for i in range(3))
-    pieza(clave, nombre, "sfCardan", S, info, apoyos, args=(round(hypot(dx, dy, dz), 1), r, [1, 1]), pos=a, giro=(0, round(degrees(atan2(dz, -dx)), 2), round(degrees(atan2(-dy, -dx)), 2)), sujeta="4 pernos en cada punta", **G)
+    v.pieza(clave, nombre, "sfCardan", S, info, apoyos, args=(round(hypot(dx, dy, dz), 1), r, [1, 1]), pos=a, giro=(0, round(degrees(atan2(dz, -dx)), 2), round(degrees(atan2(-dy, -dx)), 2)), sujeta="4 pernos en cada punta", **G)
 
 
 ACERO = "Tubo de acero con una cruceta en cada punta."
@@ -134,7 +134,9 @@ cardan("cardanTras", "Cardán trasero", (-5, 58, 0), (-101, 42.6, 0), 3.2, (ACER
 
 
 # ---------- Ejes rigidos ----------
-def eje(k, donde, dana, x, zc, dr, R, corona, relacion, largo, rt, frontal):
+def eje(v, k, donde, dana, x, zc, dr, R, corona, relacion, largo, rt, frontal):
+    """Eje rigido completo. v: el vehiculo al que se agrega."""
+    pieza, forma = v.pieza, v.forma
     S = f"Eje {donde} {dana}"
     base = (x, 40, 0)
     D = {"grupos": ("transmision", "chasis"), "mira": DEBAJO}
@@ -159,8 +161,8 @@ def eje(k, donde, dana, x, zc, dr, R, corona, relacion, largo, rt, frontal):
     forma(f"respiradero{k}", f"Respiradero del eje {donde}", [["y", "zinc", 0.6, 1.6], ["tubo", "hule", [[0, 0.6, 0], [0, 5, 0], [6 * dr, 14, 0], [10 * dr, 18, 2]], 0.4]], S, ("Manguera delgada con válvula.", "Deja salir la presión sin que entre agua al vadear ríos.", "Va sobre el tubo del eje."), [f"carcasaEje{k}"], pos=(x, 40 + rt + 0.6, 14), **D)
 
 
-eje("Del", "delantero", "Dana 30", 121.15, -23, -1, 12, 181, 3.21, 56, 3.2, True)
-eje("Tras", "trasero", "Dana 44", -121.15, 0, 1, 13.5, 216, 3.21, 66, 3.5, False)
+eje(_VEHICULO, "Del", "delantero", "Dana 30", 121.15, -23, -1, 12, 181, 3.21, 56, 3.2, True)
+eje(_VEHICULO, "Tras", "trasero", "Dana 44", -121.15, 0, 1, 13.5, 216, 3.21, 66, 3.5, False)
 S = "Eje delantero Dana 30"
 A = {"grupos": ("transmision", "chasis")}
 for suf, s, lado, z0, mira in (("Der", 1, "derecho", -19, DERECHA), ("Izq", -1, "izquierdo", -27, IZQUIERDA)):
