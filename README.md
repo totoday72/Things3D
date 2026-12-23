@@ -46,6 +46,12 @@ Modelos incluidos:
   y ruedas (275), la carrocería (190), el interior (117) o el sistema eléctrico y las luces (112).
   Son 1101 piezas distintas. *Abrir puertas* abre las dos puertas, el cofre, el portón y el vidrio
   trasero. Ver *Fuentes del Jeep*.
+- **Vehículos › Jeep Wrangler Rubicon de cuatro puertas (JK modificado)**: hecho a partir de fotos, con
+  parrilla agresiva, snorkel, estribos con escalones, techo negro y llantas para lodo. Un submenú para
+  armar todo el vehículo (780 piezas; el motor cuenta como una), el motor (402), la transmisión y los
+  ejes con bloqueo (161), la suspensión, dirección, frenos y ruedas (276), la carrocería (251), el
+  interior (130) o el sistema eléctrico y las luces (128). Son 1181 piezas distintas. *Abrir puertas*
+  abre las cuatro puertas, el cofre, el portón y el vidrio trasero. Ver *Fuentes de la Rubicon JK*.
 
 Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
@@ -53,7 +59,7 @@ cualquier momento, sin perder lo armado.
 
 El refrigerador también tiene sus acabados reales: acero inoxidable, blanco, negro y acero negro.
 El Santa Fe tiene sus ocho colores de fábrica de 2006, con interior gris o beige.
-El Jeep tiene diez colores de fábrica de 2016.
+El Jeep Sahara tiene diez colores de fábrica de 2016. La Rubicon JK tiene esos diez y el gris de las fotos.
 
 En todos los modelos, menos la casa, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
@@ -137,6 +143,22 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigera
 
 ![Colores del Jeep](docs/imagenes/colores-jeep.jpg)
 
+### Jeep Wrangler Rubicon JK de cuatro puertas
+
+| Vehículo completo | Con el snorkel a la vista | Por atrás |
+| --- | --- | --- |
+| ![Vehículo completo](docs/imagenes/rubicon-jk.jpg) | ![Lado derecho](docs/imagenes/rubicon-jk-derecha.jpg) | ![Por atrás](docs/imagenes/rubicon-jk-atras.jpg) |
+
+| Puertas abiertas | Interior | Sistema eléctrico |
+| --- | --- | --- |
+| ![Puertas abiertas](docs/imagenes/rubicon-jk-abierto.jpg) | ![Interior](docs/imagenes/rubicon-jk-interior.jpg) | ![Sistema eléctrico](docs/imagenes/rubicon-jk-electrico.jpg) |
+
+| Transmisión y ejes | Suspensión, frenos y ruedas | Por debajo |
+| --- | --- | --- |
+| ![Transmisión y ejes](docs/imagenes/rubicon-jk-transmision.jpg) | ![Chasis](docs/imagenes/rubicon-jk-chasis.jpg) | ![Por debajo](docs/imagenes/rubicon-jk-debajo.jpg) |
+
+![Colores de la Rubicon JK](docs/imagenes/colores-rubicon-jk.jpg)
+
 ### Bombilla LED
 
 | Encendida | Controlador | Placa de LEDs | Un LED por dentro |
@@ -178,7 +200,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
 Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`,
-`modelos/refri/`, `modelos/santafe/` y `modelos/jeep/`. Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
+`modelos/refri/`, `modelos/santafe/`, `modelos/jeep/` y `modelos/rubicon_jk/` (parte de las piezas del otro Jeep y cambia las que son distintas). Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
 cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
 `puertasCerradas` empiezan cerradas.
 
@@ -272,6 +294,18 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Aproximado: la forma y el lugar exactos de cada pieza. No se trabajó sobre planos ni se pudo comparar
   con fotos reales. Se eligieron la versión de dos puertas, la caja manual y el techo rígido del color
   de la carrocería.
+
+## Fuentes de la Rubicon JK
+
+- Forma, accesorios y color: tres fotos de una unidad modificada. La placa es inventada y no se
+  reprodujo el golpe de la defensa.
+- Medidas y mecánica: fichas de la Unlimited Rubicon 2016 de
+  [Quadratec](https://www.quadratec.com/c/reference/2016-jeep-wrangler-jk-specs) y
+  [Edmunds](https://www.edmunds.com/jeep/wrangler/2016/suv/st-200747775/features-specs): 2.95 m entre
+  ejes, ejes Dana 44 con bloqueo eléctrico y barra estabilizadora delantera que se desconecta.
+- Supuesto, porque no se ve en las fotos: motor V6 de 3.6 litros, caja manual y relación 4.10.
+- Aproximado: medida de las llantas y los rines (33x12.50 R20), y la forma y el lugar exactos de cada
+  pieza. No se trabajó sobre planos.
 
 ## Fuentes de la bombilla
 

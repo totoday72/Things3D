@@ -8,7 +8,7 @@ import { J, Moto, par, lados, redonda, curva, suave, EJE, CINTURA, ancho, costad
 const TAU = Math.PI * 2, C = J.pintura, I = J.imprimado;
 const tira = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const mezcla = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const huecoDe = (pts, r = 1) => new THREE.Path(contorno(pts, r).getPoints(10).reverse());
+export const huecoDe = (pts, r = 1) => new THREE.Path(contorno(pts, r).getPoints(10).reverse());
 const fina = (pts, n = 60) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, 'centripetal').getPoints(n).map((v) => v.toArray());
 const franja = (d, m, pts, g, h) => d.piel(m, pts.map(([x, y, z]) => [[x, y - h / 2, z - g], [x, y - h / 2, z], [x, y + h / 2, z], [x, y + h / 2, z - g]])); // moldura sobre el costado
 
@@ -41,7 +41,7 @@ export const jpCostadoCabina = par(() => { // pilar delantero bajo, al frente de
 export const jpZocalo = par(() => { // estribo de la tina
   const d = new Moto(); d.lamina(C, contorno([[52, 49], [52, 56.4], [-46, 56.4], [-46, 49]], 1), (x, y) => [x, y, ancho(x, y) - 0.4], { canto: 8, paso: 8 }); return d.suave(I, [98, 8, 6], [3, 54, 69], 1); });
 // Contorno del hueco de la rueda trasera y su aleta: [x, y] del borde superior.
-const PASO_T = [[-68, 57], [-72, 66], [-90, 92.4], [-96, 94.6], [-146, 94.6], [-153, 92.6], [-168, 78], [-172, 63]];
+export const PASO_T = [[-68, 57], [-72, 66], [-90, 92.4], [-96, 94.6], [-146, 94.6], [-153, 92.6], [-168, 78], [-172, 63]];
 export const jpCostado = par((izq) => { // panel trasero, con la esquina
   const d = new Moto(), z = 62, f = contorno([[47.6, 117.6], [47.8, 78], [44.8, 65.4], [39.4, 57], ...PASO_T.map(([x, y]) => [-x, y]), [qAtras(z, 63), 63], [qAtras(z, 90), 90], [qAtras(z, 117.6), 117.6]], 1);
   if (izq) f.holes.push(huecoDe(tira(23, (t) => { const [a, b] = polar(7.6, t * TAU); return [160 + a, 106 + b]; }).slice(0, -1), 0.1));
@@ -79,7 +79,7 @@ export function jpInsertoParrilla() { const d = new Moto(); for (const z of RANU
     const f = contorno(ranura(z, 0.3), 2.8); f.holes.push(huecoDe(ranura(z, -0.7), 2)); const g = (q, y) => { const p = parrilla(q, y); p[0] -= 3; return p; };
     d.lamina(J.negroBrillante, f, g, { canto: 0.8, paso: 4 }); for (let i = 0; i < 9; i++) { const p = g(z, 79.4 + i * 2.7); d.caja(J.negroMate, [0.5, 0.45, 5.4], [p[0] - 0.8, p[1], z]); } for (const k of [-1.4, 0, 1.4]) d.caja(J.negroMate, [0.5, 24.4, 0.4], [parrilla(z, 90)[0] - 4, 90.4, z + k]); } return d; }
 const letrero = (clave, t, w, h, tam, color = '#e4e7e9') => impreso(clave, 256, Math.round(256 * h / w), (c, W, H) => { texto(c, t, 128, 128 * h / w, tam, color, { peso: 900, alinear: 'center' }); }, { transparent: true });
-const letras = (clave, t, tam, color, w, h) => { const m = letrero(clave, t, w, h, tam, color); m.side = THREE.DoubleSide; return m; };
+export const letras = (clave, t, tam, color, w, h) => { const m = letrero(clave, t, w, h, tam, color); m.side = THREE.DoubleSide; return m; };
 export function jpEmblema(t, w, h, giro = [0, 0, 0], fondo) { // letras en relieve
   const d = new Moto(); return d.en([0, 0, 0], giro, (q) => { if (fondo) q.extr(J.negroBrillante, rect(w * 1.04, h * 1.1, Math.min(w, h) * 0.2), -0.05, 0.12, 0.05); q.geo(letras(`jeep-${t}`, t, t.length < 5 ? 88 : 200 / t.length * 1.36, '#e6e9eb', w, h), new THREE.PlaneGeometry(w, h), [0, 0, fondo ? 0.14 : 0.06]); }); }
 export function jpInsignia4x4() { const d = redonda(); d.cil(J.plata, 2.5, 0.3, [0, 0, 0.15], 'z', 40).cil(J.negroBrillante, 2.2, 0.1, [0, 0, 0.32], 'z', 40).geo(letras('jeep-tr', 'TRAIL', 62, '#e6e9eb', 3.4, 1.4), new THREE.PlaneGeometry(3.4, 1.4), [0, 0.5, 0.39]).geo(letras('jeep-tr2', 'RATED', 62, '#e6e9eb', 3.4, 1.4), new THREE.PlaneGeometry(3.4, 1.4), [0, -0.6, 0.39]); return d; }
@@ -98,11 +98,12 @@ export const jpGuardabarros = par(() => { // chapa exterior junto al cofre y det
   d.entre(C, borde(83, 152, (x) => [x, yt(x), cofreW(x) + 0.7]), borde(83, 152, (x) => [x, yt(x) - 0.6, Math.max(ancho(x, 98), 75)]), 0);
   return d.lamina(C, contorno([[66.4, 50], [66.4, 99.6], [98, 99], [95, 97], [73, 66], [70, 50]], 1), costado, { canto: 2, paso: 4, dentro: [90, 80, 0] }); });
 // Aleta: techo sobre la rueda con labio. camino: [x, y] del borde; z0: donde nace en la carroceria.
-const aleta = (camino, z0, m, d, ini = 93.4) => { const p = fina(camino.map(([x, y]) => [x, y, 0]), 70), c = [camino[0][0] > 0 ? EJE.del : EJE.tras, 58];
+// alto: cuanto baja el labio en cada punto del recorrido, de 0 a 1.
+export const aleta = (camino, z0, m, d, ini = 93.4, alto = () => 5.8) => { const p = fina(camino.map(([x, y]) => [x, y, 0]), 70), c = [camino[0][0] > 0 ? EJE.del : EJE.tras, 58];
   return d.piel(m, p.map(([x, y], i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; if (nx * (x - c[0]) + ny * (y - c[1]) < 0) { nx = -nx; ny = -ny; }
-    const z = z0(x, y), W = ini - 2.4 * suave(Math.abs(i / p.length - 0.5) * 6 - 2), s = [[z, 0.4], [z + (W - z) * 0.5, 0.5], [W - 2.4, 0], [W - 0.7, -0.8], [W, -2.4], [W, -5.8], [W - 1.4, -6], [W - 1.7, -2.6], [W - 3, -1.6], [z, -1.2]];
+    const z = z0(x, y), W = ini - 2.4 * suave(Math.abs(i / p.length - 0.5) * 6 - 2), cae = alto(i / p.length), s = [[z, 0.4], [z + (W - z) * 0.5, 0.5], [W - 2.4, 0], [W - 0.7, -0.8], [W, -2.4], [W, -cae], [W - 1.4, -cae - 0.2], [W - 1.7, -2.6], [W - 3, -1.6], [z, -1.2]];
     return s.map(([w, h]) => [x + nx * h, y + ny * h, w]); })); };
-const PASO_D = [[174, 79], [172.4, 83], [165.6, 92], [160, 96.6], [151, 99.6], [104, 100.4], [97, 98.6], [92, 93.6], [73, 66], [70, 58]];
+export const PASO_D = [[174, 79], [172.4, 83], [165.6, 92], [160, 96.6], [151, 99.6], [104, 100.4], [97, 98.6], [92, 93.6], [73, 66], [70, 58]];
 export const jpAletaDel = par(() => aleta(PASO_D, (x, y) => (x > 98 ? cofreW(x) + 1 : ancho(x, y) - 0.4), C, new Moto()));
 export const jpAletaTras = par(() => aleta(PASO_T.map(([x, y], i) => [x + (i < 4 ? 1 : -1) * 0.6, y + 0.8]), (x, y) => ancho(x, y) - 0.4, C, new Moto()));
 export const jpGuardapolvo = par((tras) => { // plastico negro sobre la llanta
@@ -166,7 +167,7 @@ export function jpSoporteRepuesto() { const d = new Moto(), x = atrasX(100), h =
   return d.tubo(h, [[x - 3, 114, 0], [-196, 128, 0], [-199, 146, 0], [-199, 152, 0]], 1.5, 40, 14); }
 
 // ---------- Defensas y estribos ----------
-const PLANTA = curva([[0, 189.4], [44, 188.4], [62, 186], [76, 181], [88, 173]]);
+export const PLANTA = curva([[0, 189.4], [44, 188.4], [62, 186], [76, 181], [88, 173]]);
 export function jpDefensa(parte) { // 0: cubierta; 1: aplique; 2: refuerzo de acero; 3: faldon
   const d = new Moto(), T = J.textura; if (parte === 2) { d.piel(J.chasis, tira(20, (t) => { const z = -66 + 132 * t, x = PLANTA(Math.abs(z)) - 5; return [[x - 4, 51, z], [x, 51, z], [x, 62, z], [x - 4, 62, z]]; })); lados((s) => d.suave(J.chasis, [4, 14, 10], [183, 57, s * 38], 0.6)); return d; }
   if (parte === 3) return d.piel(T, tira(24, (t) => { const z = -70 + 140 * t, x = PLANTA(Math.abs(z)) - 5; return [[x - 1, 46, z], [x, 46, z], [x - 3, 36 + 3 * (z / 70) ** 4, z], [x - 4, 36 + 3 * (z / 70) ** 4, z]]; }));

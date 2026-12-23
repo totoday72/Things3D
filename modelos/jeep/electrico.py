@@ -91,7 +91,7 @@ def arnes(clave, nombre, puntos, ramales, uso, donde, apoyos, **o):
 arnes("arnesFrente", "Cableado del frente", [[142, 88, 52], [158, 80, 55], [167, 74, 50], [170, 68, 30], [170, 68, -30], [167, 74, -50], [158, 82, -55], [126, 82, -52]],
       [[[167, 74, 50], [166, 84, 47], [163, 91, 45]], [[167, 74, -50], [166, 84, -47], [163, 91, -45]], [[170, 68, 30], [178, 58, 42], [181, 56, 46]], [[170, 68, -30], [178, 58, -42], [181, 56, -46]], [[170, 68, 30], [168, 64, 46]], [[170, 68, -30], [168, 64, -46]]],
       "Alimenta faros, bocinas, sensores y luces antiniebla.", "Va del módulo de potencia a los dos faros.", ["moduloPotencia", "soporteRadiador"], mira=ARRIBA)
-arnes("arnesMotor", "Cableado del motor", [[86, 101, 18], [90, 104, 8], [86, 106, -10], [88, 104, -20]],
+arnes("arnesDelMotor", "Cableado del motor", [[86, 101, 18], [90, 104, 8], [86, 106, -10], [88, 104, -20]],
       [[[90, 104, 8], [96, 102, 15], [100, 100, 18]], [[88, 104, -20], [98, 101, -20]], [[86, 101, 18], [90, 78, 24], [94, 68, 20]]],
       "Une la computadora con los inyectores, bobinas y sensores del motor.", "Va por detrás del motor.", ["ecu"], mira=ARRIBA)
 arnes("arnesTablero", "Cableado del tablero", [[72, 92, -60], [62, 106, -50], [58, 107, -30], [57, 106, 0], [58, 107, 30], [66, 104, 58]],
