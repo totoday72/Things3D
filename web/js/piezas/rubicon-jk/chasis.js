@@ -37,7 +37,7 @@ export function rkRin() { // profundo, negro, con diez aspas maquinadas en espir
   d.extr(M, cubo, 0, 3.4, 0.4, 40); return d.cil(R.negroMate, 0.5, 3.4, [RA - 4.6, 0, z(9)], 'z', 12); }
 export const rkTapaRin = () => { // taza alta con cara dorada
   const d = redonda(); d.torno(R.rinNegro, [[5, 0.6], [5, 6], [4.6, 9.6], [3.9, 10.4], [3.5, 10.4]], [0, 0, 0], 'z', 40).cil(R.dorado, 3.6, 0.4, [0, 0, 10.3], 'z', 40); for (let i = 0; i < 5; i++) d.en([0, 0, 0], [0, 0, i * 72 + 18], (q) => q.suave(R.rinNegro, [2.4, 1.6, 6], [5, 0, 5], 0.4));
-  return d.suave(R.rojo, [4.6, 1, 0.16], [0, 0, 10.56], 0.05).suave(R.rojo, [1.1, 3.6, 0.16], [0, 0, 10.56], 0.05); };
+  return d.suave(R.rojo, [1.3, 4.8, 0.16], [0, 0, 10.56], 0.3); };
 const PERFIL = [[-0.38, 0.02], [-0.44, 0.1], [-0.5, 0.4], [-0.505, 0.6], [-0.49, 0.8], [-0.455, 0.9], [-0.34, 0.92], [0, 0.93], [0.34, 0.92], [0.455, 0.9], [0.49, 0.8], [0.505, 0.6], [0.5, 0.4], [0.44, 0.1], [0.38, 0.02]];
 const costadoZ = (ra, h, w, zc) => (r) => { const v = (r - ra) / h, l = PERFIL.filter(([u]) => u > 0.35).map(([u, k]) => [k, u]).sort((a, b) => a[0] - b[0]); let i = 0; while (i < l.length - 2 && v > l[i + 1][0]) i++; const t = Math.min(1, Math.max(0, (v - l[i][0]) / (l[i + 1][0] - l[i][0]))); return zc + w * (l[i][1] + (l[i + 1][1] - l[i][1]) * t); };
 export function rkLlanta() { // para lodo: tacos grandes y separados que bajan por el costado
