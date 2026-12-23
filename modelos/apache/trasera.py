@@ -14,7 +14,7 @@ def eje(z):
 
 S = "Rueda trasera"
 pieza("rinTras", "Rin trasero de aluminio (17 pulgadas)", "aRin", S, ("Rueda negra de aluminio con brazos delgados y un filete de color.", "Sostiene la llanta y recibe la fuerza del motor.", "Gira sobre el eje, entre los brazos del brazo oscilante."), ["brazo", "ejeBrazo"], T, (False,), pos=RUEDA)
-pieza("valvulaTras", "Válvula de la llanta trasera", "hValvula", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinTras"], T, (20.1,), pos=RUEDA, giro=(0, 0, 126))
+pieza("valvulaTras", "Válvula de la llanta trasera", "hValvulaLlanta", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinTras"], T, (20.1,), pos=RUEDA, giro=(0, 0, 126))
 pieza("llantaTras", "Llanta trasera 130/70-17 sin neumático", "hLlanta", S, ("Cubierta ancha de hule. No usa neumático: el aire queda entre la llanta y el rin.", "Empuja la moto contra el camino y soporta la mayor carga.", "Se monta en el rin."), ["rinTras", "valvulaTras"], T, (30.7, 13, 21.6), pos=RUEDA)
 pieza("rodTras1", "Rodamiento derecho del rin (15×42×13)", "rodamiento", S, ("Rodamiento de bolas.", "Deja girar la rueda casi sin fricción.", "Entra a presión en la maza."), ["rinTras"], T, (2.1, 0.76, 1.3), pos=eje(5.9))
 pieza("rodTras2", "Rodamiento izquierdo del rin (15×35×11)", "rodamiento", S, ("Rodamiento de bolas.", "Deja girar la rueda casi sin fricción.", "Entra a presión en la maza."), ["rinTras"], T, (1.75, 0.76, 1.1), pos=eje(-1.9))
