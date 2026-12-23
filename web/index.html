@@ -55,6 +55,23 @@
   </dl>
 </aside>
 
+<details id="capas" hidden>
+  <summary>Capas y corte</summary>
+  <div id="capas-lista"></div>
+  <div id="corte">
+    <label><input id="corte-activo" type="checkbox"> Cortar el modelo</label>
+    <label>Dirección
+      <select id="corte-eje" disabled>
+        <option value="x">De lado a lado</option>
+        <option value="z">De frente a atrás</option>
+        <option value="y">De arriba a abajo</option>
+      </select>
+    </label>
+    <input id="corte-lugar" type="range" min="0" max="100" step="0.5" value="50" disabled aria-label="Lugar del corte">
+    <label><input id="corte-lado" type="checkbox" disabled> Ver el otro lado</label>
+  </div>
+</details>
+
 <section id="ficha" aria-live="polite" hidden>
   <h2 id="ficha-nombre"></h2>
   <h3>Qué es</h3>
@@ -69,6 +86,7 @@
   </div>
   <button id="ficha-cerca">Ver de cerca</button>
   <button id="ficha-abrir">Abrir y armar el case</button>
+  <button id="ficha-detalle" hidden></button>
 </section>
 </div>
 

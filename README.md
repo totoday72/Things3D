@@ -59,6 +59,16 @@ Modelos incluidos:
   el sistema eléctrico y las luces (132). Son 1157 piezas distintas. *Abrir puertas* abre las cuatro
   puertas, el cofre, el portón y el vidrio trasero. Ver *Fuentes del Jeep 2026*.
 
+- **Cuerpo humano › Hombre** y **Mujer**: el cuerpo completo (1112 y 1120 piezas) y un submenú para verlo por partes:
+  esqueleto (265), huesos con ligamentos y discos (466), músculos (384), corazón (50), cerebro (242), médula espinal (38),
+  ojo (50), oído (17), pulmones (49), aparato digestivo (41), hígado por segmentos (11), riñones y vías urinarias (34),
+  sistema reproductor (22 y 23), glándulas (22), arterias y venas (217), nervios (122), sistema linfático (78) y piel, uñas
+  y pelo (43). La mujer tiene además la glándula mamaria (19). Son 1923 piezas distintas entre los dos, cada una con su
+  medida. En el cuerpo completo un órgano cuenta como una pieza: al seleccionarlo, un botón lo abre por partes.
+- **Cuerpo humano › Lo que no se ve a simple vista**: nueve modelos ampliados, con 129 piezas: la piel por capas, un
+  diente, un hueso largo, una nefrona, los alvéolos, una vellosidad del intestino, una neurona, el ovario y el testículo.
+  Ver *Fuentes del cuerpo humano*.
+
 Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
 cualquier momento, sin perder lo armado.
@@ -67,6 +77,8 @@ El refrigerador también tiene sus acabados reales: acero inoxidable, blanco, ne
 El Santa Fe tiene sus ocho colores de fábrica de 2006, con interior gris o beige.
 El Jeep Sahara tiene diez colores de fábrica de 2016. La Rubicon JK tiene esos diez y el gris de las fotos.
 La Rubicon 2026 tiene los diez de su guía de pedidos, siempre con techo y aletas negros.
+
+El cuerpo humano tiene seis tonos: cinco de piel y uno gris, de maniquí.
 
 En todos los modelos, menos la casa, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
@@ -79,6 +91,9 @@ El panel **Armar por pasos** funciona en todos los modelos. *Desde cero* desarma
 *Automático* coloca las piezas una por una en orden de armado (y se puede pausar), y
 *Paso anterior* y *Siguiente paso* avanzan de una en una. Se puede elegir la velocidad y
 si la vista se acerca a cada pieza (en *Rápida* queda fija).
+
+El panel **Capas y corte** aparece en el cuerpo humano. Cada capa (piel, músculos, nervios, venas, arterias, órganos y
+huesos) se puede ver, dejar transparente u ocultar, y *Cortar el modelo* lo parte por donde quieras para ver el interior.
 
 El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
 
@@ -182,6 +197,30 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigera
 
 ![Colores de la Rubicon 2026](docs/imagenes/colores-rubicon-2026.jpg)
 
+### Cuerpo humano
+
+| Hombre | Mujer | Con piel y músculos transparentes |
+| --- | --- | --- |
+| ![Hombre](docs/imagenes/cuerpo-hombre.jpg) | ![Mujer](docs/imagenes/cuerpo-mujer.jpg) | ![Capas transparentes](docs/imagenes/cuerpo-capas.jpg) |
+
+| Esqueleto | Músculos | Arterias y venas |
+| --- | --- | --- |
+| ![Esqueleto](docs/imagenes/cuerpo-esqueleto.jpg) | ![Músculos](docs/imagenes/cuerpo-musculos.jpg) | ![Arterias y venas](docs/imagenes/cuerpo-vasos.jpg) |
+
+| Corazón cortado | Cerebro cortado | Ojo cortado |
+| --- | --- | --- |
+| ![Corazón](docs/imagenes/cuerpo-corazon.jpg) | ![Cerebro](docs/imagenes/cuerpo-cerebro.jpg) | ![Ojo](docs/imagenes/cuerpo-ojo.jpg) |
+
+| Oído | Aparato digestivo | Útero, ovarios y vejiga |
+| --- | --- | --- |
+| ![Oído](docs/imagenes/cuerpo-oido.jpg) | ![Aparato digestivo](docs/imagenes/cuerpo-digestivo.jpg) | ![Sistema reproductor](docs/imagenes/cuerpo-reproductor.jpg) |
+
+| Piel por capas | Diente por dentro | Nefrona |
+| --- | --- | --- |
+| ![Piel por capas](docs/imagenes/cuerpo-micro-piel.jpg) | ![Diente](docs/imagenes/cuerpo-micro-diente.jpg) | ![Nefrona](docs/imagenes/cuerpo-micro-nefrona.jpg) |
+
+![Tonos de piel](docs/imagenes/colores-cuerpo.jpg)
+
 ### Bombilla LED
 
 | Encendida | Controlador | Placa de LEDs | Un LED por dentro |
@@ -237,6 +276,7 @@ El menú se actualiza solo al reiniciar el programa.
 
 - `app.py`: servidor web (Flask y Waitress).
 - `modelos/`: definición de los modelos y sus categorías.
+- `herramientas/cuerpo/`: con qué se hicieron las mallas del cuerpo humano; no hace falta para usar el programa.
 - `web/`: interfaz; el dibujo usa Three.js y la física Rapier, ambos incluidos en `web/lib/`.
 
 Para darle colores a una moto, agrega un `colores.py` como el de `modelos/crux/` y pasa su lista
@@ -342,6 +382,26 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Se eligieron las cuatro puertas, el motor V6 con caja automática y el techo rígido negro.
 - Aproximado: la forma y el lugar exactos de cada pieza. No se trabajó sobre planos ni se pudo comparar
   con fotos reales.
+
+## Fuentes del cuerpo humano
+
+Las mallas salen de atlas anatómicos abiertos: [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) y
+[BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html), © The Database Center for Life Science,
+[Human Reference Atlas](https://humanatlas.io/3d-reference-library), [Brain for Blender](https://brainder.org/research/brain-for-blender/),
+[OpenEar](https://doi.org/10.5281/zenodo.4362584) y [MakeHuman](https://github.com/makehumancommunity/makehuman), leídos de
+[Svitylo 3D Anatomy Atlas](https://github.com/authorOd/3d-anatomy-atlas), [open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) y Dagno.
+Las mallas de `web/datos/cuerpo/` se comparten con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/);
+los créditos completos y los cambios están en [LICENCIA.md](web/datos/cuerpo/LICENCIA.md).
+
+Es un modelo para aprender, no para diagnosticar, y ningún profesional de la salud lo ha revisado. Lo que conviene saber:
+
+- El atlas original es de un hombre. En la mujer, la piel, el útero, los ovarios, las trompas, la vagina y la mama son
+  propios; los huesos, los músculos y los demás órganos se adaptaron de los del hombre a su tamaño y forma.
+- El exterior es neutro, como un maniquí de medicina. Los órganos reproductores externos del hombre se ven solo en
+  *Sistema reproductor*.
+- No están las muelas del juicio. Los vasos, nervios y ganglios más pequeños van unidos a la rama de la que salen.
+- Lo que el atlas no separa, como las capas del ojo o el sistema eléctrico del corazón, se dibujó para este programa; la
+  ficha de esas piezas lo dice. Los modelos ampliados son dibujos sin escala real.
 
 ## Fuentes de la bombilla
 
