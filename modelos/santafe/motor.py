@@ -216,7 +216,7 @@ for suf, texto, marco, dele in BANCADAS:
 armada("multipleBajo", "Múltiple de admisión inferior", "sfMultipleBajo", S, ("Seis conductos de aluminio.", "Lleva el aire a cada cilindro.", "Va en el valle de la V."), ["juntaAdmDel", "juntaAdmTras"], sujeta="8 tuercas y pernos", tapa=["sensorDetonacion", "juntaAdmDel", "juntaAdmTras"])
 for n, marco, z, *_ in CILINDROS:
     armada(f"inyector{n}", f"Inyector {n}", "sfInyector", S, ("Válvula eléctrica muy fina con dos anillos O.", "Rocía la gasolina en la admisión.", f"Apunta al cilindro {n}."), ["multipleBajo"], args=(n % 2 == 0,), pos=(0, 0, z), cantidad=6)
-armada("rielInyectores", "Riel de inyectores", "sfRiel", S, ("Tubo de aluminio.", "Reparte la gasolina a los seis inyectores.", "Va a los dos lados del múltiple."), [f"inyector{n}" for n in range(1, 7)], sujeta="4 pernos")
+armada("rielInyectores", "Riel de inyectores", "sfRielInyectores", S, ("Tubo de aluminio.", "Reparte la gasolina a los seis inyectores.", "Va a los dos lados del múltiple."), [f"inyector{n}" for n in range(1, 7)], sujeta="4 pernos")
 simple("juntaPlenum", "Junta de la cámara de admisión", [["placa", "junta", [[-9.3, -16.5], [9.3, -16.5], [9.3, 16.5], [-9.3, 16.5]], 37.22, 37.38, 1.4, [[s * 5, z, 2.2] for s, b in ((1, -CORRE), (-1, CORRE)) for z in (PASO + b, b, -PASO + b)], 0]], S,
        ("Lámina con seis huecos.", "Sella la unión de las dos partes del múltiple.", "Va sobre el múltiple inferior."), ["multipleBajo"])
 armada("plenum", "Cámara de admisión", "sfPlenum", S, ("Cámara de aluminio con conductos largos y geometría variable.", "Almacena aire y ajusta su recorrido según las vueltas del motor.", "Va arriba del motor."),

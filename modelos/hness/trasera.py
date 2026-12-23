@@ -14,7 +14,7 @@ pieza("rinTras", "Rin trasero de aluminio (18 × 3.50)", "hRin", S,
       ("Rueda negra de aluminio fundido de 14 brazos.", "Sostiene la llanta y recibe la fuerza del motor.", "Gira sobre el eje, entre los brazos del basculante."), ["basculante", "pivote"], T, (False,), pos=RUEDA)
 pieza("llantaTras", "Llanta trasera 130/70-18 sin cámara", "hLlanta", S,
       ("Cubierta ancha de hule. No usa cámara: el aire queda entre la llanta y el rin.", "Empuja la moto contra el camino y soporta la mayor carga.", "Se monta en el rin."), ["rinTras", "valvulaTras"], T, (32, 13, 22.85), pos=RUEDA)
-pieza("valvulaTras", "Válvula trasera", "hValvula", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinTras"], T, (21.4,), pos=RUEDA, giro=(0, 0, 77))
+pieza("valvulaTras", "Válvula trasera", "hValvulaLlanta", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinTras"], T, (21.4,), pos=RUEDA, giro=(0, 0, 77))
 pieza("rodTras1", "Rodamiento trasero derecho (6303)", "rodamiento", S, ("Rodamiento de bolas de 17×47×14 mm.", "Deja girar la rueda casi sin fricción.", "Entra a presión en la maza."), ["rinTras"], T, (2.35, 0.86, 1.4), pos=eje(5.8), tipo="rodTras", cantidad=2)
 pieza("rodTras2", "Rodamiento trasero izquierdo (6303)", "rodamiento", S, ("Rodamiento de bolas de 17×47×14 mm.", "Deja girar la rueda casi sin fricción.", "Entra a presión en la maza."), ["rinTras"], T, (2.35, 0.86, 1.4), pos=eje(-1.8), tipo="rodTras", cantidad=2)
 pieza("collarDist", "Separador de rodamientos", "hAnillo", S, ("Tubo de acero.", "Mantiene la distancia entre los dos rodamientos.", "Va dentro de la maza."), ["rodTras1"], T, ("acero", 1.2, 0.86, 6.2), pos=eje(-0.4))
