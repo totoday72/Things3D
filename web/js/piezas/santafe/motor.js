@@ -165,7 +165,7 @@ const enMotor = (del, x, y) => aBloque(del)([x, y]);
 const LEVA = (del) => enMotor(del, 3.75 * adm(del), LEVA_Y);
 export const POLEAS = { ciguenal: [0, 0, 2.6], bomba: [0, 12.4, 3.4], tensor: [-7.2, 9, 2.9], loca: [7.6, 8.2, 2.9] };
 export function sfPoleaLeva(del) { const d = new Moto(), [x, y] = LEVA(del); d.en([x, y, 0], [0, 0, 0], (q) => { q.engrane(F.hierro, 48, 5.2, 20.2, 22.8, [0, 0], 1.25, { alto: 0.3, aligerado: 5 }).buje(F.hierro, 5.6, 1.3, 20, 20.25).perno([0, 0, 22.8], '+z', 1); }); return d; }
-const lazo = (c) => { // recorrido de la correa: tangentes entre poleas; s = -1 si toca por el lomo
+export const lazo = (c) => { // recorrido de la correa: tangentes entre poleas; s = -1 si toca por el lomo
   const n = c.length, pts = [], arcos = [];
   for (let i = 0; i < n; i++) {
     const a = c[i], b = c[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], D = Math.hypot(dx, dy), base = Math.atan2(dy, dx);
@@ -179,7 +179,7 @@ const lazo = (c) => { // recorrido de la correa: tangentes entre poleas; s = -1 
   }
   return pts;
 };
-const cinta = (d, m, pts, z0, z1, g) => { // banda cerrada con espesor
+export const cinta = (d, m, pts, z0, z1, g) => { // banda cerrada con espesor
   const n = pts.length, nor = pts.map((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; });
   const fila = (k, z) => pts.map((p, i) => [p[0] + nor[i][0] * k, p[1] + nor[i][1] * k, z]);
   return d.piel(m, [fila(0, z0), fila(g, z0), fila(g, z1), fila(0, z1), fila(0, z0)], { tapas: false });
