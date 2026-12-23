@@ -10,11 +10,14 @@ import re
 import sys
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [AQUI, os.path.join(AQUI, "..", "..")]
 import extras  # noqa: E402
+import huesos_mujer  # noqa: E402
 import piel  # noqa: E402
 from formas import compactar, dividir, soldar, tubo, unir  # noqa: E402
 from modelos.cuerpo.fichas import GRUPOS, leer  # noqa: E402
@@ -77,7 +80,7 @@ def enderezar(P):
     return out
 
 
-PUNTOS_MUJER = enderezar(PUNTOS_MUJER)
+PUNTOS_MUJER = huesos_mujer.enteros(META, PUNTOS, enderezar(PUNTOS_MUJER))
 
 
 class Atlas:
@@ -289,6 +292,8 @@ def hacer(sexo):
         if (p["grupo"] in DEBAJO and p["seccion"] != "Dientes" and (mujer or p["grupo"] != "huesos")) or c.startswith("parotid"):
             # en el atlas las manos cuelgan lejos de la cadera, asi que ahi se decide de que parte es cada pieza
             parte = original.parte(np.vstack([varon(f)[0] for f in origen[c]])) if c in origen else superficie.parte(P)
+            if mujer and P[:, 1].max() > {"brazo": 1.1}.get(parte, 0.85):
+                parte = "todo"          # cerca del hombro y de la cadera no hay que elegir: el hueso ya esta en su sitio
             P, I, nuevos = superficie.asomados(superficie.debajo(P, parte), I)
             piezas[c] = P, I = soldar(*compactar(P, I), 2e-6)
             if len(nuevos):
@@ -300,8 +305,25 @@ def hacer(sexo):
             if ceja:
                 P0, I0 = dividir(*dividir(P0, I0))
             P = a_mujer(P0) * espejo + ([0, 0.009, 0.012] if ceja else 0)      # sobre el arco, no en el parpado
+            if c.startswith("unas_pie"):
+                P = unas_en_dedos(P, I0)
             piezas[c] = soldar(piel.encima(P, superficie, original, P0, 0.0014 if ceja else 0.0006), I0[:, ::espejo[0]], 2e-6)
     guardar(sexo, piezas, lista)
+
+
+# punta de cada dedo del pie en la piel de la mujer: x, z
+PUNTAS = [(0.109, 0.1475), (0.130, 0.1465), (0.143, 0.1385), (0.158, 0.1269), (0.170, 0.109)]
+
+
+def unas_en_dedos(P, I):
+    """Centra cada una del pie en la punta de su dedo."""
+    grupo = connected_components(coo_matrix((np.ones(2 * len(I)), (np.r_[I[:, 0], I[:, 1]], np.r_[I[:, 1], I[:, 2]])), (len(P),) * 2), False)[1]
+    lado, P = np.sign(P[:, 0].mean()), P.copy()
+    unas = sorted((np.flatnonzero(grupo == g) for g in np.unique(grupo)), key=lambda k: abs(P[k, 0].mean()))
+    for k, (x, z) in zip(unas, PUNTAS):
+        a, b = P[k].min(0), P[k].max(0)
+        P[k] = (P[k] - (a + b) / 2) * 0.85 + [lado * x, (a[1] + b[1]) / 2, z - 0.002 - (b[2] - a[2]) * 0.425]
+    return P
 
 
 DEBAJO = ("huesos", "uniones", "musculos", "arterias", "venas", "nervios", "ganglios")
