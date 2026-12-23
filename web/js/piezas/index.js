@@ -35,6 +35,11 @@ import * as jpChasis from './jeep/chasis.js';
 import * as jpCarroceria from './jeep/carroceria.js';
 import * as jpInterior from './jeep/interior.js';
 import { MARCOS_JEEP } from './jeep/medidas.js';
+import * as jlForma from './jl/forma.js';
+import * as jlCarroceria from './jl/carroceria.js';
+import * as jlMecanica from './jl/mecanica.js';
+import * as jlInterior from './jl/interior.js';
+import { MARCOS_JL } from './jl/medidas.js';
 import { MARCOS_SANTAFE } from './santafe/medidas.js';
 import { MARCOS_REFRI } from './refri/medidas.js';
 import { MARCOS_APACHE } from './apache/medidas.js';
@@ -51,7 +56,9 @@ Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
 Object.assign(MOTO, sfForma, sfCarroceria, sfMotor, sfChasis, sfInterior);
 // Las del Jeep empiezan con jp; usa ademas algunas piezas mecanicas sf.
 Object.assign(MOTO, jpForma, jpMotor, jpTransmision, jpChasis, jpCarroceria, jpInterior);
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_JEEP };
+// Las del Rubicon 2026 empiezan con jl; las que no cambiaron siguen siendo jp y sf.
+Object.assign(MOTO, jlForma, jlCarroceria, jlMecanica, jlInterior);
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_JEEP, ...MARCOS_JL };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);
