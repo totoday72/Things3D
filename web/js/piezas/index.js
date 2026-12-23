@@ -28,6 +28,13 @@ import * as sfCarroceria from './santafe/carroceria.js';
 import * as sfMotor from './santafe/motor.js';
 import * as sfChasis from './santafe/chasis.js';
 import * as sfInterior from './santafe/interior.js';
+import * as jpForma from './jeep/forma.js';
+import * as jpMotor from './jeep/motor.js';
+import * as jpTransmision from './jeep/transmision.js';
+import * as jpChasis from './jeep/chasis.js';
+import * as jpCarroceria from './jeep/carroceria.js';
+import * as jpInterior from './jeep/interior.js';
+import { MARCOS_JEEP } from './jeep/medidas.js';
 import { MARCOS_SANTAFE } from './santafe/medidas.js';
 import { MARCOS_REFRI } from './refri/medidas.js';
 import { MARCOS_APACHE } from './apache/medidas.js';
@@ -42,7 +49,9 @@ const MOTO = { ...motor, ...ruedas, ...chasis, ...frente, ...electrico, ...hness
 Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
 // Las del Santa Fe empiezan con sf.
 Object.assign(MOTO, sfForma, sfCarroceria, sfMotor, sfChasis, sfInterior);
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI, ...MARCOS_SANTAFE };
+// Las del Jeep empiezan con jp; usa ademas algunas piezas mecanicas sf.
+Object.assign(MOTO, jpForma, jpMotor, jpTransmision, jpChasis, jpCarroceria, jpInterior);
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_JEEP };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);

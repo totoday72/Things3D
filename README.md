@@ -40,6 +40,12 @@ Modelos incluidos:
   (343), la transmisión 4x4 (102), la suspensión, dirección, frenos y ruedas (230), la carrocería
   (155), el interior (127) o el sistema eléctrico y las luces (101). Son 958 piezas distintas.
   *Abrir puertas* abre las cuatro puertas, el cofre y el portón. Ver *Fuentes del Santa Fe*.
+- **Vehículos › Jeep Wrangler Sahara (2016)**: el JK de dos puertas, con V6 Pentastar de 3.6 litros,
+  caja manual de 6 velocidades y 4x4. Un submenú para armar todo el vehículo (702 piezas; el motor
+  cuenta como una), el motor (402), la transmisión y los ejes (153), la suspensión, dirección, frenos
+  y ruedas (275), la carrocería (190), el interior (117) o el sistema eléctrico y las luces (112).
+  Son 1101 piezas distintas. *Abrir puertas* abre las dos puertas, el cofre, el portón y el vidrio
+  trasero. Ver *Fuentes del Jeep*.
 
 Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
@@ -47,6 +53,7 @@ cualquier momento, sin perder lo armado.
 
 El refrigerador también tiene sus acabados reales: acero inoxidable, blanco, negro y acero negro.
 El Santa Fe tiene sus ocho colores de fábrica de 2006, con interior gris o beige.
+El Jeep tiene diez colores de fábrica de 2016.
 
 En todos los modelos, menos la casa, al seleccionar una pieza un cuadro explica qué es, para qué se
 utiliza y dónde va. Cada pieza queda fija mientras siga puesto lo que la sostiene.
@@ -60,7 +67,7 @@ El panel **Armar por pasos** funciona en todos los modelos. *Desde cero* desarma
 *Paso anterior* y *Siguiente paso* avanzan de una en una. Se puede elegir la velocidad y
 si la vista se acerca a cada pieza (en *Rápida* queda fija).
 
-El botón *Ver de cerca* de las motocicletas, el Santa Fe, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
+El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
 
 ## Galería
 
@@ -114,6 +121,22 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el refrigerador y la 
 
 ![Colores del Santa Fe](docs/imagenes/colores-santafe.jpg)
 
+### Jeep Wrangler Sahara 2016
+
+| Vehículo completo | Por atrás | Puertas abiertas |
+| --- | --- | --- |
+| ![Vehículo completo](docs/imagenes/jeep.jpg) | ![Por atrás](docs/imagenes/jeep-atras.jpg) | ![Puertas abiertas](docs/imagenes/jeep-abierto.jpg) |
+
+| Motor V6 | Transmisión y ejes | Suspensión, frenos y ruedas |
+| --- | --- | --- |
+| ![Motor V6](docs/imagenes/jeep-motor.jpg) | ![Transmisión y ejes](docs/imagenes/jeep-transmision.jpg) | ![Chasis](docs/imagenes/jeep-chasis.jpg) |
+
+| Tablero | Sistema eléctrico | Por debajo |
+| --- | --- | --- |
+| ![Tablero](docs/imagenes/jeep-interior.jpg) | ![Sistema eléctrico](docs/imagenes/jeep-electrico.jpg) | ![Por debajo](docs/imagenes/jeep-debajo.jpg) |
+
+![Colores del Jeep](docs/imagenes/colores-jeep.jpg)
+
 ### Bombilla LED
 
 | Encendida | Controlador | Placa de LEDs | Un LED por dentro |
@@ -155,7 +178,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
 Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`,
-`modelos/refri/` y `modelos/santafe/`. Un modelo con `puertas` muestra el botón para abrirlas y
+`modelos/refri/`, `modelos/santafe/` y `modelos/jeep/`. Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
 cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
 `puertasCerradas` empiezan cerradas.
 
@@ -236,6 +259,19 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
   originales (faro, farol trasero, parrilla y defensa delantera) del mismo catálogo.
 - Aproximado: las medidas de cada panel, la forma del interior y el lugar exacto de cada pieza. No
   se trabajó sobre planos.
+
+## Fuentes del Jeep
+
+- Medidas y mecánica: fichas del Wrangler 2016 y 2017 de Quadratec y de Stellantis. 4.16 × 1.87 × 1.84 m,
+  2.42 m entre ejes, 285 hp, 96 × 83 mm, caja NSG370, transferencia NV241 (2.72:1), ejes Dana 30 y
+  Dana 44, discos de 302 y 316 mm, llantas 255/70 R18.
+- Piezas y nombres: catálogos de repuestos de Mopar (moparpartsgiant.com y jeeppartsdeal.com).
+  Muchas cantidades no están publicadas; las que faltan son una estimación.
+- Colores: lista de 2016 de Quadratec, contrastada con PaintScratch. Los tonos son aproximados y no se
+  confirmó que todos se ofrecieran en la versión Sahara.
+- Aproximado: la forma y el lugar exactos de cada pieza. No se trabajó sobre planos ni se pudo comparar
+  con fotos reales. Se eligieron la versión de dos puertas, la caja manual y el techo rígido del color
+  de la carrocería.
 
 ## Fuentes de la bombilla
 
