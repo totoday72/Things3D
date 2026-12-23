@@ -108,7 +108,7 @@ pieza("pernoPalFreno", "Perno de la palanca de freno", "hPernoPalanca", S, ("Per
 # ---------- Rueda delantera ----------
 S = "Rueda delantera"
 pieza("rinDel", "Rin delantero de aluminio (19 × 2.50)", "hRin", S, ("Rueda negra de aluminio fundido de 14 brazos.", "Sostiene la llanta y el disco de freno.", "Gira sobre el eje, entre las dos botellas."), ["botella1", "botella2"], F, (True,), pos=RUEDA)
-pieza("valvulaDel", "Válvula delantera", "hValvula", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinDel"], F, (22.6,), pos=RUEDA, giro=(0, 0, 77))
+pieza("valvulaDel", "Válvula delantera", "hValvulaLlanta", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinDel"], F, (22.6,), pos=RUEDA, giro=(0, 0, 77))
 pieza("llantaDel", "Llanta delantera 100/90-19 sin cámara", "hLlanta", S, ("Cubierta de hule. No usa cámara: el aire queda entre la llanta y el rin.", "Agarra el camino y da dirección a la moto.", "Se monta en el rin."), ["rinDel", "valvulaDel"], F, (33.1, 10, 24.1), pos=RUEDA)
 for i, g in enumerate((30, 150, 265), 1):
     pieza(f"plomo{i}", f"Contrapeso de balanceo {i}", "hContrapeso", S, ("Plomo o acero de pocos gramos.", "Equilibra la rueda para que no vibre a velocidad.", "Va en el borde del rin; la cantidad depende de cada rueda."), ["rinDel"], F, (22, -0.9), pos=RUEDA, giro=(0, 0, g), tipo="plomo", cantidad=3)

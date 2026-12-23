@@ -94,7 +94,7 @@ pieza("levaFreno", "Leva del freno delantero", "aLeva", S, ("Palanca de aluminio
 # ---------- Rueda delantera ----------
 S = "Rueda delantera"
 pieza("rinDel", "Rin delantero de aluminio (17 pulgadas)", "aRin", S, ("Rueda negra de aluminio con brazos delgados y un filete de color.", "Sostiene la llanta y el disco de freno.", "Gira sobre el eje, entre las dos botellas."), ["botella1", "botella2"], F, (True,), pos=RUEDA)
-pieza("valvulaDel", "Válvula de la llanta delantera", "hValvula", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinDel"], F, (20.1,), pos=RUEDA, giro=(0, 0, 126))
+pieza("valvulaDel", "Válvula de la llanta delantera", "hValvulaLlanta", S, ("Boquilla de hule con válvula.", "Por ella se infla la llanta.", "Va en el aro del rin."), ["rinDel"], F, (20.1,), pos=RUEDA, giro=(0, 0, 126))
 pieza("llantaDel", "Llanta delantera 90/90-17 sin neumático", "hLlanta", S, ("Cubierta de hule. No usa neumático: el aire queda entre la llanta y el rin.", "Agarra el camino y da dirección a la moto.", "Se monta en el rin."), ["rinDel", "valvulaDel"], F, (29.7, 9, 21.6), pos=RUEDA)
 serie(2, "rodDel", "Rodamiento delantero (6302)", "rodamiento", S, ("Rodamiento de bolas de 15×42×13 mm.", "Deja girar la rueda casi sin fricción.", "Entra a presión en la maza."), ["rinDel"], F, args=lambda i: (2.1, 0.76, 1.3), pos=lambda i: eje((3.1, -4.4)[i]))
 pieza("bujeIntD", "Buje interno del rin", "hAnillo", S, ("Tubo de acero.", "Mantiene la distancia entre los rodamientos.", "Va dentro de la maza."), ["rodDel1"], F, ("acero", 1.1, 0.76, 6.2), pos=eje(-3.1))
