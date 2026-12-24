@@ -22,7 +22,6 @@ export function krEjeTras() { // eje de torsion: dos brazos unidos por una viga 
   lados((s) => { d.piel(K.chasis, tira(16, (t) => { const x = -83 - 48 * t, y = 34 - 3.4 * Math.sin(Math.PI * t * 0.8), z = s * (55 + 5 * t), h = 3.4 - 0.6 * Math.sin(Math.PI * t); return [[x, y - h, z - 2.2], [x, y - h, z + 2.2], [x, y + h, z + 2.2], [x, y + h, z - 2.2]]; })); d.buje(K.chasis, 4, 3.2, s * 55 - 3.6, s * 55 + 3.6, [-81, 34]); d.extr(K.chasis, contorno([[-122, 25], [-122, 38], [-135, 38], [-135, 25]], 2), s > 0 ? 62 : -64, s > 0 ? 64 : -62); d.cil(K.chasis, 7, 1, [-122, 22.4, s * 38], 'y', 32).placa(K.chasis, contorno([[-113, -s * 58], [-114, -s * 34], [-124, -s * 31], [-131, -s * 58]], 2), 22, 23.6, 0.2).suave(K.chasis, [6, 9, 2], [-134.5, 28, s * 55], 0.6); });
   return d;
 }
-export const krBarraTorsion = () => new Moto().tubo(K.chasis, [[-101, 27.6, -50], [-101, 27.6, 0], [-101, 27.6, 50]], 1, 10, 14);
 
 // ---------- Direccion ----------
 export function krCremallera() { const d = new Moto(); d.cil(K.fundicionClara, 2.2, 62, [0, 0, 0], 'z', 26).cil(K.aceroPulido, 1.2, 82, [0, 0, 0], 'z', 20).en([0, 2.6, -24], [18, 0, -20], (q) => q.cil(K.fundicionClara, 2.8, 9, [0, 0, 0], 'y', 26).cil(K.aceroPulido, 0.9, 5, [0, 6, 0], 'y', 16)); lados((s) => d.suave(K.fundicionClara, [6, 5, 4], [0, -1, s * 24], 0.8).cil(K.hule, 3, 4, [0, 0, s * 24], 'z', 24)); return d; }
