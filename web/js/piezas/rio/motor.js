@@ -14,29 +14,30 @@ const COLOR = K.fundicionClara;
 const tira = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const camino = (forma, q = 6) => new THREE.Path(forma.getPoints(q).reverse());
 
+// Las opciones de estas funciones (radio, media carrera, leva...) son para el motor 1.4 del Rio hatchback.
 // ---------- Bloque y cigueñal ----------
-export function krBloque() {
-  const d = new Moto(), p = [[-7.4, DECK], [7.4, DECK], [7.4, 7], [9, 1], [9.4, -6], [-9.4, -6], [-9, 1], [-7.4, 7]];
-  for (const z of APOYOS) { const s = contorno(p, 1); s.holes.push(hueco(2.62)); const w = Math.abs(z) > 16 ? 1.3 : 0.85; d.extr(COLOR, s, z - w, z + w, 0.15); }
-  const cara = conHuecos(rect(14.8, 37.4, 1.2), ...CIL.map((z) => hueco(R + 0.3, 0, -z)), ...[-1, 1].flatMap((s) => APOYOS.map((z) => hueco(0.55, s * 6, -z))), ...[-1, 1].flatMap((s) => CIL.map((z) => hueco(0.7, s * 5.2, -z))));
+export function krBloque(r = R, corto = false) { // corto: termina en el centro del cigueñal y sigue en un bastidor
+  const d = new Moto(), p = corto ? [[-7.4, DECK], [7.4, DECK], [7.4, 7], [9, 1.6], [9, 0], ...tira(16, (t) => polar(2.62, Math.PI * t)), [-9, 0], [-9, 1.6], [-7.4, 7]] : [[-7.4, DECK], [7.4, DECK], [7.4, 7], [9, 1], [9.4, -6], [-9.4, -6], [-9, 1], [-7.4, 7]];
+  for (const z of APOYOS) { const s = contorno(p, corto ? 0.1 : 1); if (!corto) s.holes.push(hueco(2.62)); const w = Math.abs(z) > 16 ? 1.3 : 0.85; d.extr(COLOR, s, z - w, z + w, 0.15); }
+  const cara = conHuecos(rect(14.8, 37.4, 1.2), ...CIL.map((z) => hueco(r + 0.3, 0, -z)), ...[-1, 1].flatMap((s) => APOYOS.map((z) => hueco(0.55, s * 6, -z))), ...[-1, 1].flatMap((s) => CIL.map((z) => hueco(0.7, s * 5.2, -z))));
   d.placa(COLOR, cara, DECK - 2.4, DECK, 0.1, 30);
-  for (const z of CIL) d.en([0, 0, z], [0, 0, 0], (c) => c.buje(K.hierro, R + 0.32, R, 6.6, DECK, [0, 0], 'y').buje(COLOR, R + 0.9, R + 0.3, 6.6, DECK - 2.2, [0, 0], 'y'));
+  for (const z of CIL) d.en([0, 0, z], [0, 0, 0], (c) => c.buje(K.hierro, r + 0.32, r, 6.6, DECK, [0, 0], 'y').buje(COLOR, r + 0.9, r + 0.3, 6.6, DECK - 2.2, [0, 0], 'y'));
   lados((s) => {
-    d.caja(COLOR, [0.9, 12, 37], [s * 7, DECK - 7.6, 0]).caja(COLOR, [0.9, 8.4, 37], [s * 8.6, 2.6, 0], [0, 0, s * -14]).caja(COLOR, [0.9, 6, 37], [s * 9, -3, 0]);
+    d.caja(COLOR, [0.9, 12, 37], [s * 7, DECK - 7.6, 0]).caja(COLOR, [0.9, corto ? 7.4 : 8.4, 37], [s * (corto ? 8.05 : 8.6), corto ? 3.6 : 2.6, 0], [0, 0, s * (corto ? 13 : -14)]); if (!corto) d.caja(COLOR, [0.9, 6, 37], [s * 9, -3, 0]);
     for (let i = 0; i < 6; i++) d.caja(COLOR, [0.8, 10, 0.7], [s * 7.7, DECK - 8, -15.6 + i * 6.2]);
     for (const y of [3, 9]) d.caja(COLOR, [0.8, 0.7, 36], [s * (y > 5 ? 7.6 : 8.8), y, 0]);
-    for (const y of [-4, 12]) d.cil(COLOR, 1.3, 2.4, [s * 9.4, y, -18], 'z', 16).cil(K.negroMate, 0.55, 0.1, [s * 9.4, y, -19.25], 'z', 12);
+    for (const y of corto ? [12] : [-4, 12]) d.cil(COLOR, 1.3, 2.4, [s * 9.4, y, -18], 'z', 16).cil(K.negroMate, 0.55, 0.1, [s * 9.4, y, -19.25], 'z', 12);
   });
   d.cil(COLOR, 3.6, 3, [9, 1, -9], 'x', 28);           // asiento del filtro de aceite
-  return Object.assign(d, { cajas: [[0, 7, 0, 15, 26, 37]] });
+  return Object.assign(d, { cajas: [corto ? [0, 10, 0, 15, 20, 37] : [0, 7, 0, 15, 26, 37]] });
 }
 export function krTapaApoyo() { const s = new THREE.Shape(), d = new Moto(); s.moveTo(-5.4, 0); s.lineTo(-2.65, 0); s.absarc(0, 0, 2.65, Math.PI, 0, false); s.lineTo(5.4, 0); s.lineTo(5.4, -3.6); s.lineTo(3.4, -4.7); s.lineTo(-3.4, -4.7); s.lineTo(-5.4, -3.6); s.closePath(); d.extr(K.hierro, s, -0.85, 0.85, 0.12, 24); lados((k) => d.perno([k * 4, -4.1, 0], '-y', 0.65)); return d; }
 const MUNON = [90, 270, 270, 90].map((a) => a - 40);    // cilindros 1 y 4 juntos, 2 y 3 a media vuelta
-export function krCiguenal() {
+export function krCiguenal(c = C) {
   const d = new Moto();
   for (const z of APOYOS) d.cil(K.aceroPulido, 2.4, Math.abs(z) > 16 ? 3 : 1.9, [0, 0, z], 'z', 36);
   CIL.forEach((z, i) => {
-    const a = rad(MUNON[i]); d.cil(K.aceroPulido, 2.1, 2.1, [...polar(C, a), z], 'z', 32);
+    const a = rad(MUNON[i]); d.cil(K.aceroPulido, 2.1, 2.1, [...polar(c, a), z], 'z', 32);
     lados((k) => { const s = contorno([polar(5.6, a + 2.3), polar(6.2, a + 2.75), polar(6.4, a + Math.PI), polar(6.2, a - 2.75), polar(5.6, a - 2.3), polar(6.4, a - 0.4), polar(6.4, a + 0.4)], 1.6); d.extr(K.hierro, s, z + k * 1.95 - 0.78, z + k * 1.95 + 0.78, 0.14, 16); });
   });
   d.cil(K.aceroPulido, 1.5, 7.4, [0, 0, 21.8], 'z', 28).cil(K.aceroPulido, 1.3, 3, [0, 0, 26.6], 'z', 24).caja(K.aceroPulido, [0.4, 0.5, 7], [0, 1.5, 22]);
@@ -55,13 +56,14 @@ export function krBiela() { // pie en el origen y cabeza a L hacia abajo
 }
 export function krTapaBiela() { const d = new Moto(), s = new THREE.Shape(); s.absarc(0, -L, 2.8, Math.PI, Math.PI * 2, false); s.absarc(0, -L, 2.3, Math.PI * 2, Math.PI, true); s.closePath(); d.extr(K.hierro, s, -0.95, 0.95, 0.1, 28); lados((k) => d.caja(K.hierro, [1, 1.2, 1.6], [k * 2.75, -L - 0.65, 0]).perno([k * 2.75, -L - 1.25, 0], '-y', 0.42)); return d; }
 const H = 2.73;                                // altura de la corona sobre el pasador
-export function krPiston() {
-  const d = redonda(), r = R - 0.02;
-  d.torno(K.aluminio, [[3.2, -2.1], [r, -2.1], [r, H - 1.7], [r - 0.28, H - 1.7], [r - 0.28, H - 1.45], [r, H - 1.45], [r, H - 1.1], [r - 0.28, H - 1.1], [r - 0.28, H - 0.95], [r, H - 0.95], [r, H - 0.58], [r - 0.28, H - 0.58], [r - 0.28, H - 0.43], [r, H - 0.43], [r - 0.08, H], [2.5, H], [2, H - 0.35], [0, H - 0.4]], [0, 0, 0], 'y', 64);
+export function krPiston(radio = R, plano = false) { // plano: sin la cavidad de la inyeccion directa, con dos rebajes
+  const d = redonda(), r = radio - 0.02;
+  d.torno(K.aluminio, [[3.2, -2.1], [r, -2.1], [r, H - 1.7], [r - 0.28, H - 1.7], [r - 0.28, H - 1.45], [r, H - 1.45], [r, H - 1.1], [r - 0.28, H - 1.1], [r - 0.28, H - 0.95], [r, H - 0.95], [r, H - 0.58], [r - 0.28, H - 0.58], [r - 0.28, H - 0.43], [r, H - 0.43], [r - 0.08, H], ...(plano ? [[0, H]] : [[2.5, H], [2, H - 0.35], [0, H - 0.4]])], [0, 0, 0], 'y', 64);
+  if (plano) for (const x of [-1.7, 1.7]) for (const z of [-1.7, 1.7]) d.cil(K.oscuroMetal, 1.15, 0.02, [x, H + 0.01, z], 'y', 28);
   d.torno(K.aluminio, [[3.2, -2.1], [3.2, 1.4], [0, 1.6]], [0, 0, 0], 'y', 40);
   lados((s) => d.buje(K.aluminio, 1.45, 0.9, s > 0 ? 1.2 : -3.3, s > 0 ? 3.3 : -1.2)); return d;
 }
-export function krAnillos() { const d = redonda(), aro = (y, g, m) => { const s = new THREE.Shape(); s.absarc(0, 0, R, rad(3), rad(357), false); s.absarc(0, 0, R - 0.28, rad(357), rad(3), true); s.closePath(); d.placa(m, s, y, y + g, 0, 48); }; aro(H - 0.57, 0.12, K.cromo); aro(H - 1.09, 0.12, K.oscuroMetal); aro(H - 1.69, 0.05, K.acero); aro(H - 1.62, 0.1, K.oscuroMetal); aro(H - 1.5, 0.05, K.acero); return d; }
+export function krAnillos(r = R) { const d = redonda(), aro = (y, g, m) => { const s = new THREE.Shape(); s.absarc(0, 0, r, rad(3), rad(357), false); s.absarc(0, 0, r - 0.28, rad(357), rad(3), true); s.closePath(); d.placa(m, s, y, y + g, 0, 48); }; aro(H - 0.57, 0.12, K.cromo); aro(H - 1.09, 0.12, K.oscuroMetal); aro(H - 1.69, 0.05, K.acero); aro(H - 1.62, 0.1, K.oscuroMetal); aro(H - 1.5, 0.05, K.acero); return d; }
 export const krSeguroPasador = () => { const s = new THREE.Shape(); s.absarc(0, 0, 0.92, rad(20), rad(340), false); s.absarc(0, 0, 0.78, rad(340), rad(20), true); s.closePath(); return new Moto().extr(K.acero, s, -0.06, 0.06, 0, 30); };
 export function krJuntaMultiple(xs, w, h, cual) { // junta de admision (4 ovalos) o de escape (4 ventanas)
   const f = rect(h, 34, 0.8); f.holes.push(...CIL.map((z) => camino(rect(xs, w, xs * 0.45, 0, -z)))); const m = cual ? K.acero : K.junta;
@@ -88,32 +90,32 @@ export const krVarillaAceite = () => new Moto().tubo(K.acero, [[9.8, -5, 6], [12
 // ---------- Culata ----------
 const H0 = DECK + 0.1, LX = 4, LY = DECK + 8.7;          // cara de la culata y centro de los arboles de levas
 const TAPAS = [...CIL, 17.4];                          // apoyos de los arboles de levas
-export function krJuntaCulata() { const s = conHuecos(rect(14.8, 37.2, 1), ...CIL.map((z) => hueco(R + 0.1, 0, -z)), ...[-1, 1].flatMap((k) => APOYOS.map((z) => hueco(0.6, k * 6, -z)))); const d = new Moto().placa(K.acero, s, DECK, DECK + 0.08, 0, 32); for (const z of CIL) d.en([0, 0, z], [0, 0, 0], (q) => q.buje(K.oscuroMetal, R + 0.45, R + 0.1, DECK, DECK + 0.11, [0, 0], 'y')); return d; }
-export function krCulata() {
+export function krJuntaCulata(r = R) { const s = conHuecos(rect(14.8, 37.2, 1), ...CIL.map((z) => hueco(r + 0.1, 0, -z)), ...[-1, 1].flatMap((k) => APOYOS.map((z) => hueco(0.6, k * 6, -z)))); const d = new Moto().placa(K.acero, s, DECK, DECK + 0.08, 0, 32); for (const z of CIL) d.en([0, 0, z], [0, 0, 0], (q) => q.buje(K.oscuroMetal, r + 0.45, r + 0.1, DECK, DECK + 0.11, [0, 0], 'y')); return d; }
+export function krCulata(lx = LX, directa = true) {
   const d = new Moto(), v = CIL.flatMap((z) => [-1, 1].flatMap((k) => [hueco(1.56, 1.7, -(z + k * 1.8)), hueco(1.3, -1.7, -(z + k * 1.8))]));
   d.placa(COLOR, conHuecos(rect(15, 37.6, 1.2), ...v, ...[-1, 1].flatMap((k) => APOYOS.map((z) => hueco(0.62, k * 6, -z))), ...CIL.map((z) => hueco(0.7, 0, -z))), H0, H0 + 1.4, 0.1, 18);
   const m = rect(15, 37.6, 1.2); m.holes.push(camino(rect(13.6, 36, 1))); d.placa(COLOR, m, H0 + 1.4, H0 + 9, 0.1);
   for (const z of CIL) {
     d.en([0, 0, z], [0, 0, 0], (c) => c.buje(COLOR, 1.55, 1.2, H0 + 1.2, H0 + 11.4, [0, 0], 'y'));
     d.en([7.4, H0 + 5.6, z], [0, 0, 0], (c) => c.suave(COLOR, [2, 4, 6.8], [0, 0, 0], 0.4).suave(K.negroMate, [0.1, 2.8, 5], [1.01, 0, 0], 0.02));
-    d.en([7.2, H0 + 2.2, z], [0, 0, 28], (c) => c.cil(COLOR, 1.15, 2, [0.4, 0, 0], 'x', 18));    // asiento del inyector directo
+    if (directa) d.en([7.2, H0 + 2.2, z], [0, 0, 28], (c) => c.cil(COLOR, 1.15, 2, [0.4, 0, 0], 'x', 18));    // asiento del inyector directo
     d.en([-7.6, H0 + 3.4, z], [0, 0, 0], (c) => c.suave(COLOR, [2, 4, 6.4], [0, 0, 0], 0.4).suave(K.negroMate, [0.1, 2.6, 4.2], [-1.01, 0, 0], 0.02));
   }
-  for (const x of [-LX, LX]) for (const z of TAPAS) { const s = contorno([[x - 1.9, H0 + 5.6], [x + 1.9, H0 + 5.6], [x + 1.9, LY], [x + 1.2, LY], [x, LY - 1.2], [x - 1.2, LY], [x - 1.9, LY]], 0.3); d.extr(COLOR, s, z - 0.7, z + 0.7); }
+  for (const x of [-lx, lx]) for (const z of TAPAS) { const s = contorno([[x - 1.9, H0 + 5.6], [x + 1.9, H0 + 5.6], [x + 1.9, LY], [x + 1.2, LY], [x, LY - 1.2], [x - 1.2, LY], [x - 1.9, LY]], 0.3); d.extr(COLOR, s, z - 0.7, z + 0.7); }
   return Object.assign(d, { cajas: [[0, H0 + 3, 0, 14, 6, 37]] });
 }
 export function krPernoCulata() { return new Moto().cil(K.oscuroMetal, 0.48, 10.5, [0, 0, 0], 'y', 16).cil(K.oscuroMetal, 0.8, 0.9, [0, 5.7, 0], 'y', 12).cil(K.negroMate, 0.4, 0.06, [0, 6.17, 0], 'y', 6); }
-export function krArbolLevas(esc) {
+export function krArbolLevas(esc, lx = LX, bomba = !esc) {
   const d = new Moto(), base = esc ? 215 : 100;
   d.cil(K.hierro, 1.05, 36, [0, 0, 0], 'z', 28); for (const z of TAPAS) d.cil(K.aceroPulido, 1.2, 1.7, [0, 0, z], 'z', 28);
   CIL.forEach((z, i) => lados((k) => { const a = rad(base + [0, 90, 270, 180][i]), s = new THREE.Shape(); s.absarc(0, 0, 1.45, a + rad(85), a - rad(85) + Math.PI * 2, false); s.absarc(...polar(1, a), 0.9, a - rad(62), a + rad(62), false); s.closePath(); d.extr(K.aceroPulido, s, z + k * 1.8 - 0.55, z + k * 1.8 + 0.55, 0.06, 18); }));
-  if (!esc) { const s = new THREE.Shape(); for (let i = 0; i <= 80; i++) { const a = i / 80 * Math.PI * 2, q = polar(1.6 + 0.35 * Math.cos(a * 4), a); if (i) s.lineTo(...q); else s.moveTo(...q); } d.extr(K.aceroPulido, s, -17.6, -16.2, 0.06, 20); } // leva de la bomba de alta presion
+  if (bomba) { const s = new THREE.Shape(); for (let i = 0; i <= 80; i++) { const a = i / 80 * Math.PI * 2, q = polar(1.6 + 0.35 * Math.cos(a * 4), a); if (i) s.lineTo(...q); else s.moveTo(...q); } d.extr(K.aceroPulido, s, -17.6, -16.2, 0.06, 20); } // leva de la bomba de alta presion
   d.engrane(K.oscuroMetal, 4, 1.6, esc ? -17.4 : -18.4, esc ? -16.9 : -17.9, [0, 0], 0.4, { alto: 0.8 }).cil(K.aceroPulido, 1.15, 2.6, [0, 0, 19.2], 'z', 24);
-  return new Moto().unir(d, new THREE.Matrix4().makeTranslation(esc ? -LX : LX, LY, 0));
+  return new Moto().unir(d, new THREE.Matrix4().makeTranslation(esc ? -lx : lx, LY, 0));
 }
-export function krPuenteLevas(doble) { // tapa de apoyo: una por arbol, y una doble al frente
+export function krPuenteLevas(doble, lx = LX) { // tapa de apoyo: una por arbol, y una doble al frente
   const d = new Moto(), uno = (x) => { const s = new THREE.Shape(); s.moveTo(x - 2.2, 0); s.lineTo(x - 1.24, 0); s.absarc(x, 0, 1.24, Math.PI, 0, true); s.lineTo(x + 2.2, 0); s.lineTo(x + 2.2, 0.9); s.lineTo(x + 1.1, 1.8); s.lineTo(x - 1.1, 1.8); s.lineTo(x - 2.2, 0.9); s.closePath(); d.extr(COLOR, s, -0.7, 0.7, 0.08); lados((k) => d.perno([x + k * 1.75, 0.9, 0], '+y', 0.32)); };
-  if (!doble) { uno(0); return d; } uno(-LX); uno(LX); return d.caja(COLOR, [4, 0.8, 1.3], [0, 0.4, 0]);
+  if (!doble) { uno(0); return d; } uno(-lx); uno(lx); return d.caja(COLOR, [4, 0.8, 1.3], [0, 0.4, 0]);
 }
 export function krTapaValvulas() {
   const d = new Moto(), y = H0 + 9.1, c = (h, w, l, r) => rect(w, l, r).getPoints(8).map((p) => [p.x, y + h, -p.y - 0.4]);
@@ -128,11 +130,11 @@ export const krBobina = () => new Moto().cil(K.negroMate, 1, 8.4, [0, -3.4, 0], 
 // ---------- Cadena ----------
 const VAR = 3.75;                              // radio de los piñones de los variadores (36 dientes)
 export const krPinonCiguenal = () => redonda().engrane(K.hierro, 18, 1.95, 20.7, 21.4, [0, 0], 1.5, { alto: 0.4 }).buje(K.hierro, 2.3, 1.5, 19.6, 20.6);
-export function krVariador(esc) { // piñon con el variador de fase hidraulico
-  const d = redonda(), x = esc ? -LX : LX; return new Moto().unir(d.engrane(K.hierro, 36, VAR, 20.7, 21.4, [0, 0], 1.2, { alto: 0.4 }).torno(K.oscuroMetal, [[1, 21.4], [3.3, 21.4], [3.3, 23], [1, 23]], [0, 0, 0], 'z', 40).perno([0, 0, 23], '+z', 0.9).torno(K.acero, [[1.6, 23.02], [2.9, 23.02], [2.9, 23.1], [1.6, 23.1]], [0, 0, 0], 'z', 32), new THREE.Matrix4().makeTranslation(x, LY, 0));
+export function krVariador(esc, lx = LX, r = VAR) { // piñon con el variador de fase hidraulico
+  const d = redonda(), x = esc ? -lx : lx; return new Moto().unir(d.engrane(K.hierro, 36, r, 20.7, 21.4, [0, 0], 1.2, { alto: 0.4 }).torno(K.oscuroMetal, [[1, 21.4], [3.3, 21.4], [3.3, 23], [1, 23]], [0, 0, 0], 'z', 40).perno([0, 0, 23], '+z', 0.9).torno(K.acero, [[1.6, 23.02], [2.9, 23.02], [2.9, 23.1], [1.6, 23.1]], [0, 0, 0], 'z', 32), new THREE.Matrix4().makeTranslation(x, LY, 0));
 }
-const RUTA = () => lazo([[0, 0, 1.95, 1], [LX, LY, VAR, 1], [-LX, LY, VAR, 1]]);
-export const krCadena = () => new Moto().cadena(K.acero, RUTA(), 110, 21.05, 0.6, 0.62, 0.22);
+const RUTA = (lx, r) => lazo([[0, 0, 1.95, 1], [lx, LY, r, 1], [-lx, LY, r, 1]]);
+export const krCadena = (lx = LX, r = VAR) => new Moto().cadena(K.acero, RUTA(lx, r), 110, 21.05, 0.6, 0.62, 0.22);
 export const krGuiaCadena = (tensor) => { const s = tensor ? -1 : 1, d = new Moto(), p = tira(20, (t) => { const y = 3 + 23 * t; return [s * (2.6 + 5.6 * t - (tensor ? 1 : 0.55) * Math.sin(Math.PI * t) + 0.25), y]; }); return cinta(d, K.beige, [...p, ...[...p].reverse().map(([x, y]) => [x + s * 0.5, y])], 20.4, 21.7, 0.05).piel(K.aluminio, p.map(([x, y]) => [[x + s * 0.5, y, 20.6], [x + s * 1.3, y, 20.6], [x + s * 1.3, y, 21.5], [x + s * 0.5, y, 21.5]])).perno([s * (tensor ? 9.2 : 9.1), 25.6, 21.5], '+z', 0.5); };
 export const krTensorCadena = () => new Moto().suave(COLOR, [2.4, 4.2, 1.9], [-6.9, 6.8, 20.6], 0.4).cil(K.aceroPulido, 0.55, 1.6, [-5.3, 7, 21], 'x', 18).perno([-6.9, 8.2, 21.5], '+z', 0.4).perno([-6.9, 5.4, 21.5], '+z', 0.4);
 export const krValvulaAceite = () => new Moto().cil(K.aceroPulido, 0.7, 4, [0, -2, 0], 'y', 20).aro(K.negroMate, 0.72, 0.1, [0, -1, 0], 'y', 20).aro(K.negroMate, 0.72, 0.1, [0, -2.6, 0], 'y', 20).cil(K.negro, 1.4, 2.6, [0, 1.4, 0], 'y', 24).suave(K.negro, [2.6, 1.4, 1.6], [1.6, 2, 0], 0.3).caja(K.zinc, [0.3, 0.3, 3], [0, 0.1, 1.4]);
