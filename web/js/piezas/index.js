@@ -17,6 +17,12 @@ import * as apacheChasis from './apache/chasis.js';
 import * as apacheRuedas from './apache/ruedas.js';
 import * as apacheFrente from './apache/frente.js';
 import * as apacheElectrico from './apache/electrico.js';
+import * as africaMotor from './africa/motor.js';
+import * as africaChasis from './africa/chasis.js';
+import * as africaRuedas from './africa/ruedas.js';
+import * as africaFrente from './africa/frente.js';
+import * as africaCarroceria from './africa/carroceria.js';
+import * as africaElectrico from './africa/electrico.js';
 import * as focoCuerpo from './bombilla/cuerpo.js';
 import * as focoControlador from './bombilla/controlador.js';
 import * as focoLuces from './bombilla/luces.js';
@@ -47,12 +53,13 @@ import { MARCOS_JL } from './jl/medidas.js';
 import { MARCOS_SANTAFE } from './santafe/medidas.js';
 import { MARCOS_REFRI } from './refri/medidas.js';
 import { MARCOS_APACHE } from './apache/medidas.js';
+import { MARCOS_AFRICA } from './africa/medidas.js';
 import { MARCOS_HNESS } from './hness/medidas.js';
 import { MARCOS as MARCOS_CRUX, Moto } from './moto/forma.js';
 import { cablePuesto, cableSuelto, guiaCable } from './cables.js';
 
 const DIBUJOS = { ...internas, ...externas };
-// Las piezas propias de la H'ness empiezan con h, las de la Apache con a y las del refrigerador con rf; las demas sirven para cualquier moto.
+// Las piezas propias de la H'ness empiezan con h, las de la Apache con a, las de la Africa Twin con at y las del refrigerador con rf; las demas sirven para cualquier moto.
 // Si dos archivos exportan el mismo nombre se conserva la primera pieza y se avisa en la consola:
 // antes la ultima tapaba a las demas y dejaba de cargar otro modelo.
 const MOTO = new Proxy({}, { set(piezas, nombre, valor) {
@@ -60,7 +67,7 @@ const MOTO = new Proxy({}, { set(piezas, nombre, valor) {
   else if (typeof valor === 'function' && piezas[nombre] !== valor) console.error(`Pieza repetida: ${nombre}. Cambia el nombre en uno de los archivos.`);
   return true;
 } });
-Object.assign(MOTO, motor, ruedas, chasis, frente, electrico, hnessMotor, hnessChasis, hnessRuedas, hnessFrente, hnessElectrico, apacheMotor, apacheChasis, apacheRuedas, apacheFrente, apacheElectrico, refriGabinete, refriFrio, refriHielo);
+Object.assign(MOTO, motor, ruedas, chasis, frente, electrico, hnessMotor, hnessChasis, hnessRuedas, hnessFrente, hnessElectrico, apacheMotor, apacheChasis, apacheRuedas, apacheFrente, apacheElectrico, africaMotor, africaChasis, africaRuedas, africaFrente, africaCarroceria, africaElectrico, refriGabinete, refriFrio, refriHielo);
 // Las de la bombilla empiezan con foco, y las del interior de un LED con led.
 Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
 // Las del Santa Fe empiezan con sf.
@@ -73,7 +80,7 @@ Object.assign(MOTO, rkAdaptar, rkCarroceria, rkChasis);
 Object.assign(MOTO, jlForma, jlCarroceria, jlMecanica, jlInterior);
 // Las del cuerpo humano empiezan con cu; sus mallas se leen de web/datos/cuerpo/.
 Object.assign(MOTO, cuerpo);
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_JEEP, ...MARCOS_JL };
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_AFRICA, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_JEEP, ...MARCOS_JL };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);

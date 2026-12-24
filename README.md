@@ -35,6 +35,10 @@ Modelos incluidos:
   toda la moto (516 piezas), el motor (236), el sistema eléctrico (81), la parte frontal
   (167), la parte trasera (107) o el chasis (241). Sigue el catálogo de repuestos de la
   versión con carburador; ver *Fuentes de la Apache*.
+- **Vehículos › Motocicleta Honda Africa Twin Adventure Sports (2025)**: la CRF1100L con caja de doble
+  embrague (DCT). El mismo submenú para toda la moto (782 piezas; el motor cuenta como una), el motor
+  (461), el sistema eléctrico (180), la parte frontal (260), la parte trasera (247) o el chasis (323).
+  Son 1242 piezas distintas. Ver *Fuentes de la Africa Twin*.
 - **Vehículos › Hyundai Santa Fe (2006)**: primera generación, V6 de 2.7 litros, automática y
   4x4. Un submenú para armar todo el vehículo (616 piezas; el motor cuenta como una), el motor
   (343), la transmisión 4x4 (102), la suspensión, dirección, frenos y ruedas (230), la carrocería
@@ -69,7 +73,8 @@ Modelos incluidos:
   diente, un hueso largo, una nefrona, los alvéolos, una vellosidad del intestino, una neurona, el ovario y el testículo.
   Ver *Fuentes del cuerpo humano*.
 
-Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness y 9 la Apache.
+Cada motocicleta se puede armar en sus colores reales: 3 la Crux, 10 la H'ness, 9 la Apache
+y 4 la Africa Twin.
 Se eligen con los círculos de *Elige el color*, en el submenú de la moto, antes de armar o en
 cualquier momento, sin perder lo armado.
 
@@ -136,6 +141,24 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigera
 | ![Lado derecho](docs/imagenes/apache.jpg) | ![Lado izquierdo](docs/imagenes/apache-izquierda.jpg) | ![Motor abierto](docs/imagenes/apache-motor.jpg) |
 
 ![Colores de la Apache](docs/imagenes/colores-apache.jpg)
+
+### Honda Africa Twin Adventure Sports 2025
+
+![Honda Africa Twin](docs/imagenes/africa.jpg)
+
+| Lado izquierdo | Por atrás |
+| --- | --- |
+| ![Lado izquierdo](docs/imagenes/africa-izquierda.jpg) | ![Por atrás](docs/imagenes/africa-atras.jpg) |
+
+| Motor | Motor abierto |
+| --- | --- |
+| ![Motor](docs/imagenes/africa-motor.jpg) | ![Motor abierto](docs/imagenes/africa-motor-abierto.jpg) |
+
+| Sistema eléctrico | Chasis y carrocería |
+| --- | --- |
+| ![Sistema eléctrico](docs/imagenes/africa-electrico.jpg) | ![Chasis](docs/imagenes/africa-chasis.jpg) |
+
+![Colores de la Africa Twin](docs/imagenes/colores-africa.jpg)
 
 ### Hyundai Santa Fe 2006
 
@@ -261,7 +284,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
    (piezas detalladas que se fijan unas a otras).
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
-Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`,
+Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`, `modelos/africa/`,
 `modelos/refri/`, `modelos/santafe/`, `modelos/jeep/`, `modelos/rubicon_jk/` y
 `modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas). Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
 cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
@@ -305,6 +328,9 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Apache: los cinco esquemas de 2018 y cuatro colores mate de 2016, según BikeDekho, BikeWale y
   Motoroids. Solo la negra mate sigue una foto; en las demás, el reparto de los colores entre
   los paneles es aproximado.
+- Africa Twin: los dos colores de 2025 y los dos de 2024 de la Adventure Sports, según Honda,
+  Visordown, Young Machine y Rushlane. La tricolor de 2025 sigue una foto; en las demás, el
+  reparto de los colores entre los paneles es aproximado.
 - Los tonos exactos son aproximados: los fabricantes no publican sus códigos de pintura.
 
 ## Fuentes de la H'ness
@@ -327,6 +353,21 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Aproximado: la forma y el lugar exactos de cada pieza, los dientes de los engranajes de
   la caja que no están publicados y los espejos, que no salen en la foto. Se omitieron los
   "piñones de arranque" de la figura 10, porque el catálogo no aclara cuáles son.
+
+## Fuentes de la Africa Twin
+
+- Medidas y datos: comunicado de prensa de Honda Europa del modelo 2024 y ficha de Honda Powersports de
+  la Adventure Sports ES DCT 2025 (1084 cc, 92.0 × 81.5 mm, 10.5:1, caja DCT de 6 velocidades, distancia
+  entre ejes de 1570 mm, tanque de 24.8 litros, llantas 110/80R19 y 150/70R18).
+- Piezas, nombres y cantidades del embrague doble, la caja, el tambor de cambios, los solenoides, la tapa
+  derecha, el cárter de aceite y el freno de estacionamiento: lista de repuestos de la Africa Twin DCT 2024
+  en revzilla.com. El resto: lista de la CRF1100L Adventure Sports 2021 en fortnine.ca, de la misma
+  generación; puede haber diferencias menores con la de 2025.
+- Exterior: foto de la Adventure Sports 2025 blanca tricolor.
+- Aproximado: la forma y el lugar exactos de cada pieza, los dientes de los engranajes primarios (deducidos
+  de las relaciones publicadas), el interior de la mordaza del freno de estacionamiento y las direccionales
+  delanteras, que se dibujaron dentro de los faros como parecen verse en la foto.
+- La mordaza trasera se dibujó con un pistón, como en la lista de repuestos; el comunicado de prensa dice dos.
 
 ## Fuentes del Santa Fe
 
