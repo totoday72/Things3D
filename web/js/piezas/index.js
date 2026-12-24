@@ -41,6 +41,12 @@ import * as krTransmision from './rio/transmision.js';
 import * as krChasis from './rio/chasis.js';
 import * as krInterior from './rio/interior.js';
 import { MARCOS_RIO } from './rio/medidas.js';
+import * as kyForma from './rio-yb/forma.js';
+import * as kyCarroceria from './rio-yb/carroceria.js';
+import * as kyPorton from './rio-yb/porton.js';
+import * as kyMotor from './rio-yb/motor.js';
+import * as kyChasis from './rio-yb/chasis.js';
+import * as kyInterior from './rio-yb/interior.js';
 import * as jpForma from './jeep/forma.js';
 import * as jpMotor from './jeep/motor.js';
 import * as jpTransmision from './jeep/transmision.js';
@@ -81,6 +87,8 @@ Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
 Object.assign(MOTO, sfForma, sfCarroceria, sfMotor, sfChasis, sfInterior);
 // Las del Kia Rio empiezan con kr; usa ademas algunas piezas mecanicas sf.
 Object.assign(MOTO, krForma, krCarroceria, krMotor, krTransmision, krChasis, krInterior);
+// Las del Rio hatchback (YB) empiezan con ky. Usan ademas las del sedan que no cambiaron.
+Object.assign(MOTO, kyForma, kyCarroceria, kyPorton, kyMotor, kyChasis, kyInterior);
 // Las del Jeep empiezan con jp; usa ademas algunas piezas mecanicas sf.
 Object.assign(MOTO, jpForma, jpMotor, jpTransmision, jpChasis, jpCarroceria, jpInterior);
 // Las de la Rubicon de cuatro puertas empiezan con rk; el resto son las del Jeep, corridas o alargadas.

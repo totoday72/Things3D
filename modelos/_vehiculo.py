@@ -3,6 +3,8 @@
 Ejes: x = largo (+ adelante), y = alto (0 es el piso), z = ancho (+ lado derecho del conductor).
 Las piezas de los costados se dibujan para el lado derecho y se reflejan para el izquierdo.
 """
+import re
+
 from ._moto import Catalogo
 
 # Vistas para el armado por pasos.
@@ -63,3 +65,33 @@ class Vehiculo:
 
     def modelo(self, *datos, **opciones):
         return self.catalogo.modelo(*datos, original="En el vehículo original", **opciones)
+
+
+# ---------- Para heredar piezas de otro vehiculo ----------
+def correr_punto(v, f):
+    """Corre los [x, y, z] que haya dentro de una lista anidada."""
+    if isinstance(v, (list, tuple)):
+        if len(v) == 3 and all(isinstance(n, (int, float)) for n in v):
+            return [f(v[0]), v[1], v[2]]
+        return [correr_punto(n, f) for n in v]
+    return v
+
+
+def editar(p, cambio):
+    """cambio: campos de la pieza; tambien definicion, uso, conexion, cantidad y sujeta de su ficha."""
+    for k, v in cambio.items():
+        if callable(v):
+            v = v(p)
+        if k in ("definicion", "uso", "conexion"):
+            p["info"][k] = v
+        elif k == "cantidad":
+            p["info"]["original"] = re.sub(r"(vehículo: )\d+", rf"\g<1>{v}", p["info"]["original"])
+        elif k == "sujeta":
+            p["info"]["original"] = re.sub(r" Se fija con .*", "", p["info"]["original"]) + f" Se fija con {v}."
+        elif k in ("apoyos", "tapa", "grupos"):
+            p["_" + k] = set(v) if k == "grupos" else list(v)
+        elif k == "seccion":
+            p["info"]["original"] = p["info"]["original"].replace(p["seccion"], v, 1)
+            p[k] = v
+        else:
+            p[k] = list(v) if isinstance(v, tuple) else v

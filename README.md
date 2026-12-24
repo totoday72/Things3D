@@ -49,6 +49,11 @@ Modelos incluidos:
   motor (289), la caja manual y el embrague (114), la suspensión, dirección, frenos y ruedas (203), la
   carrocería (154), el interior (134) o el sistema eléctrico y las luces (116). Son 915 piezas distintas.
   *Abrir puertas* abre las cuatro puertas, el cofre y la cajuela. Ver *Fuentes del Kia Rio*.
+- **Vehículos › Kia Rio Hatchback 1.4 (2017)**: la generación siguiente (YB), con motor Kappa 1.4 MPI y caja
+  manual de 6 velocidades. Un submenú para armar todo el vehículo (634 piezas; el motor cuenta como una), el
+  motor (296), la caja manual y el embrague (114), la suspensión, dirección, frenos y ruedas (209), la
+  carrocería (155), el interior (133) o el sistema eléctrico y las luces (122). Son 929 piezas distintas.
+  *Abrir puertas* abre las cuatro puertas, el cofre y el portón. Ver *Fuentes del Kia Rio Hatchback*.
 - **Vehículos › Jeep Wrangler Sahara (2016)**: el JK de dos puertas, con V6 Pentastar de 3.6 litros,
   caja manual de 6 velocidades y 4x4. Un submenú para armar todo el vehículo (702 piezas; el motor
   cuenta como una), el motor (402), la transmisión y los ejes (153), la suspensión, dirección, frenos
@@ -85,7 +90,7 @@ cualquier momento, sin perder lo armado.
 
 El refrigerador también tiene sus acabados reales: acero inoxidable, blanco, negro y acero negro.
 El Santa Fe tiene sus ocho colores de fábrica de 2006, con interior gris o beige.
-El Kia Rio tiene ocho colores de fábrica de 2017, con interior negro.
+El Kia Rio Sedán y el Hatchback tienen ocho colores de fábrica de 2017 cada uno, con interior negro.
 El Jeep Sahara tiene diez colores de fábrica de 2016. La Rubicon JK tiene esos diez y el gris de las fotos.
 La Rubicon 2026 tiene los diez de su guía de pedidos, siempre con techo y aletas negros.
 
@@ -199,6 +204,28 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Kia Rio, el Jeep, 
 | ![Chasis](docs/imagenes/rio-chasis.jpg) | ![Sistema eléctrico](docs/imagenes/rio-electrico.jpg) |
 
 ![Colores del Kia Rio](docs/imagenes/colores-rio.jpg)
+
+### Kia Rio Hatchback 1.4 2017
+
+![Kia Rio Hatchback](docs/imagenes/rio-yb.jpg)
+
+| Por delante | Lado derecho | Puertas abiertas |
+| --- | --- | --- |
+| ![Por delante](docs/imagenes/rio-yb-frente.jpg) | ![Lado derecho](docs/imagenes/rio-yb-derecha.jpg) | ![Puertas abiertas](docs/imagenes/rio-yb-abierto.jpg) |
+
+| Portón abierto | Bajo el cofre | Tablero |
+| --- | --- | --- |
+| ![Portón abierto](docs/imagenes/rio-yb-porton.jpg) | ![Bajo el cofre](docs/imagenes/rio-yb-cofre.jpg) | ![Tablero](docs/imagenes/rio-yb-interior.jpg) |
+
+| Motor 1.4 | Motor por dentro | Freno de tambor |
+| --- | --- | --- |
+| ![Motor 1.4](docs/imagenes/rio-yb-motor.jpg) | ![Motor por dentro](docs/imagenes/rio-yb-motor-interior.jpg) | ![Freno de tambor](docs/imagenes/rio-yb-tambor.jpg) |
+
+| Suspensión, frenos y ruedas | Sistema eléctrico |
+| --- | --- |
+| ![Suspensión, frenos y ruedas](docs/imagenes/rio-yb-chasis.jpg) | ![Sistema eléctrico](docs/imagenes/rio-yb-electrico.jpg) |
+
+![Colores del Kia Rio Hatchback](docs/imagenes/colores-rio-yb.jpg)
 
 ### Jeep Wrangler Sahara 2016
 
@@ -314,7 +341,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 
 Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`, `modelos/africa/`,
 `modelos/refri/`, `modelos/santafe/`, `modelos/rio/`, `modelos/jeep/`, `modelos/rubicon_jk/` y
-`modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas). Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
+`modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas; `modelos/rio_yb/` hace lo mismo con las del Rio Sedán). Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
 cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
 `puertasCerradas` empiezan cerradas.
 
@@ -432,6 +459,22 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
   comprobó cuáles se vendieron en cada país. Solo el plateado sigue las fotos.
 - Aproximado: la forma de cada panel, las piezas internas que no se ven en las fotos, los dientes de cada
   engrane y el lugar exacto de cada pieza. No se trabajó sobre planos. La placa dice THINGS3D.
+
+## Fuentes del Kia Rio Hatchback
+
+- Exterior: foto de una unidad blanca vista por atrás y, para el frente, una foto libre de un Rio YB en
+  Wikimedia Commons, solo como referencia. Diseño (parrilla, luces, pilar, tablero): comunicado de Kia Europa.
+- Medidas y mecánica: ficha técnica de Kia Europa de febrero de 2017 y auto-data.net. 4.065 × 1.725 × 1.45 m,
+  2.58 m entre ejes, vías de 1.518 y 1.524 m, 1368 cm³, 72 × 84 mm, 10.5:1, 100 PS y 133 Nm, relaciones de la
+  caja (3.769 a 0.703, reversa 3.700, final 4.267), disco delantero de 256 mm, tambor trasero, llantas
+  185/65 R15 y tanque de 45 litros. Son datos de la versión europea.
+- Motor Kappa (G4LC): bloque de aluminio con bastidor inferior, cadena de distribución, doble variador de
+  levas, balancines de rodillo con ajustador hidráulico e inyección en el múltiple (mymotorlist.com).
+- Colores: nombres y códigos de PaintColourChart y Vernici Spray. Los tonos son aproximados y no se comprobó
+  cuáles se vendieron en cada país. Solo el blanco sigue la foto.
+- Aproximado: no se usaron fotos del interior ni del compartimiento del motor, así que esas formas, los
+  dientes de cada engrane, parte de las cantidades y el lugar exacto de cada pieza son una estimación. La
+  versión puede traer frenos de disco atrás o rines más grandes. La placa dice THINGS3D.
 
 ## Fuentes del Jeep
 

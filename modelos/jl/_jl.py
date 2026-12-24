@@ -9,7 +9,7 @@ import re
 from copy import deepcopy
 from math import cos, radians, sin
 
-from .._vehiculo import ARRIBA, ATRAS, DEBAJO, DERECHA, FRENTE, IZQUIERDA, LADOS, Vehiculo  # noqa: F401
+from .._vehiculo import ARRIBA, ATRAS, DEBAJO, DERECHA, FRENTE, IZQUIERDA, LADOS, Vehiculo, correr_punto, editar  # noqa: F401
 from ..jeep import JEEP
 
 VEHICULO = Vehiculo({"motor", "transmision", "chasis", "carroceria", "interior", "electrico"}, "jlForma")
@@ -52,54 +52,25 @@ ABSOLUTOS = {"jpBrazo": (0, 1), "jpBarraRotulas": (0, 1), "sfTubo": (0,), "sfBar
 ENTEROS = {"jpPiso", "jpUmbralTras", "jpCostadoInt", "jpPorton", "jpBisagraPorton", "jpLuneta", "jpTanque", "jpProtectorTanque", "jpAlfombra"}
 
 
-def _punto(v, f):
-    """Corre los [x, y, z] que haya dentro de una lista anidada."""
-    if isinstance(v, (list, tuple)):
-        if len(v) == 3 and all(isinstance(n, (int, float)) for n in v):
-            return [f(v[0]), v[1], v[2]]
-        return [_punto(n, f) for n in v]
-    return v
-
-
 def _correr(p, f):
     if p["marco"] != "moto" and p["dibujo"] != "cable":
         return
     if "ruta" in p:
-        p["ruta"] = [q and _punto(q, f) for q in p["ruta"]]
+        p["ruta"] = [q and correr_punto(q, f) for q in p["ruta"]]
         puntos = [q for q in p["ruta"] if q]
         p["pos"] = [sum(q[k] for q in puntos) / len(puntos) for k in range(3)]
     elif p["dibujo"] in ABSOLUTOS:
         for i in ABSOLUTOS[p["dibujo"]]:
-            p["args"][i] = _punto(p["args"][i], f)
+            p["args"][i] = correr_punto(p["args"][i], f)
     elif p["dibujo"] in ENTEROS:
         if p["args"][:1] != [False]:             # la mitad delantera del piso y de la alfombra no se mueve
             p["pos"][0] -= LARGO
     elif p["dibujo"] == "jlForma" and not any(p["pos"]):
         for q in p["args"][0]:
             if q[0] == "tubo":
-                q[2] = _punto(q[2], f)
+                q[2] = correr_punto(q[2], f)
     else:
         p["pos"][0] = f(p["pos"][0])
-
-
-def _editar(p, cambio):
-    """cambio: campos de la pieza; tambien definicion, uso, conexion, cantidad y sujeta de su ficha."""
-    for k, v in cambio.items():
-        if callable(v):
-            v = v(p)
-        if k in ("definicion", "uso", "conexion"):
-            p["info"][k] = v
-        elif k == "cantidad":
-            p["info"]["original"] = re.sub(r"(vehículo: )\d+", rf"\g<1>{v}", p["info"]["original"])
-        elif k == "sujeta":
-            p["info"]["original"] = re.sub(r" Se fija con .*", "", p["info"]["original"]) + f" Se fija con {v}."
-        elif k in ("apoyos", "tapa", "grupos"):
-            p["_" + k] = set(v) if k == "grupos" else list(v)
-        elif k == "seccion":
-            p["info"]["original"] = p["info"]["original"].replace(p["seccion"], v, 1)
-            p[k] = v
-        else:
-            p[k] = list(v) if isinstance(v, tuple) else v
 
 
 def sin_lamina(p):
@@ -134,7 +105,7 @@ def heredar(desde, hasta, sin=(), cambios=None, mover=atras, textos=()):
         if p["clave"] in cambios:
             v, lado = cambios[p["clave"]]
             usadas.add(p["clave"])
-            _editar(p, {k: [c.replace("*", lado) for c in q] if k in ("apoyos", "tapa") else q for k, q in v.items()})
+            editar(p, {k: [c.replace("*", lado) for c in q] if k in ("apoyos", "tapa") else q for k, q in v.items()})
         JL.piezas.append(p)
     pedidas = {c for c in (*sin, *cambios) if c in claves}
     assert usadas == pedidas, sorted(pedidas - usadas)
