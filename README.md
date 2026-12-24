@@ -44,6 +44,11 @@ Modelos incluidos:
   (343), la transmisión 4x4 (102), la suspensión, dirección, frenos y ruedas (230), la carrocería
   (155), el interior (127) o el sistema eléctrico y las luces (101). Son 958 piezas distintas.
   *Abrir puertas* abre las cuatro puertas, el cofre y el portón. Ver *Fuentes del Santa Fe*.
+- **Vehículos › Kia Rio Sedán (2017)**: la generación UB renovada, con motor Gamma 1.6 GDI y caja manual
+  de 6 velocidades. Un submenú para armar todo el vehículo (627 piezas; el motor cuenta como una), el
+  motor (289), la caja manual y el embrague (114), la suspensión, dirección, frenos y ruedas (203), la
+  carrocería (154), el interior (134) o el sistema eléctrico y las luces (116). Son 915 piezas distintas.
+  *Abrir puertas* abre las cuatro puertas, el cofre y la cajuela. Ver *Fuentes del Kia Rio*.
 - **Vehículos › Jeep Wrangler Sahara (2016)**: el JK de dos puertas, con V6 Pentastar de 3.6 litros,
   caja manual de 6 velocidades y 4x4. Un submenú para armar todo el vehículo (702 piezas; el motor
   cuenta como una), el motor (402), la transmisión y los ejes (153), la suspensión, dirección, frenos
@@ -80,6 +85,7 @@ cualquier momento, sin perder lo armado.
 
 El refrigerador también tiene sus acabados reales: acero inoxidable, blanco, negro y acero negro.
 El Santa Fe tiene sus ocho colores de fábrica de 2006, con interior gris o beige.
+El Kia Rio tiene ocho colores de fábrica de 2017, con interior negro.
 El Jeep Sahara tiene diez colores de fábrica de 2016. La Rubicon JK tiene esos diez y el gris de las fotos.
 La Rubicon 2026 tiene los diez de su guía de pedidos, siempre con techo y aletas negros.
 
@@ -100,7 +106,7 @@ si la vista se acerca a cada pieza (en *Rápida* queda fija).
 El panel **Capas y corte** aparece en el cuerpo humano. Cada capa (piel, músculos, nervios, venas, arterias, órganos y
 huesos) se puede ver, dejar transparente u ocultar, y *Cortar el modelo* lo parte por donde quieras para ver el interior.
 
-El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
+El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Kia Rio, el Jeep, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
 
 ## Galería
 
@@ -171,6 +177,28 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigera
 | ![Motor V6](docs/imagenes/santafe-motor.jpg) | ![Chasis](docs/imagenes/santafe-chasis.jpg) | ![Tablero](docs/imagenes/santafe-interior.jpg) | ![Sistema eléctrico](docs/imagenes/santafe-electrico.jpg) |
 
 ![Colores del Santa Fe](docs/imagenes/colores-santafe.jpg)
+
+### Kia Rio Sedán 2017
+
+![Kia Rio](docs/imagenes/rio.jpg)
+
+| Por atrás | Lado derecho | Puertas abiertas |
+| --- | --- | --- |
+| ![Por atrás](docs/imagenes/rio-atras.jpg) | ![Lado derecho](docs/imagenes/rio-derecha.jpg) | ![Puertas abiertas](docs/imagenes/rio-abierto.jpg) |
+
+| Tablero | Bajo el cofre | Por debajo |
+| --- | --- | --- |
+| ![Tablero](docs/imagenes/rio-interior.jpg) | ![Bajo el cofre](docs/imagenes/rio-cofre.jpg) | ![Por debajo](docs/imagenes/rio-debajo.jpg) |
+
+| Motor 1.6 GDI | Caja manual | Engranes de la caja |
+| --- | --- | --- |
+| ![Motor](docs/imagenes/rio-motor.jpg) | ![Caja manual](docs/imagenes/rio-transmision.jpg) | ![Engranes](docs/imagenes/rio-engranes.jpg) |
+
+| Suspensión, frenos y ruedas | Sistema eléctrico |
+| --- | --- |
+| ![Chasis](docs/imagenes/rio-chasis.jpg) | ![Sistema eléctrico](docs/imagenes/rio-electrico.jpg) |
+
+![Colores del Kia Rio](docs/imagenes/colores-rio.jpg)
 
 ### Jeep Wrangler Sahara 2016
 
@@ -285,7 +313,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 2. Anótalo en su categoría dentro de `CATEGORIAS`, en `modelos/__init__.py`.
 
 Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`, `modelos/africa/`,
-`modelos/refri/`, `modelos/santafe/`, `modelos/jeep/`, `modelos/rubicon_jk/` y
+`modelos/refri/`, `modelos/santafe/`, `modelos/rio/`, `modelos/jeep/`, `modelos/rubicon_jk/` y
 `modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas). Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
 cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
 `puertasCerradas` empiezan cerradas.
@@ -388,6 +416,22 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
   originales (faro, farol trasero, parrilla y defensa delantera) del mismo catálogo.
 - Aproximado: las medidas de cada panel, la forma del interior y el lugar exacto de cada pieza. No
   se trabajó sobre planos.
+
+## Fuentes del Kia Rio
+
+- Exterior e interior: fotos de un sedán plateado con caja manual. Es la carrocería anterior (UB) con el
+  frente renovado; la siguiente llegó a México como modelo 2018 (motor.es, Motorpasión México).
+- Equipo de la versión EX mexicana: Motorpasión México y Autocosmos. Seis bolsas de aire, pantalla de
+  7 pulgadas, botón de encendido, sensores y cámara de reversa.
+- Medidas y mecánica: Kia Media, Rio 2017. 4.369 × 1.72 × 1.455 m, 2.57 m entre ejes, motor de
+  77 × 85.44 mm, relaciones de la caja (3.615 a 0.703, reversa 3.700, final 4.059), discos de 256 y
+  262 mm, llantas 185/65 R15, repuesto T125/80 D15 y tanque de 43 litros. Son datos de la versión de EE. UU.
+- Piezas y nombres del motor, la caja manual, los semiejes, el amortiguador delantero y el escape: catálogo
+  de repuestos de kiapartsnow.com para el Rio 2017. Las demás cantidades son una estimación.
+- Colores: nombres y códigos de PaintScratch; interior de Cars.com. Los tonos son aproximados y no se
+  comprobó cuáles se vendieron en cada país. Solo el plateado sigue las fotos.
+- Aproximado: la forma de cada panel, las piezas internas que no se ven en las fotos, los dientes de cada
+  engrane y el lugar exacto de cada pieza. No se trabajó sobre planos. La placa dice THINGS3D.
 
 ## Fuentes del Jeep
 
