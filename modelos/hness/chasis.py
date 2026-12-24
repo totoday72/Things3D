@@ -103,7 +103,7 @@ for s, lado, lado_f in DER_IZQ:
     pieza(f"placaPie{i}", f"Placa del hule {lado}", "hPlaca2", S, ("Lámina de acero.", "Aprieta el hule contra la barra.", "Va debajo del reposapiés."),
           [f"hulePie{i}"], C, (5, 1.8), pos=(-18.6, 27.25, s * 22), giro=(90, 90, 0), tipo="placaPie", cantidad=2)
     pieza(f"soporteAcomp{i}", f"Soporte {lado} del acompañante", "hSoporteAcomp", S,
-          ("Brazo de aluminio pulido con ventanas triangulares.", "Sostiene el reposapiés del acompañante" + (" y el silenciador." if s > 0 else "."),
+          ("Pieza maciza de aluminio fundido con dos ventanas.", "Sostiene el reposapiés del acompañante" + (" y el silenciador." if s > 0 else "."),
            f"Se atornilla al cuadro del lado {lado}."), [f"soportePie{i}"], C, (s,), sujeta="2 pernos")
     pieza(f"barraAcomp{i}", f"Reposapiés {lado} del acompañante", "hBarraAcomp", S, ("Barra plegable de aluminio.", "Apoya el pie del acompañante. Se guarda cuando va solo el conductor.", "Se articula en su soporte."),
           [f"soporteAcomp{i}"], C, (s,))
@@ -141,10 +141,10 @@ pieza("topeCab", "Tope de hule del caballete", "hTope2", S, (GOMA, "Amortigua el
 
 # ---------- Escape ----------
 S = "Escape"
-pieza("empaqueEsc", "Empaque del escape", "hEmpaque", S, ("Aro de metal blando.", "Impide que se escape gas en la unión con el motor.", "Va en el puerto de escape."), ["cuadro", "motorArmado", "culata"], C, (2.1, 1.7, 0.4), pos=(15.6, 62.9, 0), giro=(0, 90, 0))
+pieza("empaqueEsc", "Empaque del escape", "hEmpaque", S, ("Aro de metal blando.", "Impide que se escape gas en la unión con el motor.", "Va en el puerto de escape."), ["cuadro", "motorArmado", "culata"], C, (2.1, 1.7, 0.4), pos=(19, 62.9, 0), giro=(0, 90, 0))
 pieza("tuboEscape", "Tubo de escape", "hTuboEscape", S, ("Tubo cromado de doble pared, que no se pone azul con el calor.", "Lleva los gases calientes del motor al silenciador.", "Baja por el frente y pasa por la derecha."),
       ["empaqueEsc"], C, sujeta="2 tuercas")
-pieza("sensorO2", "Sensor de oxígeno", "hSensorOxigeno", S, ("Sonda de cerámica dentro de un cuerpo de acero.", "Mide el oxígeno de los gases para que la computadora ajuste la mezcla.", "Se enrosca en el tubo de escape."), ["tuboEscape"], CE, pos=(25.4, 52, 5), giro=(0, 0, -62))
+pieza("sensorO2", "Sensor de oxígeno", "hSensorOxigeno", S, ("Sonda de cerámica dentro de un cuerpo de acero.", "Mide el oxígeno de los gases para que la computadora ajuste la mezcla.", "Se enrosca en el tubo de escape."), ["tuboEscape"], CE, pos=(27.7, 51.8, 6.8), giro=(0, 0, -62))
 pieza("empaqueSil", "Empaque del silenciador", "hEmpaque", S, ("Aro de fibra comprimida.", "Sella la unión del tubo con el silenciador.", "Va entre los dos."), ["tuboEscape"], C, (2.35, 2.17, 1.8), pos=(-20.6, 23.9, 16.8), giro=(-3.4, -90, 0))
 pieza("silenciador", "Silenciador", "hSilenciador", S, ("Cono cromado con cámaras internas.", "Baja el ruido y da a la H'ness su sonido grave. Lleva el catalizador.", "Va del lado derecho, hasta la rueda trasera."),
       ["empaqueSil", "soporteAcomp1"], C, sujeta="pernos de 8×35 y 8×50")
@@ -166,9 +166,9 @@ serie(3, "collarAire", "Collarín de la caja", "hAnillo", S, (COLLAR, "Impide qu
       args=lambda i: ("zinc", 0.6, 0.35, 0.9), pos=lambda i: ((-20, 69.6, -5), (-28, 68.8, 4), (-26, 49, 0))[i], giro=lambda i: (90, 0, 0))
 pieza("botaAire", "Tubo de conexión", "hBotaAire", S, ("Fuelle de hule.", "Lleva el aire limpio al cuerpo de aceleración.", "Une la caja con la inyección."), ["cajaAire"], C, pos=(-13.4, 65.2, 0), giro=(0, 0, 0))
 pieza("bandaAire", "Abrazadera del tubo", "hAbrazadera", S, ("Banda de acero con tornillo.", "Aprieta el tubo para que no entre polvo.", "Rodea el tubo de conexión."), ["botaAire"], C, (2.9,), pos=(-11.2, 65.2, 0), giro=(0, 90, 0))
-pieza("elemento", "Elemento del filtro", "hElemento", S, ("Papel plegado en un marco.", "Atrapa el polvo antes de que llegue al motor. Se cambia, no se lava.", "Va dentro de la caja."), ["cajaAire"], C, pos=(-22.4, 59.4, 6))
+pieza("elemento", "Elemento del filtro", "hElemento", S, ("Papel plegado en un marco.", "Atrapa el polvo antes de que llegue al motor. Se cambia, no se lava.", "Va dentro de la caja."), ["cajaAire"], C, pos=(-26.3, 59.4, 6))
 for i, z in enumerate((7.1, 7.4), 1):
-    pieza(f"selloAire{i}", f"Sello de la caja {i}", "hAnillo", S, ("Cordón de hule espuma.", "Cierra la caja para que todo el aire pase por el filtro.", "Va en el borde de la tapa."), ["elemento"], C, ("espuma", 8.3, 8, 0.25), pos=(-22.2, 59.6, z), tipo="selloAire", cantidad=2)
+    pieza(f"selloAire{i}", f"Sello de la caja {i}", "hAnillo", S, ("Cordón de hule espuma.", "Cierra la caja para que todo el aire pase por el filtro.", "Va en el borde de la tapa."), ["elemento"], C, ("espuma", 8.3, 8, 0.25), pos=(-26.2, 59.6, z), tipo="selloAire", cantidad=2)
 pieza("tapaAire", "Tapa del filtro de aire", "hTapaAire", S, ("Tapa de plástico.", "Cierra la caja y sostiene el elemento.", "Va del lado derecho."), ["elemento", "selloAire1", "selloAire2"], C, sujeta="6 tornillos", tapa=["elemento", "selloAire1", "selloAire2"])
 pieza("ducto", "Ducto de entrada", "hDucto", S, ("Boca de plástico.", "Toma el aire fresco de debajo del asiento.", "Va arriba de la caja."), ["cajaAire"], C, pos=(-25, 70.6, 0))
 pieza("respiradero", "Manguera del respiradero", "hManguera", S, ("Manguera de hule.", "Lleva los gases del cárter a la caja para volver a quemarlos.", "Va del motor a la caja."), ["cajaAire"], C, ("hule", [(-13.6, 61, -5), (-9, 60, -7), (-6, 54, -8), (-6, 49, -7.6)], 0.75))
@@ -179,23 +179,23 @@ pieza("vinilAire", "Tubo de vinilo", "hManguera", S, ("Manguera delgada.", "Deja
 
 # ---------- Canister ----------
 S = "Canister (vapores de gasolina)"
-CAN = (35.4, 53, 0)
-pieza("soporteCan", "Soporte del canister", "hSoporteCanister", S, ("Placa de acero.", "Sostiene el canister.", "Se atornilla al tubo delantero del cuadro."), ["cuadro"], C, pos=CAN, giro=(0, 0, -28), sujeta="pernos con brida")
-serie(2, "gomaCan", "Goma del canister", "hAnillo", S, (GOMA, "Quita la vibración.", "Rodea el canister."), ["soporteCan"], C, args=lambda i: ("hule", 3.14, 2.92, 1.2, "y"),
-      pos=lambda i: ((CAN[0] + 0.7, CAN[1] + 1.3, 0), (CAN[0] - 0.95, CAN[1] - 1.8, 0))[i], giro=lambda i: (0, 0, -28))
-pieza("canister", "Canister", "hCanister", S, ("Bote de plástico lleno de carbón activo.", "Guarda los vapores de gasolina del tanque para que el motor los queme.", "Va delante del motor."), ["soporteCan", "gomaCan1"], C, pos=CAN, giro=(0, 0, -28))
+CAN = (-14.7, 54.6, 3.6)
+pieza("soporteCan", "Soporte del canister", "hSoporteCanister", S, ("Placa de acero.", "Sostiene el canister.", "Rodea el canister y se atornilla a la caja del filtro."), ["cuadro", "cajaAire"], C, pos=CAN, sujeta="pernos con brida")
+serie(2, "gomaCan", "Goma del canister", "hAnillo", S, (GOMA, "Quita la vibración.", "Rodea el canister."), ["soporteCan"], C, args=lambda i: ("hule", 4.14, 3.92, 0.7),
+      pos=lambda i: (CAN[0], CAN[1], CAN[2] + (-1.95, -0.95)[i]))
+pieza("canister", "Canister", "hCanister", S, ("Bote de plástico lleno de carbón activo.", "Guarda los vapores de gasolina del tanque para que el motor los queme.", "Va detrás del cilindro, del lado derecho."), ["soporteCan", "gomaCan1"], C, pos=CAN)
 pieza("solenoide", "Válvula de purga", "hSolenoide", S, ("Válvula eléctrica.", "Abre el paso de los vapores hacia el motor cuando la computadora lo ordena.", "Va entre el canister y la inyección."), ["cuadro"], CE, pos=(24, 74.6, 4.4))
 pieza("unionCan", "Unión de mangueras", "hAnillo", S, ("Tubo corto de plástico.", "Une dos mangueras de purga.", "Va cerca de la inyección."), ["solenoide"], C, ("plastico", 0.42, 0.25, 2.4), pos=(3, 75.3, 3.9), giro=(0, 90, 0))
 for clave, nombre, ruta in (
-        ("purgaA", "Manguera de purga A", [(39.4, 58.8, 0.8), (40, 63, 2.6), (34, 72, 4.4), (27, 74.6, 4.4)]),
+        ("purgaA", "Manguera de purga A", [(-17.6, 57.5, 8.6), (-19.4, 60.4, 8), (-17.4, 67, 5.4), (-10, 73.4, -2.8), (10, 75.6, -3.4), (24, 77, -1), (29, 76, 3), (27, 74.6, 4.4)]),
         ("purgaB", "Manguera de purga B", [(21, 74.6, 4.4), (14, 75.2, 4.2), (5.4, 75.3, 3.9)]),
         ("purgaC", "Manguera de purga C", [(3, 75.3, 3.9), (-3, 74, 3.6), (-8, 71.4, 2.4)]),
-        ("aireCan", "Manguera de aire", [(38, 59.4, -1.4), (38.4, 63, -2.6), (32, 72, -5), (22, 75, -4.6), (12, 78.4, -4)]),
-        ("drenCan", "Manguera de drenaje del canister", [(32, 46.7, 0), (30.8, 43, -2), (29, 36, -4), (28, 30, -5)])):
+        ("aireCan", "Manguera de aire", [(-18.8, 56, 8.6), (-20.8, 59, 7.6), (-18.6, 66.4, 3.4), (-11, 74, -3.8), (0, 77, -4.2), (12, 78.4, -4)]),
+        ("drenCan", "Manguera de drenaje del canister", [(-14.3, 50.2, 2.6), (-15, 47.6, 1.6), (-17.6, 43, 0), (-18, 34, -1), (-18, 27, -1.4)])):
     pieza(clave, nombre, "hManguera", S, ("Manguera de hule.", "Lleva los vapores de gasolina." if clave != "drenCan" else "Deja salir el agua al suelo.", "Va sujeta con grapas."),
           ["canister", "solenoide"], C, ("hule", ruta, 0.45))
 serie(4, "grapaCan", "Grapa de manguera", "hGrapa2", S, ("Aro de alambre.", "Sujeta la manguera a su boquilla.", "Va en las puntas de las mangueras de purga."), ["purgaA", "purgaB", "purgaC"], C,
-      args=lambda i: (0.52,), pos=lambda i: ((39.5, 59.8, 1), (27.8, 74.4, 4.4), (20, 74.7, 4.4), (4.4, 75.3, 3.9))[i], giro=lambda i: ((90, 0, 0), (0, 90, 0), (0, 90, 0), (0, 90, 0))[i])
+      args=lambda i: (0.52,), pos=lambda i: ((-18, 58, 8.5), (27.8, 74.4, 4.4), (20, 74.7, 4.4), (4.4, 75.3, 3.9))[i], giro=lambda i: ((60, 0, 40), (0, 90, 0), (0, 90, 0), (0, 90, 0))[i])
 
 # ---------- Tanque ----------
 S = "Tanque de gasolina"
@@ -219,8 +219,8 @@ pieza("nivel", "Medidor de nivel", "hNivel", S, ("Flotador con un sensor.", "Dic
 pieza("tubocarga", "Tubo de carga", "hManguera", S, ("Tubo delgado.", "Lleva los vapores de la boca del tanque al canister.", "Va dentro del túnel del tanque."), ["tanque"], C, ("negroMate", [(12, 79.4, -4), (6, 79.8, -4.2), (-2, 79.6, -4.4), (-8, 79, -4.4)], 0.4))
 pieza("tapaTanque", "Tapón del tanque", "hTapaTanque", S, ("Tapa cromada con llave.", "Cierra el tanque y deja entrar aire a medida que baja la gasolina.", "Va arriba del tanque."), ["tanque"], C, pos=(15, 97.2, 0), sujeta="tornillos")
 for i, (s, _, lado) in enumerate(DER_IZQ, 1):
-    pieza(f"rotulo{i}", f"Rótulo HONDA {lado}", "hRotuloTanque", S, ("Letras cromadas con borde negro.", "Es la marca del fabricante.", "Va a los lados del tanque."), ["tanque"], C, (s,))
-pieza("pelicula", "Película protectora", "hPelicula", S, ("Lámina transparente adhesiva.", "Cuida la pintura del roce del pantalón.", "Va en la parte de atrás del tanque."), ["tanque"], C, (5, 3), pos=(-17.6, 84.2, 0), giro=(-60, 0, 90))
+    pieza(f"rotulo{i}", f"Rótulo HONDA {lado}", "hRotuloTanque", S, ("Letras plateadas con remates rectos.", "Es la marca del fabricante.", "Va a los lados del tanque."), ["tanque"], C, (s,))
+pieza("pelicula", "Película protectora", "hPelicula", S, ("Lámina transparente adhesiva.", "Cuida la pintura del roce del pantalón.", "Va en la parte de atrás del tanque."), ["tanque"], C, (5, 3), pos=(-13, 89.1, 0), giro=(-90, -30, 90))
 
 # ---------- Asiento ----------
 S = "Asiento"
@@ -239,12 +239,12 @@ for clave, x, y, s in (("gromTapaA", -24, 66.6, 1), ("gromTapaB", -46, 67, 1), (
     pieza(clave, "Goma de la tapa " + {"gromTapaA": "A", "gromTapaB": "B", "gromTapa1": "izquierda 1", "gromTapa2": "izquierda 2"}[clave], "hAnillo", S, (GOMA, "Recibe el poste de la tapa y la sostiene a presión.", "Va en el cuadro."),
           ["cuadro"], C, ("hule", 1, 0.52, 0.9), pos=(x, y, s * 12.4 - 0.45), tipo="gromTapa" if clave[-1] in "12" else clave, cantidad=2 if clave[-1] in "12" else 1)
 pieza("tapaInterior", "Tapa interior derecha", "hTapaInterior", S, ("Lámina de plástico.", "Separa el depósito del freno y los cables de la tapa pintada.", "Va detrás de la tapa derecha."), ["cuadro", "cajaAire"], C)
-pieza("chapa", "Cerradura de la tapa", "hChapa", S, ("Cilindro con llave.", "Cierra con llave el acceso a los fusibles y al asiento.", "Va en la tapa derecha."), ["tapaLat1"], C, pos=(-25.6, 55.6, 14.2), sujeta="1 resorte plano y 1 placa")
-pieza("resorteChapa", "Resorte de la cerradura", "hResorteChapa", S, ("Lámina en forma de U.", "Traba la cerradura en la tapa.", "Va detrás de la tapa."), ["chapa"], C, pos=(-25.6, 55.6, 13.4))
-pieza("placaChapa", "Placa de la cerradura", "hPlacaMontaje", S, ("Lámina de acero.", "Es donde engancha la cerradura.", "Va en el cuadro."), ["cuadro"], C, (3, 2.4), pos=(-24, 54.4, 11.8))
+pieza("chapa", "Cerradura de la tapa", "hChapa", S, ("Cilindro con llave.", "Cierra con llave el acceso a los fusibles y al asiento.", "Va en la tapa derecha."), ["tapaLat1"], C, pos=(-27.6, 54, 14), sujeta="1 resorte plano y 1 placa")
+pieza("resorteChapa", "Resorte de la cerradura", "hResorteChapa", S, ("Lámina en forma de U.", "Traba la cerradura en la tapa.", "Va detrás de la tapa."), ["chapa"], C, pos=(-27.6, 54, 13.2))
+pieza("placaChapa", "Placa de la cerradura", "hPlacaMontaje", S, ("Lámina de acero.", "Es donde engancha la cerradura.", "Va en el cuadro."), ["cuadro"], C, (3, 2.4), pos=(-26.4, 53, 11.8))
 pieza("collarTapa", "Collarín de la tapa", "hAnillo", S, (COLLAR, "Da un apoyo firme a la tapa.", "Va en el punto de abajo."), ["cuadro"], C, ("zinc", 0.8, 0.52, 1), pos=(-29, 55, 11.9))
 for i, (s, _, lado) in enumerate(DER_IZQ, 1):
     pieza(f"tapaLat{i}", f"Tapa lateral {lado}", "hTapaLateral", S, ("Panel de plástico pintado del color de la moto.", "Cubre el filtro de aire y la batería.", f"Va bajo el asiento, del lado {lado[:-1]}o."),
           ["cuadro"] + (["gromTapaA", "gromTapaB", "tapaInterior"] if s > 0 else ["gromTapa1", "gromTapa2"]), C, (s,))
-    pieza(f"insignia{i}", f"Insignia H'ness {lado}", "hInsignia", S, ("Placa cromada con el nombre del modelo.", "Identifica la moto: H'ness CB350.", "Va al centro de la tapa lateral."), [f"tapaLat{i}"], C, (s,),
-          pos=(-35.6, 64.4, s * 16.3), giro=(0, 0, 0))
+    pieza(f"insignia{i}", f"Insignia H'ness {lado}", "hInsignia", S, ("Placa metálica con el nombre del modelo en relieve.", "Identifica la moto: H'ness CB350.", "Va al centro de la tapa lateral."), [f"tapaLat{i}"], C, (s,),
+          pos=(-34.6, 63.4, s * 16.12), giro=(0, 0, 0))

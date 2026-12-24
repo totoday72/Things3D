@@ -128,9 +128,9 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Jeep, el refrigera
 
 ### Honda H'ness CB350
 
-| Lado izquierdo | Motor abierto |
-| --- | --- |
-| ![Lado izquierdo](docs/imagenes/hness-izquierda.jpg) | ![Motor abierto](docs/imagenes/hness-motor.jpg) |
+| Detalle del lado derecho | Lado izquierdo | Motor abierto |
+| --- | --- | --- |
+| ![Detalle del lado derecho](docs/imagenes/hness-lateral.jpg) | ![Lado izquierdo](docs/imagenes/hness-izquierda.jpg) | ![Motor abierto](docs/imagenes/hness-motor.jpg) |
 
 ![Colores de la H'ness](docs/imagenes/colores-hness.jpg)
 
@@ -342,6 +342,8 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
   cantidades, así que las cantidades de esas piezas son una estimación.
 - Medidas generales: ficha técnica y folleto de Honda. La forma de cada pieza y su lugar
   exacto son aproximados, porque los catálogos no traen planos.
+- Costados: el lado derecho (motor, tapas, tanque, soporte del reposapiés) sigue una foto de la
+  moto real. El izquierdo repite ese estilo, sin foto de referencia.
 
 ## Fuentes de la Apache
 

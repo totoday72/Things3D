@@ -4,8 +4,9 @@
 import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
 import { contorno, rect, circulo, hueco, conHuecos, encoger, polar, correa, rad, anillo } from './../moto/forma.js';
-import { tapaLateral, pernosTapa, valvula, selloValvula, asientoResorte, resorteValvula, platillo, cuna } from './../moto/motor.js';
+import { tapaLateral, valvula, selloValvula, asientoResorte, resorteValvula, platillo, cuna } from './../moto/motor.js';
 import { Moto, H, EJES, lados } from './medidas.js';
+import { escribirHonda } from './rotulos.js';
 
 const { primario: PRIM, secundario: SEC, balanceador: BAL, tambor: TAMBOR, barra: BARRA, cambio: CAMBIO, bomba: BOMBA, filtro: FILTRO, marcha: MARCHA } = EJES;
 const redonda = () => { const d = new Moto(); d.redonda = true; return d; };
@@ -16,10 +17,16 @@ const huecoRz = (w, h, r, cx = 0, cz = 0) => new THREE.Path(rz(w, h, r, cx, cz).
 // ---------- Carter ----------
 const CARTER = [[7.2, 10.2], [9.8, 6.9], [11.9, 3.6], [11.9, -1.6], [9, -6.6], [4, -9.4], [-6, -9.9], [-16, -9.7], [-21.4, -7.8],
   [-22.8, -2.5], [-21, 3], [-15.5, 6.3], [-10.8, 6.6], [-9.6, 5.1], [-5.3, 5.1], [-5, 7.2], [-5, 10.2]];
-const TAPA_I = [[11.9, 3.6], [11.9, -1.6], [8.4, -6.8], [1, -9.3], [-6.6, -9.6], [-8.4, -5], [-8.7, 0], [-9.9, 4.4], [-10, 8.8], [-7.4, 11],
-  [-4.4, 10.1], [4, 10.1], [8.6, 7]];
-const TAPA_D = [[11.7, 3.6], [11.8, -1.4], [10, -7], [4, -9.6], [-6, -9.9], [-15.4, -9.3], [-20.4, -5], [-21, 3], [-18.4, 8.8], [-11.5, 11.4],
-  [-5.4, 9.6], [-1, 7.2], [6, 6.8]];
+// Contorno de las tapas (la pestaña con tornillos) y del cuerpo abombado que sale de ellas.
+const TAPA_I = [[14.2, 3.2], [14.8, -1], [12.6, -6.2], [8.4, -9.6], [1, -10.4], [-6.6, -10], [-8.4, -5], [-8.7, 0], [-9.9, 4.4], [-10.4, 9.2],
+  [-8, 11.6], [-4.4, 10.8], [3, 10.4], [9, 8.4]];
+const TAPA_D = [[14.6, 3.2], [15.2, -1], [13.4, -6], [9, -9.6], [0, -10.4], [-14.4, -9.8], [-19.4, -6.2], [-21.6, 1.6], [-20.6, 7.4], [-17.6, 11.4],
+  [-13, 13.2], [-8, 12.8], [-3.7, 11], [2, 9.8], [6.3, 8.9], [11.6, 6.6]];
+const arco = (r, de, a, [x, y], n) => Array.from({ length: n + 1 }, (_, i) => polar(r, rad(de + (a - de) * i / n), x, y));
+const CUERPO_I = [...arco(8.4, -60, -28, [0, 0], 3), [11.9, -1.6], [11.9, 4], ...arco(8.4, 40, 110, [0, 0], 6), [-5.6, 9.6], [-8.7, 8.2], [-8.4, 3.4], [-7.5, -1.4], [-6.8, -5.8], [-3, -8.2]];
+const CUERPO_D = [...arco(8.9, 35, 290, PRIM, 22), [-1, -6.7], [8, -6.5], [12, -4.7], [13.3, -1], [12.4, 2.6], [8.6, 5], [0, 6.3]];
+const TORNILLOS_I = [[13, 2.6], [13.1, -2.8], [10.4, -7], [5, -9.2], [-1, -9.4], [-5.6, -8.9], [-9.3, 8.4], [-6.8, 10.5], [0, 9.6], [6, 8.5], [11, 6.2]];
+const TORNILLOS_D = [[-14, 12], [-7.7, 11.8], [-1.8, 9.5], [4.2, 8.5], [10.6, 6.2], [13.5, 2.5], [13.7, -2.8], [11, -7], [4.6, -9.1], [1.4, -9.4], [-8.2, -9.1], [-14.2, -8.8], [-18.5, -5.6], [-20.5, 2.2], [-18.9, 8.2]];
 const PERNOS = [[10.6, 3.2], [10.7, -1.2], [8.2, -5.6], [3.4, -8.4], [-6, -8.9], [-15.6, -8.6], [-20.3, -6.8], [-21.6, -2.4], [-19.8, 2.2], [-14.8, 5.2]];
 const ALOJAMIENTOS = { // radio del rodamiento a la izquierda y a la derecha
   cig: [[0, 0], 3.8, 4.25], prim: [PRIM, 2.1, 2.5], sec: [SEC, 3.1, 2.35], bal: [BAL, 2.35, 2.6], tam: [TAMBOR, 1, 2.1],
@@ -36,6 +43,9 @@ export function hCarter(lado) {
   d.extr(m, pared, ...z(4.4, 5.1));
   const cara = contorno(lado < 0 ? TAPA_I : TAPA_D, 1.6); cara.holes.push(...huecos.filter((h, i) => lado > 0 || i !== 2));
   d.extr(m, cara, ...z(5.0, 5.5));
+  // Asiento de la tapa: sobresale del carter, como en la moto real
+  const borde = lado < 0 ? TAPA_I : TAPA_D;
+  d.extr(m, conHuecos(contorno(borde, 1.6), new THREE.Path(contorno(encoger(borde, 0.9), 1.3).getPoints(10).reverse())), ...z(3.6, 5.1), 0.12);
   if (lado < 0) d.buje(H.fundicionClara, 3.9, 3.1, -5.9, -4.4, SEC);
   // Refuerzos de los rodamientos; los del cigueñal entran hacia los contrapesos
   for (const [c, i, r] of Object.values(ALOJAMIENTOS)) { const q = lado < 0 ? i : r; d.buje(H.fundicionClara, q + 0.42, q, ...z(c[0] || c[1] ? 3.95 : 3.1, 5.42), c); }
@@ -133,46 +143,72 @@ export function hChaveta(l = 2.5) { const s = new THREE.Shape(); s.absarc(0, 0, 
 const TUNEL = () => huecoRz(8.4, 2.1, 0.8, 0, -6.5);
 const ESPARRAGOS = [[-4.9, 4.7], [4.9, 4.7], [-4.9, -4.4], [4.9, -4.4]];   // x, z
 const agujeros = () => ESPARRAGOS.map(([x, z]) => hueco(0.6, x, -z));
-// Aleta negra con el canto maquinado, como en la moto real.
-const aleta = (d, w, h, y, ...huecos) => {
-  d.placa(H.motorNegro, conHuecos(rz(w, h, 1.6, 0, -1), ...huecos), y, y + 0.42, 0.06, 10);
-  d.placa(H.filo, conHuecos(rz(w + 0.1, h + 0.1, 1.65, 0, -1), huecoRz(w - 0.3, h - 0.3, 1.5, 0, -1)), y + 0.12, y + 0.3, 0, 10);
+// Contorno de una aleta vista desde arriba. muesca: ancho del corte al centro de los costados.
+const contornoAleta = (w, h, cx, cz, muesca = 0) => {
+  const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - h / 2, z1 = cz + h / 2, m = muesca / 2, f = 1.9;
+  const der = m ? [[cx + m, -z1], [cx + m, -z1 + f], [cx - m, -z1 + f], [cx - m, -z1]] : [];
+  const izq = m ? [[cx - m, -z0], [cx - m, -z0 - f], [cx + m, -z0 - f], [cx + m, -z0]] : [];
+  return [[x1, -z1], ...der, [x0, -z1], [x0, -z0], ...izq, [x1, -z0]].reverse();
 };
+// Aletas de la culata: el canto maquinado queda brillante y sobresale un poco.
+const aletaCulata = (d, y, w, h, cx, muesca, ...huecos) => {
+  const pts = contornoAleta(w, h, cx, -1, muesca), r = muesca ? 0.7 : 2.2, dentro = encoger(pts, 0.32);
+  d.placa(H.motorNegro, conHuecos(contorno(encoger(pts, 0.12), r), ...huecos), y, y + 0.56, 0.08, 8);
+  d.placa(H.filo, conHuecos(contorno(pts, r), new THREE.Path(contorno(dentro, r * 0.9).getPoints(8).reverse())), y + 0.1, y + 0.46, 0.07, 8);
+};
+const FUERA_CULATA = 0.8;                       // la culata queda corrida hacia el escape
 export function hCilindro() {
   const d = new Moto();
   d.placa(H.motorNegro, conHuecos(rz(13.4, 15.4, 1.4, 0, -1.1), hueco(3.9), TUNEL(), ...agujeros()), 10.3, 11.2);
   d.placa(H.motorNegro, conHuecos(rz(11.8, 14.2, 1.8, 0, -1.1), hueco(3.9), TUNEL(), ...agujeros()), 11.2, 23);
-  for (let i = 0; i < 9; i++) aleta(d, 16.4, 18, 11.9 + i * 1.22, hueco(3.9), TUNEL(), ...agujeros());
+  // Las aletas crecen hacia arriba y tienen el canto redondo
+  for (let i = 0; i < 9; i++) {
+    const k = i / 8, f = conHuecos(rz(13.9 + 5 * k, 15.8 + 2.4 * k, 2.4, 0.5 * k, -1), hueco(3.9), TUNEL(), ...agujeros());
+    d.placa(H.motorNegro, f, 11.85 + i * 1.24, 12.41 + i * 1.24, 0.22, 10);
+  }
+  // Nervios entre aletas y tapa de la cadena
+  lados((s) => { for (const x of [-4.4, 4.4]) d.caja(H.motorNegro, [0.7, 11.4, 0.7], [x, 17.2, -1.1 + s * 7.2]); });
   d.buje(H.hierro, 3.95, 3.5, 8.3, 23, [0, 0], 'y');
   return d.perno([5.6, 11.2, -7.4], '+y', 0.42);
 }
 export function hCulata() {
-  const d = new Moto(), m = H.motorNegro;
+  const d = new Moto(), m = H.motorNegro, cx = FUERA_CULATA;
   d.placa(m, conHuecos(rz(12.4, 14.8, 1.6, 0, -1.1), TUNEL(), hueco(1.55, -1.75, -1), hueco(1.25, 1.75, 1), ...agujeros()), 23.1, 26.2);
-  for (let i = 0; i < 4; i++) aleta(d, 16.4 - i * 0.25, 18, 23.4 + i * 1.22, huecoRz(11, 13, 1, 0, -1.1));
+  for (let i = 0; i < 6; i++) aletaCulata(d, 23.3 + i * 1.3, 20.6 - Math.max(0, i - 3) * 0.3, 18.6, cx, i > 2 ? 6.8 : 0, huecoRz(11, 13, 1, 0, -1.1));
   d.placa(m, conHuecos(rz(12.6, 15, 1.7, 0, -1.1), huecoRz(11.2, 13.6, 1.2, 0, -1.1)), 26.2, 31);
-  d.torno(m, [[1.5, 0], [2.1, 0], [2.1, 2.4], [1.5, 2.4], [1.5, 0]], [-8.4, 27.2, 0], 'x', 28).suave(m, [0.7, 3.4, 7], [-8.2, 27.2, 0], 0.3);
-  d.torno(m, [[1.6, 0], [2.3, 0], [2.3, 2.4], [1.6, 2.4], [1.6, 0]], [6, 26.4, 0], 'x', 28);
-  lados((s) => d.cil(H.zinc, 0.38, 2.2, [9, 26.4, s * 2.9], 'x', 12).cil(m, 0.7, 1.4, [7.8, 26.4, s * 2.9], 'x', 14));
-  d.en([0, 24.9, 4.6], [62, 0, 0], (q) => q.buje(m, 1.7, 0.75, 0.4, 3.2, [0, 0], 'y'));     // asiento de la bujia
+  d.placa(m, conHuecos(rz(18.4, 16.8, 2.4, cx, -1.1), huecoRz(11.2, 13.6, 1.2, 0, -1.1)), 30.4, 31, 0.1);
+  // Puertos de admision y de escape, que asoman entre las aletas
+  d.torno(m, [[1.5, 0], [2.6, 0], [2.6, 3.2], [1.5, 3.2], [1.5, 0]], [-9.3, 27.2, 0], 'x', 28).suave(m, [0.9, 5, 7.4], [-8.6, 27.2, 0], 0.3);
+  d.torno(m, [[1.6, 0], [3, 0], [3, 5], [1.6, 5], [1.6, 0]], [6, 26.4, 0], 'x', 28);
+  lados((s) => d.cil(H.zinc, 0.38, 2.4, [12.2, 26.4, s * 2.9], 'x', 12).cil(m, 0.85, 5, [8.6, 26.4, s * 2.9], 'x', 14));
+  d.en([0, 24.4, 3.7], [46, 0, 0], (q) => q.buje(m, 1.7, 0.75, 0.4, 3.6, [0, 0], 'y'));     // asiento de la bujia
   for (const [x, z] of ESPARRAGOS) d.cil(H.zinc, 1, 0.2, [x, 26.3, z], 'y', 20).cil(H.zinc, 0.85, 0.9, [x, 26.85, z], 'y', 6);
   return d;
 }
-const domo = (d, m, capas, cz = -1.1) => d.piel(m, capas.map(([y, w, h, e = 5]) => anillo(0, 0, h, w / 2, w / 2, e, 44).map(([, v, u]) => [v, y, u + cz])).reverse(), { tapas: true });
+const domo = (d, m, capas, cx = 0, cz = -1.1) => d.piel(m, capas.map(([y, w, h, e = 5]) => anillo(0, 0, h, w / 2, w / 2, e, 44).map(([, v, u]) => [v + cx, y, u + cz])).reverse(), { tapas: true });
 export function hTapaCulata() {
-  const d = new Moto(), m = H.tapaNegra;
-  d.placa(m, conHuecos(rz(13, 15.4, 1.8, 0, -1.1), huecoRz(11.2, 13.6, 1.2, 0, -1.1)), 31.1, 32, 0.1);
-  domo(d, m, [[32, 12.2, 14.6], [34.6, 11.9, 14.3], [36, 10.8, 13.2, 4.4], [36.8, 8.4, 10.8, 4], [37.1, 4, 6.4, 3.4]]);
-  lados((s) => d.suave(m, [0.7, 0.8, 11.6], [s * 2.2, 36.8, -1.1], 0.3));
-  for (const [x, z] of [[-4.6, 4.6], [4.6, 4.6], [-4.6, -6.8], [4.6, -6.8]]) d.cil(m, 1.15, 3.2, [x, 33.8, z], 'y', 20).cil(H.hule, 0.95, 0.3, [x, 35.5, z], 'y', 20).perno([x, 35.6, z], '+y', 0.5);
-  d.cil(m, 1.1, 1.6, [-3, 36.4, -5], 'y', 18);
-  d.piel(H.negroMate, [[-1.15, 36.62], [1.15, 36.62]].map(([x, y]) => anillo(x, y, 6.4, 0.06, 0.06, 4, 24)));
+  const d = new Moto(), m = H.tapaNegra, cx = FUERA_CULATA;
+  d.placa(m, conHuecos(rz(18.8, 17.2, 2.6, cx, -1.1), huecoRz(11.2, 13.6, 1.2, 0, -1.1)), 31.1, 31.9, 0.12);
+  d.placa(m, conHuecos(rz(18, 16.6, 2.6, cx, -1.1), huecoRz(11.2, 13.6, 1.2, 0, -1.1)), 31.9, 32.5, 0.12);
+  domo(d, m, [[32.4, 17, 15.8, 4], [33.8, 16.5, 15.2, 4], [35, 15.6, 14.2, 4], [36.1, 13.6, 12.4, 3.6], [36.9, 10.4, 9.6, 3.2], [37.2, 5, 5, 3]], cx);
+  // Panel central, separado por dos canales, que baja hasta el corte de las aletas
+  lados((s) => {
+    const z = -1.1 + s * 7.5;
+    d.suave(m, [5, 5.2, 1.5], [cx, 33, z], 0.35).suave(m, [5.2, 3.6, 1.1], [cx, 29.8, -1.1 + s * 7.3], 0.25).suave(m, [4, 0.3, 0.3], [cx, 34.6, z + s * 0.72], 0.12);
+    for (const q of [-1, 1]) d.suave(m, [0.55, 5.6, 1.7], [cx + q * 3.3, 33.2, z - s * 0.1], 0.2);
+  });
+  // Torres de los cuatro pernos, con goma y arandela plateada
+  for (const x of [-6, 6]) for (const z of [4.6, -6.8]) {
+    d.cil(m, 1.7, 3.4, [x + cx, 33.9, z], 'y', 26, 1.35).cil(m, 1.75, 0.35, [x + cx, 32.6, z], 'y', 26).cil(H.hule, 1.1, 0.3, [x + cx, 35.75, z], 'y', 24);
+    d.cil(H.pulido, 1, 0.16, [x + cx, 35.98, z], 'y', 24).cil(H.pulido, 0.56, 0.5, [x + cx, 36.3, z], 'y', 6);
+  }
+  lados((s) => d.suave(m, [0.6, 0.7, 9.6], [cx + s * 3.3, 36.7, -1.1], 0.28));
   return d;
 }
 const JUNTAS = {
   base: () => conHuecos(rz(13.4, 15.4, 1.4, 0, -1.1), hueco(4.05), TUNEL(), ...agujeros()),
   culata: () => conHuecos(rz(12.2, 14.6, 1.6, 0, -1.1), hueco(3.55), TUNEL(), ...agujeros()),
-  tapa: () => conHuecos(rz(13, 15.4, 1.8, 0, -1.1), huecoRz(11.8, 14.2, 1.4, 0, -1.1)),
+  tapa: () => conHuecos(rz(18.4, 16.8, 2.4, FUERA_CULATA, -1.1), huecoRz(11.8, 14.2, 1.4, 0, -1.1)),
 };
 export function hJunta(cual, y) { return new Moto().placa(cual === 'culata' ? H.acero : cual === 'tapa' ? H.hule : H.junta, JUNTAS[cual](), y, y + 0.1); }
 export function hEsparrago(l) {
@@ -292,42 +328,61 @@ export function hPiezaUnion() { const d = redonda(); return d.torno(H.aceroPulid
 export function hVarilla(l, r) { return new Moto().cil(H.aceroPulido, r, l, [0, 0, 0], 'z', 16); }
 export function hLevaEmbrague() { // eje vertical con brazo para el cable
   const d = new Moto();
-  d.cil(H.aceroPulido, 0.6, 9.4, [0, 5.6, 0], 'y', 20).caja(H.aceroPulido, [0.7, 1.2, 0.6], [0, 1.2, 0]);
-  return d.placa(H.zinc, conHuecos(contorno([[-0.9, -0.9], [1, -0.9], [0.6, 5.2], [-0.6, 5.2]], 0.6), hueco(0.3, 0, 4.4)), 10.1, 10.45);
+  d.cil(H.aceroPulido, 0.6, 13.2, [0, 7.5, 0], 'y', 20).caja(H.aceroPulido, [0.7, 1.2, 0.6], [0, 1.2, 0]);
+  return d.placa(H.zinc, conHuecos(contorno([[-0.9, -0.9], [1, -0.9], [0.6, 5.2], [-0.6, 5.2]], 0.6), hueco(0.3, 0, 4.4)), 13.7, 14.05);
 }
 export function hResortePalanca() { return new Moto().resorte(H.acero, 0.85, 0, 1.6, 4, 0.12).cil(H.acero, 0.12, 2.2, [0.85, 1, 0.8], 'z', 8); }
 export function hSoporteCable() { return new Moto().suave(H.zinc, [3, 0.35, 2.2], [0, 0, 0], 0.12).suave(H.zinc, [0.4, 2.2, 2], [1.4, 1, 0], 0.15).perno([-0.6, 0.18, 0], '+y', 0.34); }
 
-const letras = (clave, t, w, h, fondo, tinta) => impreso(`hness-${clave}`, 512, Math.round(512 * h / w), (c, a, b) => { c.fillStyle = fondo; c.fillRect(0, 0, a, b); texto(c, t, a / 2, b / 2 + 4, b * 0.66, tinta, { alinear: 'center', peso: 800 }); }, { metalness: 0.7, roughness: 0.3 });
+// Rotulo HONDA plateado sobre fondo negro, con filo claro alrededor.
+const rotuloTapa = () => impreso('hness-tapa', 1024, 256, (c, w, h) => { c.fillStyle = '#141517'; c.fillRect(0, 0, w, h); escribirHonda(c, w / 2, h / 2, w * 0.8, h * 0.54, '#e9ebec'); }, { metalness: 0.5, roughness: 0.3 });
+// Tapa del motor: pestaña plana con tornillos plateados y un cuerpo abombado encima.
+const PESTANA = 10.9, FRENTE = 14.2;
+function tapaMotor(borde, cuerpo, tornillos, lado) {
+  const d = new Moto(), m = H.tapaNegra;
+  const capa = (pts, r, e, z) => contorno(e ? encoger(pts, e) : pts, r).getSpacedPoints(140).slice(0, 140).map((p) => [p.x, p.y, lado * z]);
+  const cerrar = (pts, r, e, z) => d.extr(m, contorno(encoger(pts, e), r), ...orden(lado * (z - 0.3), lado * z));
+  d.piel(m, [[0, 5.62], [0, 9.4], [0.12, 10.1], [0.4, 10.6], [0.9, PESTANA]].map(([e, z]) => capa(borde, 1.6, e, z)), { tapas: false });
+  cerrar(borde, 1.6, 0.9, PESTANA);
+  d.extr(m, conHuecos(contorno(borde, 1.6), new THREE.Path(contorno(encoger(borde, 0.6), 1.4).getPoints(10).reverse())), ...orden(lado * 5.62, lado * 6.4));
+  d.piel(m, [[-0.5, PESTANA - 0.1], [-0.12, PESTANA + 0.3], [0, PESTANA + 0.9], [0.12, 12.6], [0.5, 13.4], [1.2, 13.95], [2.1, FRENTE]].map(([e, z]) => capa(cuerpo, 1.3, e, z)), { tapas: false });
+  cerrar(cuerpo, 1.3, 2.1, FRENTE);
+  for (const [x, y] of tornillos) d.cil(m, 1.12, 2.4, [x, y, lado * (PESTANA - 0.9)], 'z', 22).domo([x, y, lado * (PESTANA + 0.3)], lado);
+  return d;
+}
 export function hTapaDerecha() {
-  const d = tapaLateral(TAPA_D, 1, 5.62, 14.2, H.tapaNegra);
-  pernosTapa(d, TAPA_D, TAPA_D.map((_, i) => i), 11.4, 1, H.tapaNegra);
-  d.buje(H.tapaNegra, 7.2, 5.4, 14, 14.8, PRIM).cil(H.tapaNegra, 3.4, 1.2, [...FILTRO, 14], 'z', 36);
-  for (let i = 0; i < 3; i++) d.cil(H.tapaNegra, 0.8, 1, [PRIM[0] + polar(5.3, rad(90 + i * 120))[0], PRIM[1] + polar(5.3, rad(90 + i * 120))[1], 14.5], 'z', 16);
-  return d.cil(H.tapaNegra, 1.6, 1.4, [-1.6, -7.2, 13.6], 'z', 24);
+  const d = tapaMotor(TAPA_D, CUERPO_D, TORNILLOS_D, 1), m = H.tapaNegra;
+  d.buje(m, 8.1, 5.9, 14, 14.8, PRIM).cil(m, 3.5, 4.2, [...FILTRO, 12.2], 'z', 44);
+  for (const a of [148, -35]) d.cil(m, 1.05, 4.2, [...polar(3.5, rad(a), ...FILTRO), 12.2], 'z', 20);
+  for (let i = 0; i < 3; i++) d.cil(m, 0.8, 1, [...polar(5.7, rad(90 + i * 120), ...PRIM), 14.5], 'z', 16);
+  d.cil(m, 1.15, 3.6, [PRIM[0], 11.6, 13.2], 'y', 24).suave(m, [2.2, 3, 3], [PRIM[0], 11.4, 11.6], 0.5);     // cuello de la leva del embrague
+  return d.cil(m, 1.6, 4, [-1.6, -7.2, 12.3], 'z', 24);
 }
 export function hTapaIzquierda() {
-  const d = tapaLateral(TAPA_I, -1, 5.62, 14.2, H.tapaNegra);
-  pernosTapa(d, TAPA_I, [0, 1, 2, 3, 4, 6, 8, 9, 10, 11, 12], 11.4, -1, H.tapaNegra);
-  d.buje(H.tapaNegra, 6.9, 5.2, -14.8, -14);
-  for (let i = 0; i < 3; i++) d.cil(H.tapaNegra, 0.8, 1, [...polar(5.3, rad(90 + i * 120)), -14.5], 'z', 16);
-  return d.cil(H.tapaNegra, 1.9, 1, [0, 0, -14.2], 'z', 28).cil(H.tapaNegra, 1.2, 1, [-6, 6.6, -14], 'z', 20);
+  const d = tapaMotor(TAPA_I, CUERPO_I, TORNILLOS_I, -1), m = H.tapaNegra;
+  d.buje(m, 7.8, 5.6, -14.8, -14);
+  for (let i = 0; i < 3; i++) d.cil(m, 0.8, 1, [...polar(5.7, rad(90 + i * 120)), -14.5], 'z', 16);
+  return d.cil(m, 1.9, 1, [0, 0, -14.2], 'z', 28).cil(m, 1.3, 2.4, [-6, 6.6, -13.3], 'z', 24);
 }
 export function hTapaPinon() {
-  const d = tapaLateral([[-9.2, 3.6], [-8.9, -5], [-10.4, -8.4], [-17, -8.6], [-22.2, -6], [-23, -1], [-21, 3.4], [-15, 5.6]], -1, 6, 12.6, H.tapaNegra);
-  return d.perno([-10.8, -7, -11.4], '-z', 0.42).perno([-14.8, 4, -11.4], '-z', 0.42);
+  const d = new Moto().unir(tapaLateral([[-9.2, 3.6], [-8.9, -5], [-10.4, -8.4], [-17, -8.6], [-22.2, -6], [-23, -1], [-21, 3.4], [-15, 5.6]], -1, 6, 12.6, H.tapaNegra), new THREE.Matrix4());
+  for (const [x, y] of [[-10.9, -6.9], [-14.8, 3.9], [-21, -4.4]]) d.cil(H.tapaNegra, 1.05, 5, [x, y, -9.2], 'z', 20).domo([x, y, -11.7], -1);
+  return d.piel(H.tapaNegra, [[5.4, 12.5], [5.2, 12.9], [4.4, 13.1]].map(([r, z]) => Array.from({ length: 40 }, (_, i) => [...polar(r, i / 40 * Math.PI * 2, -15.8, -1.6), -z])), { tapas: true });
 }
 // Tapa redonda cromada, la que lleva el rotulo HONDA.
 export function hTapaCromada(s) {
-  const d = redonda(), p = [[6.6, 0], [6.7, 0.5], [6.5, 1], [5.7, 1.45], [5.4, 1.35], [5.1, 1.35], [4.6, 1.7], [0, 1.95]];
+  const d = redonda(), p = [[7.3, 0], [7.4, 0.5], [7.25, 0.95], [6.8, 1.25], [6.65, 1.2], [6.5, 1.42], [5, 1.72], [2.6, 1.86], [0, 1.9]];
   d.tornoSuave(H.cromo, s > 0 ? p.map(([r, z]) => [r, z]) : p.map(([r, z]) => [r, -z]).reverse(), [0, 0, 0], 'z', 72);
-  for (let i = 0; i < 3; i++) d.allen([...polar(5.35, rad(90 + i * 120)), s * 1.35], s > 0 ? '+z' : '-z', 0.42);
+  for (let i = 0; i < 3; i++) {
+    const q = polar(5.7, rad(90 + i * 120)), z = (u, v) => orden(s * u, s * v);
+    d.buje(H.cromo, 1.05, 0.72, ...z(1.4, 1.85), q).buje(H.negroMate, 0.72, 0.5, ...z(1.4, 1.62), q).cil(H.pulido, 0.52, 0.5, [...q, s * 1.62], 'z', 20).cil(H.negroMate, 0.26, 0.04, [...q, s * 1.89], 'z', 6);
+  }
   return d;
 }
 export function hEmblemaTapa(s) {
   const d = new Moto();
-  d.extr(H.tapaNegra, rect(8.8, 1.9, 0.5), ...orden(0, s * 0.2));
-  return d.lamina(letras('tapa', 'HONDA', 8, 1.6, '#17181a', '#f2f3f4'), 8, 1.5, [0, 0, s * 0.215], s > 0 ? '+z' : '-z');
+  d.extr(H.cromo, rect(9.8, 2.6, 0.7), ...orden(0, s * 0.16), 0.05).extr(H.tapaNegra, rect(9.4, 2.2, 0.55), ...orden(s * 0.1, s * 0.22));
+  return d.lamina(rotuloTapa(), 8.4, 2, [0, 0, s * 0.235], s > 0 ? '+z' : '-z');
 }
 export function hTaponGoma() { const d = redonda(); return d.buje(H.hule, 0.85, 0.42, 0, 0.5); }
 export function hFiltroAceite() {
@@ -337,11 +392,10 @@ export function hFiltroAceite() {
   return d.buje(H.acero, 1.15, 1.05, -1.7, 1.7);
 }
 export function hTapaFiltro() {
-  const d = redonda(), s = circulo(2.75);
-  for (const a of [35, 215]) d.cil(H.tapaNegra, 0.75, 0.9, [...polar(3.15, rad(a)), 0.45], 'z', 16).perno([...polar(3.15, rad(a)), 0.9], '+z', 0.4);
-  d.extr(H.tapaNegra, s, 0, 1.1, 0.3, 36);
-  for (let i = -2; i <= 2; i++) d.caja(H.tapaNegra, [0.3, 3.6 - Math.abs(i) * 0.6, 0.3], [i * 0.8, 0, 1.15]);
-  return d;
+  const d = redonda();
+  for (const a of [148, -35]) d.cil(H.tapaNegra, 1.05, 0.7, [...polar(3.5, rad(a)), 0.35], 'z', 20).domo([...polar(3.5, rad(a)), 0.7], 1);
+  d.torno(H.tapaNegra, [[0, 0.8], [2.6, 0.8], [2.6, 1.15], [2.85, 1.25], [3.2, 1.1], [3.5, 0.6], [3.5, 0]].reverse(), [0, 0, 0], 'z', 48);
+  return d.cil(H.negroMate, 2.55, 0.12, [0, 0, 0.86], 'z', 40);
 }
 export function hColador() { return new Moto().suave(H.plastico, [5.4, 0.5, 3.6], [0, 0, 0], 0.2).suave(H.acero, [4.8, 0.55, 3], [0, 0, 0], 0.1); }
 export function hJuntaTapa(lado) {
@@ -454,7 +508,7 @@ export function hEscobilla() { return new Moto().suave(H.negroMate, [0.7, 0.65, 
 // ---------- Inyeccion y admision (marco del cilindro) ----------
 export function hMultiple() {
   const d = new Moto();
-  d.tubo(H.motorNegro, [[-9, 27.2, 0], [-10.6, 27.6, 0], [-12.6, 28.2, 0]], 1.95, 20, 28).suave(H.motorNegro, [0.8, 3.6, 7.2], [-9, 27.2, 0], 0.3);
+  d.tubo(H.motorNegro, [[-8.6, 27.2, 0], [-10.6, 27.6, 0], [-12.6, 28.2, 0]], 1.95, 20, 28).suave(H.motorNegro, [0.8, 3.6, 7.2], [-9, 27.2, 0], 0.3);
   lados((s) => d.perno([-9.4, 27.2, s * 2.9], '-x', 0.42));
   return d.en([-10.8, 29.6, 0], [0, 0, 28], (q) => q.buje(H.motorNegro, 1.05, 0.6, -0.8, 0.9, [0, 0], 'y'));
 }
@@ -471,9 +525,21 @@ export function hCuerpoAcelerador() {
 export function hSensores() { return new Moto().suave(H.negro, [3.4, 3, 1.5], [0, 0, 0], 0.4).suave(H.negro, [1.6, 1.2, 1.8], [-1.6, -1.2, 0.8], 0.2).cil(H.zinc, 0.3, 0.3, [1.2, 1, 0.8], 'z', 6); }
 export function hValvulaRalenti() { return new Moto().cil(H.negro, 1, 2.6, [0, 0, 0], 'x', 22).cil(H.zinc, 0.5, 0.8, [1.6, 0, 0], 'x', 14).suave(H.negro, [1.3, 1.4, 1.6], [-1, 1, 0], 0.2); }
 export function hSoporteCables() { return new Moto().suave(H.zinc, [3.6, 0.3, 1.6], [0, 0, 0], 0.1).suave(H.zinc, [0.3, 1.8, 2.6], [1.7, 0.8, 0], 0.1).perno([-1, 0.15, 0], '+y', 0.28); }
-export function hTapaAcelerador(s) { // cubierta lateral de plastico
-  const d = new Moto(), p = [[-3.4, -3.2], [3.6, -3.6], [4.4, 1.6], [2.6, 3.6], [-3.2, 3.2]];
-  return d.extr(H.plastico, contorno(p, 1.2), ...orden(0, s * 0.9), 0.35).extr(H.tapaNegra, contorno(encoger(p, 1), 0.9), ...orden(s * 0.8, s * 1.15), 0.15).allen([-2.4, 2.2, s * 0.9], s > 0 ? '+z' : '-z', 0.3).allen([2.6, -2.4, s * 0.9], s > 0 ? '+z' : '-z', 0.3);
+export function hTapaAcelerador(s) { // cubierta cromada en dos partes, con una ranura
+  const d = new Moto(), z = (u, v) => orden(s * u, s * v), frente = s > 0 ? '+z' : '-z';
+  const F = [[-5.4, -2.4], [-4, -4], [3.8, -4], [4.6, -3.1], [4.6, 1.5], [3.4, 2.7], [-4.2, 2.7], [-5.4, 1.5]];
+  // Superficie curva: mas salida al centro que arriba y abajo
+  const curva = (pts, base, alto) => {
+    const capas = [[0, 0], [0, base], [0.18, base + 0.16], [0.6, base + 0.24], [1.3, base + 0.24], [2, base + 0.24]];
+    d.piel(H.cromoDoble, capas.map(([e, u], i) => contorno(e ? encoger(pts, Math.min(e, alto)) : pts, 0.7).getSpacedPoints(72).slice(0, 72)
+      .map((p) => [p.x, p.y, s * (u + (i ? 0.75 * (1 - ((p.y + 0.65) / 3.5) ** 2) : 0))])), { tapas: true });
+  };
+  curva([[-5.4, -2.4], [-4, -4], [3.8, -4], [4.6, -3.1], [4.6, 0.55], [-5.4, 0.55]], 0.8, 1.9);
+  curva([[-5.4, 0.72], [4.6, 0.72], [4.6, 1.5], [3.4, 2.7], [-4.2, 2.7], [-5.4, 1.5]], 0.62, 0.8);
+  d.extr(H.negroMate, contorno(encoger(F, 0.3), 0.7), ...z(-0.1, 0.5));
+  d.extr(H.negroMate, rect(5.8, 0.75, 0.37, 0.4, -2.2), ...z(1.4, 1.72));
+  d.extr(H.cromo, conHuecos(rect(6.4, 1.3, 0.6, 0.4, -2.2), new THREE.Path(rect(5.7, 0.7, 0.35, 0.4, -2.2).getPoints(8).reverse())), ...z(1.4, 1.8), 0.06);
+  return d.buje(H.cromo, 0.7, 0.45, ...z(0.9, 1.5), [-4.2, 1.7]).allen([-4.2, 1.7, s * 0.95], frente, 0.4);
 }
 export function hSoporteTapaAcel(s) { return new Moto().extr(H.zinc, contorno([[-2.6, -0.6], [2.6, -0.6], [2.8, 0.8], [-2.6, 0.8]], 0.4), ...orden(0, s * 0.2)).suave(H.zinc, [0.8, 0.3, 1.8], [-2, 0, -s * 0.9], 0.1).perno([1.6, 0, s * 0.2], s > 0 ? '+z' : '-z', 0.28); }
 
