@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
 import { tinta } from './../pintura.js';
-import { contorno, rect, circulo, hueco, conHuecos, polar, anillo, rad } from './../moto/forma.js';
-import { panel, arcoGuarda } from './../moto/chasis.js';
+import { contorno, rect, circulo, hueco, conHuecos, encoger, polar, anillo, rad } from './../moto/forma.js';
+import { arcoGuarda } from './../moto/chasis.js';
 import { Moto, H, TRAS, PIVOTE, AMORT, deDir, lados } from './medidas.js';
+import { escribirHonda } from './rotulos.js';
 
 const orden = (a, b) => [Math.min(a, b), Math.max(a, b)];
 const lado = (s) => (s > 0 ? '+z' : '-z');
@@ -149,14 +150,23 @@ export function hHulePie(s, x = -18.6, y = 28.6, z = 22.6, l = 9.6) {
 }
 export function hPasadorPie(l) { return new Moto().cil(H.zinc, 0.45, l, [0, 0, 0], 'y', 16).cil(H.zinc, 0.75, 0.25, [0, l / 2, 0], 'y', 18).cil(H.zinc, 0.1, 1.3, [0, -l / 2 + 0.4, 0], 'x', 8); }
 export function hPlaca2(w, h) { return new Moto().extr(H.zinc, conHuecos(rect(w, h, 0.5), hueco(0.3, -w / 4), hueco(0.3, w / 4)), 0, 0.2).allen([-w / 4, 0, 0.2], '+z', 0.24).allen([w / 4, 0, 0.2], '+z', 0.24); }
-export function hSoporteAcomp(s) { // brazo de aluminio pulido con ventanas triangulares
-  const d = new Moto();
-  const v = (...p) => new THREE.Path(contorno(p, 0.8).getPoints(6).reverse());
-  const f = contorno([[-20, 46], [-23.4, 46.6], [-31, 41.6], [-48, 38.4], [-51.4, 36.4], [-50.4, 32.4], [-46, 31], [-33, 32.2], [-23, 37], [-19.4, 42]], 1.6);
-  conHuecos(f, v([-24.6, 42.6], [-24.4, 39], [-29, 40]), v([-27.4, 37.6], [-32.6, 39.6], [-33.6, 34.4]), v([-35.6, 34.4], [-34.8, 39], [-41, 37.8]), v([-37.8, 34.2], [-44, 36.8], [-45, 33.6]), hueco(0.5, -21.6, 44));
-  d.extr(H.pulido, f, ...orden(s * 14.7, s * 15.8), 0.3);
-  d.allen([-21.6, 44, s * 15.8], lado(s), 0.6).allen([-22, 40, s * 15.8], lado(s), 0.6);
-  for (const y of [1.6, -1.6]) d.suave(H.pulido, [3, 0.7, 2.6], [-48, 35 + y, s * 16.6], 0.2);
+export function hSoporteAcomp(s) { // pieza maciza de aluminio fundido que rodea el eje del basculante
+  const d = new Moto(), z = (u, v) => orden(s * u, s * v), [px, py] = PIVOTE;
+  const v = (r, ...p) => new THREE.Path(contorno(p, r).getPoints(8).reverse());
+  const F = [[-21.4, 37.4], [-24.6, 39.9], [-29.4, 39.4], [-38, 39.7], [-48.6, 40], [-51.4, 38.2], [-51.2, 34], [-48.4, 33.2], [-33.4, 29.4], [-29.4, 29], [-29.6, 26.6], [-27.8, 24.9], [-25.9, 25.8],
+    [-24.6, 28.2], [-23.6, 26.6], [-22.4, 24.2], [-20.4, 24.8], [-20.6, 27], [-22.6, 30.4], [-21.4, 33.4]];
+  const huecos = () => [v(0.7, [-46.8, 36.9], [-40.4, 36.9], [-39.6, 35.8], [-41, 33.9], [-47.2, 35.2]), v(0.9, [-35.4, 36.2], [-32, 36.2], [-30.4, 31.6], [-31.4, 31], [-37.4, 33.2]), hueco(2.1, px, py)];
+  d.extr(H.colado, conHuecos(contorno(F, 1.5), ...huecos()), ...z(14.7, 15.8), 0.35);
+  // Costillas en relieve: el brazo de arriba, el de abajo y la union con el buje
+  const costilla = (pts, r) => d.extr(H.colado, contorno(pts, r), ...z(15.5, 16.3), 0.38);
+  costilla([[-29, 38.8], [-49, 39.3], [-50.4, 37.6], [-29, 37.2]], 0.7);
+  costilla([[-28, 32], [-33.4, 30.2], [-49.6, 34], [-49.4, 35], [-33.6, 31.6], [-29, 33.6]], 0.6);
+  costilla([[-38.8, 37.6], [-36.4, 37.6], [-38, 32.6], [-40.4, 33.2]], 0.7);
+  costilla([[-26.8, 33.4], [-22.4, 33.4], [-23.4, 30.4], [-21.6, 26.6], [-22.8, 26], [-24.8, 29.6], [-27.2, 28.6], [-28.6, 29.6]], 0.8);
+  d.buje(H.colado, 3.3, 2.15, ...z(14.7, 16.7), PIVOTE).buje(H.pulido, 2.75, 2.15, ...z(16.6, 16.9), PIVOTE).cil(H.hule, 2.15, 1.6, [px, py, s * 15.8], 'z', 40);
+  for (const [x, y, r] of [[-22, 25.7, 1.25], [-27.8, 26.8, 1.45]]) d.cil(H.colado, r, 1.4, [x, y, s * 15.6], 'z', 28).cil(H.pulido, r * 0.74, 0.7, [x, y, s * 16.4], 'z', 24).cil(H.negroMate, r * 0.36, 0.04, [x, y, s * 16.77], 'z', 6);
+  d.suave(H.colado, [4, 5.4, 1.4], [-49.4, 36.4, s * 16], 0.4);
+  for (const y of [1.6, -1.6]) d.suave(H.colado, [3, 0.7, 2.6], [-48, 35 + y, s * 16.6], 0.2);
   return d;
 }
 export function hBarraAcomp(s) { return new Moto().suave(H.zinc, [2.2, 2.4, 2.2], [-48, 35, s * 17.2], 0.4).suave(H.aluminio, [3, 1.8, 8.6], [-48, 35, s * 22.2], 0.6); }
@@ -201,10 +211,11 @@ export function hCaballeteLateral() {
 export function hInterruptorCab() { const d = new Moto(); return d.cil(H.negro, 1.7, 1.1, [0, 0, 0], 'z', 28).suave(H.negro, [1.6, 3, 0.8], [0, 1.8, 0], 0.2).tubo(H.negroMate, [[0, 3, 0], [-1, 5, 0.4], [-3, 8, 0.8], [-6, 11, 0.8]], 0.25); }
 
 // ---------- Tanque ----------
-// Secciones: x, centro, ancho, alto hacia arriba y hacia abajo.
-const TANQUE = [[-19, 81, 4, 1, 1], [-18.2, 81, 9, 2.2, 2.4], [-15, 81.4, 15, 4.4, 4.6], [-10, 82, 19.6, 6.6, 6], [-3, 82.8, 23.8, 8.8, 7.4], [6, 83.8, 27.4, 11, 8.8], [15, 84.6, 30, 12.3, 9.8],
-  [23, 85, 30.2, 12.1, 10.2], [29, 85.2, 27, 10.8, 9.6], [33, 85.4, 21, 8.6, 8], [35.4, 85.4, 13.6, 5.8, 5.4], [36.4, 85.4, 6, 2.6, 2.4]];
-const EXP = 2.35;
+// Secciones: x, centro, ancho, alto hacia arriba y hacia abajo. Los costados bajan hasta tapar
+// la parte alta del motor; por dentro queda un tunel para el cuadro, la bomba y los cables.
+const TANQUE = [[-23, 75.4, 15, 0.8, 2], [-22.3, 75.8, 18.6, 2, 3.6], [-20, 77.8, 22.4, 4, 6.4], [-16, 80, 25, 7, 9], [-10, 82, 27, 8.4, 11.4], [-3, 83.2, 28.8, 10, 12.7], [6, 84.2, 30, 11.4, 13.7], [15, 84.7, 30.6, 12.2, 13.7],
+  [23, 85, 30.2, 12.1, 12.4], [29, 85.2, 27, 10.8, 10], [33, 85.4, 21, 8.6, 8], [35.4, 85.4, 13.6, 5.8, 5.4], [36.4, 85.4, 6, 2.6, 2.4]];
+const EXP = 2.35, EXP_BAJO = 4;                 // redondo arriba y casi recto abajo
 // Mas secciones que las de la tabla, con transicion suave entre ellas.
 const SECCIONES = TANQUE.slice(0, -1).flatMap((_, i) => {
   const p = [TANQUE[Math.max(0, i - 1)], TANQUE[i], TANQUE[i + 1], TANQUE[Math.min(TANQUE.length - 1, i + 2)]];
@@ -215,7 +226,7 @@ const corte = (x) => {
   return a.map((v, j) => v + (b[j] - v) * k);
 };
 // Distancia del centro a la superficie del tanque en (x, y): para pegar el rotulo.
-const piso = (x, y) => { const [, c, w, a, b] = corte(x), h = Math.abs(y - c) / (y > c ? a : b); return w / 2 * Math.max(0, 1 - h ** EXP) ** (1 / EXP); };
+const piso = (x, y) => { const [, c, w, a, b] = corte(x), h = Math.abs(y - c) / (y > c ? a : b), e = y > c ? EXP : EXP_BAJO; return w / 2 * Math.max(0, 1 - h ** e) ** (1 / e); };
 // Franjas pintadas del tanque: solo las lleva la version DLX Pro Chrome. Forman una C abierta en
 // el emblema y se afinan hacia el asiento. Curvas en (x, altura): x en centimetros y la altura
 // de -1 (fondo del tanque) a 1 (lomo). k: 0 en el borde de afuera y 1 en el de adentro.
@@ -245,23 +256,26 @@ function laminaFranjas(s) {
 }
 export function hTanque() {
   const d = new Moto();
-  const tunel = (x) => 81 + Math.max(0, x - 14) * 0.24;
-  d.piel(H.pintura, SECCIONES.map(([x, y, w, a, b]) => anillo(x, y, w, a, b, EXP, 72).map(([, v, z], i) => [x, Math.abs(i - 54) <= 4 ? Math.max(v, Math.min(tunel(x), y + a * 0.6)) : v, z])));
+  // Techo del tunel: mas alto al centro, donde pasa la espina del cuadro
+  const techo = (x, z) => (Math.abs(z) < 4.2 ? 81 + Math.max(0, x - 14) * 0.24 : 76.6);
+  d.piel(H.pintura, SECCIONES.map(([x, y, w, a, b]) => {
+    const alto = anillo(x, y, w, a, b, EXP, 96), bajo = anillo(x, y, w, a, b, EXP_BAJO, 96);
+    return alto.map((p, i) => {
+      const [, v, z] = i > 48 ? bajo[i] : p;
+      return [x, i > 48 && Math.abs(z) < w / 2 - 2.6 ? Math.max(v, Math.min(techo(x, z), y + a * 0.6)) : v, z];
+    });
+  }));
   lados((s) => d.geo(franjas(), laminaFranjas(s)));
   // Pestaña de union, boca del combustible y anclajes
-  lados((s) => d.tubo(H.pintura, SECCIONES.slice(6, -5).map(([x, y, w, , b]) => [x, y - b * 0.72, s * (w / 2 * 0.768 + 0.12)]), 0.32, 120, 8));
+  lados((s) => d.tubo(H.pintura, SECCIONES.slice(4, -5).map(([x, y, , , b]) => [x, y - b * 0.8, s * (piso(x, y - b * 0.8) + 0.05)]), 0.26, 140, 8));
   d.cil(H.cuadro, 3.3, 0.8, [15, 96.6, 0], 'y', 36).caja(H.cuadro, [5, 0.5, 3.4], [-19.4, 79, 0]);
   d.cajas = [[8, 85, 9.5, 48, 18, 10], [8, 85, -9.5, 48, 18, 10], [8, 90, 0, 44, 9, 12]];
   return d;
 }
 const letrero = (clave, w, h, pintar) => impreso(`hness-g-${clave}`, w, h, pintar, { transparent: true, metalness: 0.35, roughness: 0.3, alphaTest: 0.05, side: THREE.DoubleSide });
 export function hRotuloTanque(s) { // HONDA, pegado a la curva del tanque
-  const d = new Moto(), cx = 17, cy = 83.6, W = 19.5, A = 5.2;
-  const m = letrero('honda', 1024, 270, (c, w, h) => {
-    c.font = '900 236px "Arial Black", Arial, sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round';
-    c.save(); c.translate(w / 2, h / 2 + 8); c.scale(Math.min(1, 940 / c.measureText('HONDA').width), 1);
-    c.lineWidth = 34; c.strokeStyle = '#141416'; c.strokeText('HONDA', 0, 0); c.fillStyle = '#f1f2f3'; c.fillText('HONDA', 0, 0); c.restore();
-  });
+  const d = new Moto(), cx = 13, cy = 84.6, W = 20, A = 4;
+  const m = letrero('honda', 2048, 410, (c, w, h) => escribirHonda(c, w / 2, h / 2, w * 0.93, h * 0.72, '#eceef0', 'rgba(10,10,12,0.9)'));
   const g = new THREE.PlaneGeometry(W, A, 28, 8), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, piso(cx + s * x, cy + y) + 0.2); }
   g.computeVertexNormals();
@@ -306,40 +320,61 @@ export function hAgarradera() {
   return d;
 }
 export function hCasco() { return new Moto().extr(H.zinc, contorno([[-1, -1.4], [1, -1.4], [1, 1], [3, 1], [3, 2], [-1, 2]], 0.4), 0, 0.3); }
-const LATERAL = [[-20.4, 69.6], [-20, 63], [-22.6, 53.6], [-26.6, 51], [-33, 51.8], [-43, 57.4], [-50, 64.6], [-51.6, 69], [-48.6, 71.6], [-34, 71.4]];
+const LATERAL = [[-20.8, 68.2], [-22.6, 59.6], [-25.2, 50.6], [-28.4, 49.3], [-35, 49.9], [-44, 52.2], [-49, 55.6], [-52.4, 60.6], [-54, 67.8], [-52.4, 70.3], [-38, 70.8], [-23.2, 70.1]];
+// Altura del panel: tres planos que se encuentran en aristas suaves, como en la moto real.
+const planos = (x, y) => {
+  const alto = 16.2 - Math.max(0, 66.4 - y) * 0.055, ceja = 16.2 - (y - 66.4) * 0.5, atras = 16.2 - (-44 - x) * 0.16, delante = 16.2 - (x + 26 - (66 - y) * 0.2) * 0.3;
+  const suave = (a, b, k = 0.5) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k / 4; };
+  return suave(suave(suave(alto, ceja, 0.35), atras), delante);
+};
 export function hTapaLateral(s) {
-  const d = new Moto();
-  panel(d, H.pintura, LATERAL, s, 14, 16.2, 0.4);
-  if (s > 0) d.cil(H.cromo, 0.9, 0.5, [-25.6, 55.6, 15], 'z', 22).caja(H.negroMate, [0.9, 0.2, 0.1], [-25.6, 55.6, 15.28]);
+  const d = new Moto(), n = 160;
+  const cx = -37.5, cy = 61.4, borde = contorno(LATERAL, 2.2).getSpacedPoints(n).slice(0, n);
+  const a = (k, z) => borde.map((p) => { const x = cx + (p.x - cx) * k, y = cy + (p.y - cy) * k; return [x, y, s * (typeof z === 'function' ? z(x, y) : z)]; });
+  // Pestaña alrededor, canal y panel en relieve
+  d.piel(H.pintura, [a(1, 12.4), a(1, 13.7), a(0.994, 14), a(0.985, 14.1), a(0.95, 14.1), a(0.944, 14.2), a(0.938, (x, y) => (14.2 + planos(x, y)) / 2), a(0.928, (x, y) => planos(x, y) - 0.2), a(0.915, (x, y) => planos(x, y) - 0.03),
+    ...Array.from({ length: 22 }, (_, i) => a(0.9 - i * 0.0425, planos))]);
   for (const [x, y] of [[-24, 66.6], [-46, 67], [-29, 55]]) d.cil(H.plastico, 0.5, 1.6, [x, y, s * 13.2], 'z', 14);
+  if (s > 0) { // cerradura de abajo
+    const z = planos(-27.6, 54);
+    d.buje(H.negroMate, 1.15, 0.8, z - 0.4, z + 0.1, [-27.6, 54]).tornoSuave(H.cromo, [[0.85, z - 0.3], [0.85, z + 0.2], [0.65, z + 0.38], [0, z + 0.42]], [-27.6, 54, 0], 'z', 28).caja(H.negroMate, [0.8, 0.16, 0.06], [-27.6, 54, z + 0.43]);
+  }
   return d;
 }
 export function hTapaInterior() { return new Moto().extr(H.plastico, contorno([[-22, 68], [-24, 56], [-28, 54], [-42, 60], [-47, 67]], 2), 12.2, 12.6, 0.1); }
-export function hInsignia(s) { // H'ness CB350
-  const d = new Moto();
-  d.extr(H.cromo, contorno([[-5.2, -0.4], [-4.4, 1.9], [4.4, 1.9], [5.2, -0.4], [4, -2.2], [-4, -2.2]], 0.7), ...orden(0, s * 0.18), 0.05);
-  const m = letrero('hness', 768, 330, (c, w, h) => {
-    c.fillStyle = '#c4141f'; c.beginPath(); c.moveTo(24, 176); c.lineTo(80, 18); c.lineTo(w - 80, 18); c.lineTo(w - 24, 176); c.closePath(); c.fill();
-    c.save(); c.translate(w / 2, 104); c.transform(1, 0, -0.18, 1, 0, 0); texto(c, "H'ness", 0, 0, 138, '#ffffff', { alinear: 'center', peso: 'italic 800', fuente: 'Georgia, serif' }); c.restore();
-    c.fillStyle = '#e9ebec'; c.beginPath(); c.moveTo(34, 200); c.lineTo(w - 34, 200); c.lineTo(w - 120, 312); c.lineTo(120, 312); c.closePath(); c.fill();
-    texto(c, 'CB350', w / 2, 258, 88, '#1a1b1d', { alinear: 'center', peso: 800 });
+export function hInsignia(s) { // H'ness CB350: placa metalica con pestaña abajo
+  const d = new Moto(), z = (u, v) => orden(s * u, s * v);
+  const placa = [[-5.7, 0.4], [-4.7, 2], [-3.1, 2.1], [-2.8, 2.5], [2.8, 2.5], [3.1, 2.1], [4.7, 2], [5.7, 0.4], [5, -0.9], [2.7, -1.5], [2.2, -2.5], [-2.2, -2.5], [-2.7, -1.5], [-5, -0.9]];
+  d.extr(H.cromo, conHuecos(contorno(placa, 0.35), new THREE.Path(contorno(encoger(placa, 0.3), 0.3).getPoints(8).reverse())), ...z(0, 0.34), 0.08);
+  d.extr(H.colado, contorno(encoger(placa, 0.2), 0.3), ...z(0, 0.16));
+  const m = letrero('hness', 1100, 480, (c, w, h) => {
+    const k = 100, X = (x) => w / 2 + x * k, Y = (y) => h / 2 - y * 95;
+    const g = c.createLinearGradient(0, Y(2), 0, Y(-1.2)); g.addColorStop(0, '#8d9296'); g.addColorStop(0.5, '#5f6468'); g.addColorStop(1, '#7c8185');
+    c.fillStyle = g; c.beginPath(); [[-5.3, 0.4], [-4.5, 1.7], [4.5, 1.7], [5.3, 0.4], [4.7, -0.7], [-4.7, -0.7]].forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); c.closePath(); c.fill();
+    c.fillStyle = '#17181a'; c.beginPath(); [[-2.4, -1.2], [2.4, -1.2], [2, -2.2], [-2, -2.2]].forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); c.closePath(); c.fill();
+    c.save(); c.translate(X(0.1), Y(0.45)); c.transform(1.12, 0, -0.24, 1, 0, 0);
+    c.lineWidth = 14; c.lineJoin = 'round'; c.strokeStyle = '#1b1c1e';
+    c.font = '900 176px "Arial Black", Arial, sans-serif'; c.textAlign = 'center'; const t = "H'ness", ancho = Math.min(1, 730 / c.measureText(t).width);
+    c.scale(ancho, 1); c.strokeText(t, 0, 0); c.fillStyle = '#f4f5f6'; c.fillText(t, 0, 0); c.restore();
+    c.fillStyle = '#f4f5f6'; c.fillRect(X(-4.1), Y(1.32), 190, 15);        // trazo que sale de la H
+    texto(c, 'CB350', X(0), Y(-1.7), 82, '#eceef0', { alinear: 'center', peso: 900 });
   });
-  return d.lamina(m, 9.4, 4, [0, -0.15, s * 0.2], lado(s));
+  return d.lamina(m, 11, 5.05, [0, 0, s * 0.19], lado(s));
 }
 export function hChapa() { return new Moto().cil(H.cromo, 0.75, 2.4, [0, 0, 0], 'z', 20).cil(H.zinc, 1, 0.4, [0, 0, 0.4], 'z', 6).extr(H.zinc, contorno([[-0.5, -0.5], [0.5, -0.5], [0.5, 3], [-0.5, 3]], 0.4), -1.4, -1.2); }
 export function hResorteChapa() { return new Moto().extr(H.acero, contorno([[-0.9, -1.6], [0.9, -1.6], [0.9, 1.6], [0.4, 1.6], [0.4, -0.9], [-0.4, -0.9], [-0.4, 1.6], [-0.9, 1.6]], 0.2), 0, 0.12); }
 
 // ---------- Filtro de aire y canister ----------
 export function hCajaAire() {
-  const d = new Moto(), p = [[-13.4, 67.6], [-13.4, 56], [-16, 50], [-21, 48.4], [-30.6, 50], [-31, 68.6], [-16, 69.6]];
+  const d = new Moto(), p = [[-13.4, 68.8], [-13.4, 61.6], [-19.6, 59.6], [-20.4, 50.4], [-23, 48.6], [-32.4, 50], [-32.8, 68.6], [-16, 69.6]];
   d.extr(H.plastico, contorno(p, 1.6), -8, 7.2, 0.5).cil(H.plastico, 2.9, 1.8, [-12.6, 65.2, 0], 'x', 28);
-  for (let i = 0; i < 4; i++) d.caja(H.plastico, [0.5, 12, 0.5], [-17 - i * 3.6, 59, -8.1]);
+  for (let i = 0; i < 4; i++) d.caja(H.plastico, [0.5, 12, 0.5], [-21.6 - i * 3, 59, -8.1]);
   return d;
 }
 export function hTapaAire() {
   const d = new Moto();
-  d.extr(H.plastico, contorno([[-13.8, 67.2], [-13.8, 56.4], [-16.4, 50.6], [-21, 49], [-30.2, 50.6], [-30.6, 68.2], [-16.2, 69]], 1.6), 7.4, 10.4, 0.8);
-  for (const [x, y] of [[-15.2, 66.6], [-15.4, 56.6], [-20.6, 50.4], [-29, 52], [-29.4, 66.6], [-22, 68]]) d.allen([x, y, 10.2], '+z', 0.34);
+  d.extr(H.plastico, contorno([[-18.6, 68.4], [-19.4, 60], [-20.8, 51], [-23.4, 49.2], [-32, 50.6], [-32.4, 68.2]], 1.6), 7.4, 10.4, 0.8);
+  for (const [x, y] of [[-20, 67], [-20.8, 59], [-22.8, 51], [-30.6, 52], [-31, 66.8], [-25.6, 67.4]]) d.allen([x, y, 10.2], '+z', 0.34);
   return d;
 }
 export function hElemento() {
@@ -352,23 +387,28 @@ export function hDucto() { return new Moto().suave(H.plastico, [8, 3, 6], [0, 0,
 export function hBotaAire() { // une la caja con el cuerpo de aceleracion
   return new Moto().torno(H.hule, [[2.2, 0], [2.9, 0], [2.9, 0.8], [2.6, 1], [2.9, 1.4], [2.6, 1.8], [2.6, 2.6], [2.2, 2.6], [2.2, 0]].reverse(), [0, 0, 0], 'x', 32);
 }
-export function hCanister() {
+export function hCanister() { // bote redondo, acostado a lo ancho de la moto; las boquillas miran a la derecha
   const d = new Moto();
-  d.cil(H.negro, 2.9, 13, [0, 0, 0], 'y', 32).cil(H.negro, 3.1, 0.6, [0, 5.6, 0], 'y', 32).cil(H.negro, 3.1, 0.6, [0, -5.6, 0], 'y', 32);
-  for (const [x, z] of [[1.2, 0.8], [-1.2, 0.6], [0, -1.4]]) d.cil(H.negro, 0.42, 1.6, [x, 7.2, z], 'y', 12);
-  return d.cil(H.negro, 0.42, 1.4, [0, -7.1, 0], 'y', 12);
+  d.torno(H.plastico, [[0, -4], [3.5, -4], [3.9, -3.6], [3.9, 3.1], [3.55, 3.6], [3.3, 3.6], [3.3, 3.35], [0, 3.35]], [0, 0, 0], 'z', 48).aro(H.plastico, 3.92, 0.13, [0, 0, 2.2], 'z', 48);
+  d.en([0, 0, 0], [0, 0, 42], (q) => q.suave(H.plastico, [6.6, 1.9, 1], [0, 0, 3.5], 0.2).suave(H.negro, [6.2, 0.16, 0.1], [0, 1, 3.95], 0.04));
+  for (const [x, y] of [[-1.5, 1.7], [-2.6, 0]]) d.cil(H.plastico, 0.8, 0.8, [x, y, 3.6], 'z', 20).tubo(H.plastico, [[x, y, 3.8], [x, y, 4.6], [x - 0.7, y + 0.6, 5], [x - 1.8, y + 1.5, 5]], 0.42, 18, 12);
+  return d.cil(H.plastico, 0.42, 1.4, [0.4, -4.3, -1], 'y', 12);
 }
-export function hSoporteCanister() { const d = new Moto(); lados((s) => d.caja(H.zinc, [3.4, 1.6, 0.25], [-3.8, s * 4, 0])); return d.caja(H.zinc, [0.25, 10, 2], [-3, 0, 0]).buje(H.zinc, 3.35, 3.15, -0.8, 0.8, [0, 0], 'y').perno([-4.8, 4, 0.15], '+z', 0.36); }
+export function hSoporteCanister() { // cincho con un brazo que sube hasta la caja del filtro
+  const d = new Moto();
+  d.buje(H.cuadro, 4.35, 4.15, -1.9, -0.3).suave(H.cuadro, [2.4, 1.2, 1.4], [0.4, 4.6, -1.1], 0.2).suave(H.cuadro, [0.4, 5, 1.4], [1.2, 6.4, -1.1], 0.1);
+  return d.perno([0.4, 5.2, -1.1], '+y', 0.42).perno([1.4, 8, -1.1], '+x', 0.42);
+}
 export function hSolenoide() { return new Moto().cil(H.negro, 1.2, 3.4, [0, 0, 0], 'x', 22).cil(H.negro, 0.4, 6, [0, 0, 0], 'x', 12).suave(H.negro, [1.8, 1.8, 1.4], [0, 1.6, 0], 0.2); }
 
 // ---------- Escape ----------
-const PUERTO = [15.6, 62.9, 0];
-const TUBO_ESC = [PUERTO, [19.4, 62, 0.8], [23, 58, 3], [25, 50, 8], [24.4, 40, 11.6], [22, 29.6, 13.8], [14, 21.8, 14.8], [2, 20.6, 15.4], [-12, 22, 16.4], [-26, 25, 16.9]];
+const PUERTO = [19.2, 62.9, 0];
+const TUBO_ESC = [PUERTO, [22.8, 62, 0.8], [25.8, 58, 3], [27, 50, 8], [26.2, 40, 11.8], [22.8, 29.6, 14], [14, 21.8, 14.8], [2, 20.6, 15.4], [-12, 22, 16.4], [-26, 25, 16.9]];
 const SIL = [[-20, 23.8, 16.8], [-98, 38.4, 21.4]];    // eje del silenciador
 export function hTuboEscape() {
   const d = new Moto();
   d.tubo(H.cromo, TUBO_ESC, 2.15, 150, 26);
-  d.en([16.6, 62.9, 0], [0, 90, 0], (q) => q.extr(H.zinc, conHuecos(contorno([[-4.4, -1.8], [0, -2.8], [4.4, -1.8], [4.4, 1.8], [0, 2.8], [-4.4, 1.8]], 1), hueco(2)), -0.35, 0.35, 0.1));
+  d.en([20, 62.9, 0], [0, 90, 0], (q) => q.extr(H.zinc, conHuecos(contorno([[-4.4, -1.8], [0, -2.8], [4.4, -1.8], [4.4, 1.8], [0, 2.8], [-4.4, 1.8]], 1), hueco(2)), -0.35, 0.35, 0.1));
   d.cajas = [[23, 45, 7, 6, 38, 8], [-2, 22, 15, 48, 6, 6]];
   return d;
 }
@@ -450,5 +490,8 @@ export function hDepositoTrasero(parte) {
   if (parte === 'diafragma') return d.suave(H.hule, [4.6, 0.3, 2.7], [0, 2.3, 0], 0.1).suave(H.hule, [3.4, 0.6, 1.8], [0, 2.05, 0], 0.15);
   if (parte === 'placa') return d.suave(H.plastico, [4.6, 0.2, 2.7], [0, 2.55, 0], 0.08);
   if (parte === 'tapa') { d.suave(H.negro, [5.3, 0.8, 3.3], [0, 3, 0], 0.3); for (const s of [-1, 1]) d.cil(H.zinc, 0.3, 0.15, [s * 1.9, 3.45, 0], 'y', 12); return d; }
-  return d.suave(H.plastico, [5.6, 5, 0.3], [0, -0.2, 1.85], 0.12);
+  // Funda negra con una ventana para ver el nivel
+  d.extr(H.plastico, conHuecos(rect(6, 5.6, 0.7, 0, -0.1), new THREE.Path(rect(0.9, 2.5, 0.3, 1.5, 0.2).getPoints(8).reverse())), 1.6, 2.1, 0.12);
+  lados((q) => d.suave(H.plastico, [0.3, 5.4, 3.4], [q * 2.85, -0.1, 0.2], 0.12));
+  return d.lamina(H.beige, 0.95, 2.6, [1.5, 0.2, 1.7], '+z').suave(H.plastico, [5.8, 0.3, 3.2], [0, -2.75, 0.2], 0.12);
 }

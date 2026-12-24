@@ -6,7 +6,7 @@ from ._moto import pieza, serie
 MOT, CIL = "hMotor", "hCil"
 CIG, PRIM, SEC, BAL = (0, 0), (-11.2, 2), (-16.55, -2.5), (7.2, 1.5)
 LOCO, MARCHA, TAMBOR, BARRA = (-5.2, 4.8), (-7.2, 8.2), (-8.5, -6), (-12.3, -6.6)
-CAMBIO, BOMBA, FILTRO = (-4.6, -7.6), (2.5, -7.8), (5.6, -5.2)
+CAMBIO, BOMBA, FILTRO = (-4.6, -7.6), (2.5, -7.8), (6.7, 4.7)
 G = {"grupos": "motor", "marco": MOT}
 C = {"grupos": "motor", "marco": CIL}
 BOLAS = "Rodamiento de bolas: dos aros de acero con bolas pulidas entre ellos."
@@ -210,7 +210,7 @@ pieza("juntaBase", "Empaque del cilindro", "hJunta", S,
       ("Lámina delgada de fibra.", "Sella el aceite entre el cárter y el cilindro.", "Va debajo del cilindro."),
       ["carterDer"], args=("base", 10.2), **C)
 pieza("cilindro", "Cilindro", "hCilindro", S,
-      ("Bloque de aluminio negro con aletas de canto maquinado y camisa de hierro.",
+      ("Bloque de aluminio negro con nueve aletas que se ensanchan hacia arriba y camisa de hierro.",
        "Es el tubo donde sube y baja el pistón. Las aletas entregan el calor al aire.",
        "Va vertical sobre el cárter, corrido 10 mm hacia adelante."), ["juntaBase", "piston", "anillos"],
       tapa=["piston", "anillos", "pasador", "seguroPiston1", "seguroPiston2", "juntaBase"],
@@ -225,7 +225,7 @@ pieza("juntaCulata", "Empaque de culata", "hJunta", S,
       ["cilindro"], args=("culata", 23), **C)
 S = "Culata y válvulas"
 pieza("culata", "Culata", "hCulata", S,
-      ("Tapa del cilindro, con los conductos de gases y aletas maquinadas.",
+      ("Tapa del cilindro, con los conductos de gases y seis aletas de canto brillante.",
        "Forma la cámara donde se quema la gasolina. Un conducto de aceite enfría la zona más caliente.",
        "Se monta sobre el cilindro. La admisión queda atrás y el escape adelante."),
       ["juntaCulata", "esparrago1", "esparrago2", "esparrago3", "esparrago4"], tapa=["juntaCulata"],
@@ -304,7 +304,7 @@ pieza("sensorTemp", "Sensor de temperatura del aceite", "hSensorTemp", "Eléctri
 pieza("bujia", "Bujía NGK MR6K-9", "bujia", "Eléctrico",
       ("Electrodo de metal con aislante de porcelana.", "Produce la chispa que enciende la mezcla.",
        "Se enrosca en el lado derecho de la culata."), ["culata"], grupos=("motor", "electrico"), marco=CIL,
-      pos=(0, 24.4, 3.7), giro=(62, 0, 0))
+      pos=(0, 24.4, 3.7), giro=(46, 0, 0))
 pieza("juntaTapa", "Empaque de la tapa de culata", "hJunta", S,
       ("Aro de hule con la forma de la tapa.", "Evita fugas de aceite en lo más alto del motor.", "Va entre la culata y su tapa."),
       ["culata"], args=("tapa", 31), **C)
@@ -480,7 +480,7 @@ serie(2, "agujasLeva", "Rodamiento de agujas de la leva", "hAgujas", "Embrague",
       ["palancaEmb"], args=lambda i: (0.6, 0.8, 1), pos=lambda i: (-11.2, (4.6, 8.4)[i], 13.6), giro=lambda i: (90, 0, 0), **G)
 pieza("retenLeva", "Retén de la leva", "reten", "Embrague",
       (RETEN, "Impide que salga aceite por la leva.", "Va arriba, donde la leva sale de la tapa."),
-      ["palancaEmb"], args=(0.9, 0.6, 0.4), pos=(-11.2, 9.8, 13.6), giro=(-90, 0, 0), **G)
+      ["palancaEmb"], args=(0.9, 0.6, 0.4), pos=(-11.2, 13.4, 13.6), giro=(-90, 0, 0), **G)
 pieza("juntaDer", "Empaque de la tapa derecha", "hJuntaTapa", S,
       ("Lámina de fibra con la forma de la tapa.", "Sella el aceite del lado del embrague.", "Va entre el cárter y la tapa derecha."),
       ["carterDer"], args=(1,), **G)
@@ -492,10 +492,10 @@ pieza("tapaDer", "Tapa derecha del motor", "hTapaDerecha", S,
             "rodCigDer", "rodBalDer", "rodPrimDer", "rodSecDer", "rodTambor", "agujasLeva1", "retenLeva"], **G)
 pieza("resortePalanca", "Resorte de la leva", "hResortePalanca", "Embrague",
       ("Resorte de torsión.", "Regresa la leva cuando se suelta la palanca.", "Va arriba de la leva, por fuera."),
-      ["tapaDer"], pos=(-11.2, 11.3, 13.6), **G)
+      ["tapaDer"], pos=(-11.2, 14.9, 13.6), **G)
 pieza("soporteCable", "Soporte del cable del embrague", "hSoporteCable", "Embrague",
       ("Escuadra de acero.", "Sostiene la funda del cable.", "Se atornilla arriba de la tapa derecha."),
-      ["tapaDer"], pos=(-2.6, 10.3, 12.2), sujeta="1 perno", **G)
+      ["tapaDer"], pos=(-9.4, 13.4, 6.6), sujeta="1 perno", **G)
 S = "Filtro de aceite"
 pieza("resorteFiltro", "Resorte del filtro", "hResorte", S,
       ("Resorte de compresión.", "Presiona el filtro contra su asiento.", "Va detrás del filtro."), ["tapaDer"],
@@ -522,7 +522,7 @@ def cromada(lado, s, eje):
 
     def pos(i, z):
         a = pi / 2 + i * 2 * pi / 3
-        return (round(eje[0] + 5.35 * cos(a), 3), round(eje[1] + 5.35 * sin(a), 3), s * z)
+        return (round(eje[0] + 5.7 * cos(a), 3), round(eje[1] + 5.7 * sin(a), 3), s * z)
     serie(3, f"gomaCromada{c}", f"Goma de la tapa {nombre}", "hTaponGoma", S,
           ("Aro de hule.", "Aísla la tapa de la vibración.", "Va entre la tapa del motor y la tapa cromada."),
           [tapa], pos=lambda i: pos(i, 15.05 if s > 0 else 15.55), **G)
@@ -705,5 +705,5 @@ for i, (s, lado) in enumerate(((1, "derecha"), (-1, "izquierda")), 1):
           ("Aro de hule.", "Quita la vibración de la cubierta.", "Va en el soporte de la cubierta."),
           [f"soporteTapaAcel{i}"], pos=(-18.4, 31.2, s * 5.1 - 0.25), tipo="gomaTapaAcel", cantidad=2, sujeta="1 collarín", **C)
     pieza(f"tapaAcel{i}", f"Cubierta {lado} del cuerpo de aceleración", "hTapaAcelerador", S,
-          ("Tapa de plástico negro.", "Protege y oculta la inyección.", f"Va del lado de la mano {lado}, bajo el tanque."),
-          [f"gomaTapaAcel{i}"], args=(s,), pos=(-16, 29, s * 5.5), **C)
+          ("Tapa cromada en dos partes, con una ranura.", "Protege y oculta la inyección.", f"Va del lado de la mano {lado}, bajo el tanque."),
+          [f"gomaTapaAcel{i}"], args=(s,), pos=(-16.4, 28.6, s * 5.5), **C)

@@ -19,6 +19,7 @@ export const H = {
   tapaNegra: mat('#191a1d', 0.4, 0.34, { side: THREE.DoubleSide }),
   zinc: mat('#b4b3ad', 0.85, 0.4),
   pulido: mat('#dcdfe2', 1, 0.24),
+  colado: mat('#8f9498', 0.75, 0.46),         // aluminio fundido de los soportes
   filo: mat('#d9dcde', 0.95, 0.3),           // canto maquinado de las aletas
   gris: mat('#33363a', 0.3, 0.5, { side: THREE.DoubleSide }),
   rinNegro: mat('#1c1d20', 0.55, 0.36),
@@ -38,7 +39,7 @@ export const AMORT = { arriba: [-59.5, 69], abajo: [-66.5, 37], z: 14.6 };
 export const EJES = {
   primario: [-11.2, 2], secundario: [-16.55, -2.5], balanceador: [7.2, 1.5], loco: [-5.2, 4.8],
   marcha: [-7.2, 8.2], tambor: [-8.5, -6], barra: [-12.3, -6.6], cambio: [-4.6, -7.6],
-  bomba: [2.5, -7.8], filtro: [5.6, -5.2],
+  bomba: [2.5, -7.8], filtro: [6.7, 4.7],
 };
 
 const hMotor = marco(CIG, 0);
@@ -57,4 +58,10 @@ export const lados = (f) => { for (const s of [-1, 1]) f(s); };
 // Tornilleria de acero claro, en lugar del zinc amarillo de la Crux.
 export class Moto extends MotoBase {
   perno(p, eje, r, material = H.zinc) { return super.perno(p, eje, r, material); }
+
+  // Tornillo plateado de cabeza redonda, el que rodea las tapas del motor. s: lado al que mira.
+  domo([x, y, z], s, r = 0.62) {
+    const p = [[r * 1.3, 0], [r * 1.3, r * 0.3], [r, r * 0.36], [r, r * 0.8], [r * 0.72, r * 1.15], [0, r * 1.3]];
+    return this.tornoSuave(H.pulido, s > 0 ? p : p.map(([a, b]) => [a, -b]).reverse(), [x, y, z], 'z', 20);
+  }
 }

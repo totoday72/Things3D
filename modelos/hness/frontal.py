@@ -217,5 +217,5 @@ for k, (letra, uso) in enumerate((("A", "Abre la mariposa de aire al acelerar.")
     q = k * 0.8
     cable(f"cableAcel{letra}", f"Cable del acelerador {letra}", "control", S, [d(-1.6 + q, 117.4, 23), d(3, 113, 16 - q), d(7 + q, 104, 9), d(6.4 + q, 92, 6.8), (41, 75, 4.4 + q), (30, 76.6, 4.6 + q), (14, 76.4, 4.6 + q), (2, 74.6, 2), (-5, 71.6, -2 - q), (-7.6, 69.6, -3.4 - q)],
           ("Cable de acero dentro de una funda.", uso, "Va del puño derecho al cuerpo de aceleración."), ["puno1", "cuerpoAcel", "motorArmado"], F)
-cable("cableEmb", "Cable del embrague", "control", S, [d(0.8, 119, -15.4), d(4.4, 114, -12), d(8, 104, -8.6), d(7, 90, -7.6), (41.6, 72, -4), (34, 62, 3.4), (30.4, 58, 5), (27, 52, 11), (14, 51.4, 13), (2, 50.6, 12), (-2, 50, 10.6)],
+cable("cableEmb", "Cable del embrague", "control", S, [d(0.8, 119, -15.4), d(4.4, 114, -12), d(8, 104, -8.6), d(7, 90, -7.6), (41.6, 72, -4), (34, 62, -4), (27, 57.6, -9.4), (14, 55.4, -11.4), (2, 54.6, -10.4), (-3, 53, -4), (-3.6, 51.4, 3), (-4, 50.5, 9)],
       ("Cable de acero dentro de una funda.", "Lleva el movimiento de la palanca al embrague.", "Va de la palanca izquierda a la tapa derecha del motor."), ["palancaMano", "ajusteCable", "motorArmado", "guiaEmbrague"], F)

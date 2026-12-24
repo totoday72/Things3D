@@ -91,17 +91,17 @@ for clave, nombre, parte, que, uso, donde, apoyo in (
         ("conectorBT", "Conector de la bomba", "conector", "Codo de plástico.", "Recibe el líquido del depósito.", "Va a un lado de la bomba.", "bombaT"),
         ("oringBT", "Anillo O del conector", "oring", "Aro de hule.", "Sella el conector.", "Va entre el conector y la bomba.", "bombaT")):
     pieza(clave, nombre, "hBombaTrasera", S, (que, uso, donde), [apoyo], T, (parte,), pos=BM)
-DEP = (-31, 63, 13.2)
-pieza("soporteDep", "Soporte del depósito", "hPlacaMontaje", S, ("Placa de acero.", "Sostiene el depósito de líquido.", "Se atornilla al cuadro."), ["cuadro"], T, (4, 2), pos=(-31, 66.4, 12), sujeta="1 perno y 1 collarín")
-pieza("depositoT", "Depósito de líquido trasero", "hDepositoTrasero", S, ("Vaso de plástico translúcido con marcas de nivel.", "Guarda el líquido de frenos DOT 4.", "Va detrás de la tapa derecha."), ["soporteDep"], T, ("vaso",), pos=DEP)
+DEP = (-21.6, 48.2, 16.3)
+pieza("soporteDep", "Soporte del depósito", "hPlacaMontaje", S, ("Placa de acero.", "Sostiene el depósito de líquido.", "Se atornilla al cuadro."), ["cuadro"], T, (4, 2), pos=(-21.6, 50.6, 14.4), sujeta="1 perno y 1 collarín")
+pieza("depositoT", "Depósito de líquido trasero", "hDepositoTrasero", S, ("Vaso de plástico translúcido con marcas de nivel.", "Guarda el líquido de frenos DOT 4.", "Va bajo la tapa lateral derecha, detrás del motor."), ["soporteDep"], T, ("vaso",), pos=DEP)
 for clave, nombre, parte, que, uso, donde, apoyo in (
         ("diafragmaT", "Diafragma trasero", "diafragma", "Lámina de hule.", "Separa el líquido del aire.", "Va dentro del depósito.", "depositoT"),
         ("placaDiafT", "Placa del diafragma trasero", "placa", "Disco de plástico.", "Aprieta el diafragma.", "Va sobre el diafragma.", "diafragmaT"),
         ("tapaDepT", "Tapa del depósito trasero", "tapa", "Tapa de rosca.", "Cierra el depósito.", "Va arriba del depósito.", "placaDiafT"),
-        ("cubreDepT", "Cubierta del depósito trasero", "cubierta", "Lámina de plástico.", "Protege el depósito de los golpes.", "Va por fuera del depósito.", "depositoT")):
+        ("cubreDepT", "Cubierta del depósito trasero", "cubierta", "Funda negra con una ventana para ver el nivel.", "Protege el depósito de los golpes.", "Va por fuera del depósito.", "depositoT")):
     pieza(clave, nombre, "hDepositoTrasero", S, (que, uso, donde), [apoyo], T, (parte,), pos=DEP, tapa=["diafragmaT"] if parte == "placa" else ())
-pieza("mangDepT", "Manguera del depósito", "hManguera", S, ("Manguera de hule.", "Baja el líquido del depósito a la bomba.", "Une los dos."), ["depositoT", "conectorBT"], T, ("hule", [(-31, 60.4, 13.2), (-30.4, 57, 13.2), (-26, 53, 13), (-24.2, 50.4, 13)], 0.5))
-serie(2, "grapaDepT", "Grapa de la manguera", "hGrapa2", S, ("Aro de alambre.", "Aprieta la manguera.", "Va en cada punta."), ["mangDepT"], T, args=lambda i: (0.58,), pos=lambda i: ((-31, 59.8, 13.2), (-24.7, 51.2, 13))[i], giro=lambda i: ((90, 0, 0), (60, 0, 30))[i])
+pieza("mangDepT", "Manguera del depósito", "hManguera", S, ("Manguera de hule.", "Baja el líquido del depósito a la bomba.", "Une los dos."), ["depositoT", "conectorBT"], T, ("hule", [(-21.6, 45.6, 16.3), (-22.4, 44.4, 16.2), (-25.4, 44.8, 15.2), (-26.8, 48, 13.8), (-26, 51.4, 13), (-24.3, 50.6, 13)], 0.5))
+serie(2, "grapaDepT", "Grapa de la manguera", "hGrapa2", S, ("Aro de alambre.", "Aprieta la manguera.", "Va en cada punta."), ["mangDepT"], T, args=lambda i: (0.58,), pos=lambda i: ((-21.7, 45.2, 16.3), (-25.2, 51.2, 13))[i], giro=lambda i: ((90, 0, 0), (60, 0, 30))[i])
 ABS = (-36.5, 62.4, 8)
 cable("mangA", "Manguera de freno trasera A", "manguera", S, [(-22, 51.2, 13.4), (-24, 55, 11.8), (-29, 60, 10.6), (-34, 67.4, 9.4), (-34.9, 66.6, 9.2)], ("Manguera reforzada.", "Lleva la presión de la bomba al ABS.", "Va de la bomba al modulador."), ["bombaT", "modulador"], T, rollo=(9, 1.8, 8))
 cable("mangB", "Manguera de freno trasera B", "manguera", S, [(-38.1, 66.6, 9.2), (-41, 67, 10), (-44, 58, 11), (-45, 44, 11.6), (-55, 39.6, 11.6), (-64, 45.4, 10.2), (-73, 48, 10.8), (-79, 45.4, 11.8)], ("Manguera reforzada.", "Lleva la presión del ABS a la mordaza.", "Va del modulador a la mordaza trasera."), ["modulador", "mordazaT", "basculante"], T, rollo=(10, 1.8, 9))
