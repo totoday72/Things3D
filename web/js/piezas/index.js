@@ -34,6 +34,13 @@ import * as sfCarroceria from './santafe/carroceria.js';
 import * as sfMotor from './santafe/motor.js';
 import * as sfChasis from './santafe/chasis.js';
 import * as sfInterior from './santafe/interior.js';
+import * as krForma from './rio/forma.js';
+import * as krCarroceria from './rio/carroceria.js';
+import * as krMotor from './rio/motor.js';
+import * as krTransmision from './rio/transmision.js';
+import * as krChasis from './rio/chasis.js';
+import * as krInterior from './rio/interior.js';
+import { MARCOS_RIO } from './rio/medidas.js';
 import * as jpForma from './jeep/forma.js';
 import * as jpMotor from './jeep/motor.js';
 import * as jpTransmision from './jeep/transmision.js';
@@ -72,6 +79,8 @@ Object.assign(MOTO, motor, ruedas, chasis, frente, electrico, hnessMotor, hnessC
 Object.assign(MOTO, focoCuerpo, focoControlador, focoLuces);
 // Las del Santa Fe empiezan con sf.
 Object.assign(MOTO, sfForma, sfCarroceria, sfMotor, sfChasis, sfInterior);
+// Las del Kia Rio empiezan con kr; usa ademas algunas piezas mecanicas sf.
+Object.assign(MOTO, krForma, krCarroceria, krMotor, krTransmision, krChasis, krInterior);
 // Las del Jeep empiezan con jp; usa ademas algunas piezas mecanicas sf.
 Object.assign(MOTO, jpForma, jpMotor, jpTransmision, jpChasis, jpCarroceria, jpInterior);
 // Las de la Rubicon de cuatro puertas empiezan con rk; el resto son las del Jeep, corridas o alargadas.
@@ -80,7 +89,7 @@ Object.assign(MOTO, rkAdaptar, rkCarroceria, rkChasis);
 Object.assign(MOTO, jlForma, jlCarroceria, jlMecanica, jlInterior);
 // Las del cuerpo humano empiezan con cu; sus mallas se leen de web/datos/cuerpo/.
 Object.assign(MOTO, cuerpo);
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_AFRICA, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_JEEP, ...MARCOS_JL };
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_AFRICA, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_RIO, ...MARCOS_JEEP, ...MARCOS_JL };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);
