@@ -5,7 +5,7 @@ misma estructura que casa.py (bloques sueltos) o case.py (piezas que se fijan un
 otras) y anotalo en su categoria. El menu se arma solo. Un modelo con "partes" muestra
 un submenu con una opcion por parte y, si tiene "colores", un selector de color.
 """
-from . import africa, apache, bombilla, casa, case, computadora, crux, cuerpo, hness, jeep, jl, refri, rio, rio_yb, rubicon_jk, santafe
+from . import africa, apache, bluebird, bombilla, casa, case, computadora, crux, cuerpo, hness, jeep, jl, refri, rio, rio_yb, rubicon_jk, santafe
 
 CATEGORIAS = [
     {"nombre": "Edificios", "modelos": [
@@ -30,6 +30,8 @@ CATEGORIAS = [
         {"id": "jeep-wrangler", "nombre": "Jeep Wrangler Sahara (2016)", "partes": jeep.PARTES, "colores": jeep.COLORES},
         {"id": "jeep-rubicon-jk", "nombre": "Jeep Wrangler Rubicon de cuatro puertas (JK modificado)", "partes": rubicon_jk.PARTES, "colores": rubicon_jk.COLORES},
         {"id": "jeep-rubicon-jl", "nombre": "Jeep Wrangler Rubicon de fábrica (2026)", "partes": jl.PARTES, "colores": jl.COLORES},
+        {"id": "blue-bird-conventional", "nombre": "Bus escolar Blue Bird con cofre (Conventional)", "partes": bluebird.CON_COFRE, "colores": bluebird.COLORES},
+        {"id": "blue-bird-all-american", "nombre": "Bus escolar Blue Bird sin cofre (All American, motor trasero)", "partes": bluebird.SIN_COFRE, "colores": bluebird.COLORES},
     ]},
     {"nombre": "Cuerpo humano", "modelos": [
         {"id": "cuerpo-hombre", "nombre": "Hombre", "partes": cuerpo.HOMBRE, "colores": cuerpo.COLORES},

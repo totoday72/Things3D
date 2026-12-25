@@ -53,6 +53,13 @@ import * as jpTransmision from './jeep/transmision.js';
 import * as jpChasis from './jeep/chasis.js';
 import * as jpCarroceria from './jeep/carroceria.js';
 import * as jpInterior from './jeep/interior.js';
+import * as bbForma from './bluebird/forma.js';
+import * as bbCarroceria from './bluebird/carroceria.js';
+import * as bbMotor from './bluebird/motor.js';
+import * as bbTransmision from './bluebird/transmision.js';
+import * as bbChasis from './bluebird/chasis.js';
+import * as bbInterior from './bluebird/interior.js';
+import { MARCOS_BLUEBIRD } from './bluebird/medidas.js';
 import * as cuerpo from './cuerpo/index.js';
 import * as rkAdaptar from './rubicon-jk/adaptar.js';
 import * as rkCarroceria from './rubicon-jk/carroceria.js';
@@ -95,9 +102,11 @@ Object.assign(MOTO, jpForma, jpMotor, jpTransmision, jpChasis, jpCarroceria, jpI
 Object.assign(MOTO, rkAdaptar, rkCarroceria, rkChasis);
 // Las del Rubicon 2026 empiezan con jl; las que no cambiaron siguen siendo jp y sf.
 Object.assign(MOTO, jlForma, jlCarroceria, jlMecanica, jlInterior);
+// Las de los buses Blue Bird empiezan con bb.
+Object.assign(MOTO, bbForma, bbCarroceria, bbMotor, bbTransmision, bbChasis, bbInterior);
 // Las del cuerpo humano empiezan con cu; sus mallas se leen de web/datos/cuerpo/.
 Object.assign(MOTO, cuerpo);
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_AFRICA, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_RIO, ...MARCOS_JEEP, ...MARCOS_JL };
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_AFRICA, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_RIO, ...MARCOS_JEEP, ...MARCOS_JL, ...MARCOS_BLUEBIRD };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);

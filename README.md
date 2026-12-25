@@ -72,6 +72,18 @@ Modelos incluidos:
   ejes (155), la suspensión, dirección, frenos y ruedas (283), la carrocería (234), el interior (131) o
   el sistema eléctrico y las luces (132). Son 1157 piezas distintas. *Abrir puertas* abre las cuatro
   puertas, el cofre, el portón y el vidrio trasero. Ver *Fuentes del Jeep 2026*.
+- **Vehículos › Bus escolar Blue Bird con cofre (Conventional)**: carrocería Blue Bird sobre chasis International
+  3800, con motor diésel DT466E de 7.6 litros adelante y caja automática Allison 2000. Un submenú para armar todo
+  el bus (930 piezas; el motor cuenta como una), el motor (339), la caja, el cardán y el eje trasero (93), la
+  suspensión, dirección, frenos de aire y ruedas (232), la carrocería (347), el interior (224) o el sistema
+  eléctrico y las luces (113). Son 1268 piezas distintas. *Abrir puertas* abre el cofre, la puerta de pasajeros y la
+  de emergencia. Ver *Fuentes de los buses Blue Bird*.
+- **Vehículos › Bus escolar Blue Bird sin cofre (All American, motor trasero)**: frente plano, motor diésel Cummins
+  ISL de 8.9 litros atrás y caja automática Allison 3000. El mismo submenú: todo el bus (981 piezas; el motor
+  cuenta como una), el motor (442), la caja, el cardán y el eje trasero (87), la suspensión, dirección, frenos y
+  ruedas (236), la carrocería (369), el interior (249) o el sistema eléctrico y las luces (122). Son 1422 piezas
+  distintas. *Abrir puertas* abre la puerta de pasajeros, la de emergencia lateral, la ventana de emergencia, la tapa
+  del motor, la señal de alto y el brazo de cruce.
 
 - **Cuerpo humano › Hombre** y **Mujer**: el cuerpo completo (1112 y 1120 piezas) y un submenú para verlo por partes:
   esqueleto (265), huesos con ligamentos y discos (466), músculos (384), corazón (50), cerebro (242), médula espinal (38),
@@ -93,6 +105,7 @@ El Santa Fe tiene sus ocho colores de fábrica de 2006, con interior gris o beig
 El Kia Rio Sedán y el Hatchback tienen ocho colores de fábrica de 2017 cada uno, con interior negro.
 El Jeep Sahara tiene diez colores de fábrica de 2016. La Rubicon JK tiene esos diez y el gris de las fotos.
 La Rubicon 2026 tiene los diez de su guía de pedidos, siempre con techo y aletas negros.
+Los dos buses Blue Bird tienen cuatro combinaciones: amarillo escolar, con techo blanco, con rieles amarillos y blanco.
 
 El cuerpo humano tiene seis tonos: cinco de piel y uno gris, de maniquí.
 
@@ -111,7 +124,7 @@ si la vista se acerca a cada pieza (en *Rápida* queda fija).
 El panel **Capas y corte** aparece en el cuerpo humano. Cada capa (piel, músculos, nervios, venas, arterias, órganos y
 huesos) se puede ver, dejar transparente u ocultar, y *Cortar el modelo* lo parte por donde quieras para ver el interior.
 
-El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Kia Rio, el Jeep, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
+El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Kia Rio, el Jeep, los buses, el refrigerador y la bombilla acerca la vista a la pieza seleccionada.
 
 ## Galería
 
@@ -275,6 +288,48 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Kia Rio, el Jeep, 
 
 ![Colores de la Rubicon 2026](docs/imagenes/colores-rubicon-2026.jpg)
 
+### Bus escolar Blue Bird con cofre
+
+![Bus Blue Bird con cofre](docs/imagenes/bus-cofre.jpg)
+
+| Por atrás | Lado derecho | Cofre abierto |
+| --- | --- | --- |
+| ![Por atrás](docs/imagenes/bus-cofre-atras.jpg) | ![Lado derecho](docs/imagenes/bus-cofre-derecha.jpg) | ![Cofre abierto](docs/imagenes/bus-cofre-abierto.jpg) |
+
+| Tablero | Sin techo | Sistema eléctrico |
+| --- | --- | --- |
+| ![Tablero](docs/imagenes/bus-cofre-tablero.jpg) | ![Sin techo](docs/imagenes/bus-cofre-sin-techo.jpg) | ![Sistema eléctrico](docs/imagenes/bus-cofre-electrico.jpg) |
+
+| Motor DT466E | Motor por dentro |
+| --- | --- |
+| ![Motor DT466E](docs/imagenes/bus-cofre-motor.jpg) | ![Motor por dentro](docs/imagenes/bus-cofre-motor-dentro.jpg) |
+
+| Caja automática | Suspensión, frenos y ruedas |
+| --- | --- |
+| ![Caja automática](docs/imagenes/bus-cofre-transmision.jpg) | ![Suspensión, frenos y ruedas](docs/imagenes/bus-cofre-chasis.jpg) |
+
+![Colores de los buses](docs/imagenes/colores-bus.jpg)
+
+### Bus escolar Blue Bird sin cofre
+
+![Bus Blue Bird sin cofre](docs/imagenes/bus-frontal.jpg)
+
+| Por atrás | Lado derecho | Puertas abiertas |
+| --- | --- | --- |
+| ![Por atrás](docs/imagenes/bus-frontal-atras.jpg) | ![Lado derecho](docs/imagenes/bus-frontal-derecha.jpg) | ![Puertas abiertas](docs/imagenes/bus-frontal-abierto.jpg) |
+
+| Tablero | Sin techo | Sistema eléctrico |
+| --- | --- | --- |
+| ![Tablero](docs/imagenes/bus-frontal-tablero.jpg) | ![Sin techo](docs/imagenes/bus-frontal-sin-techo.jpg) | ![Sistema eléctrico](docs/imagenes/bus-frontal-electrico.jpg) |
+
+| Motor Cummins ISL | Motor por dentro |
+| --- | --- |
+| ![Motor Cummins ISL](docs/imagenes/bus-frontal-motor.jpg) | ![Motor por dentro](docs/imagenes/bus-frontal-motor-dentro.jpg) |
+
+| Caja automática | Suspensión, frenos y ruedas |
+| --- | --- |
+| ![Caja automática](docs/imagenes/bus-frontal-transmision.jpg) | ![Suspensión, frenos y ruedas](docs/imagenes/bus-frontal-chasis.jpg) |
+
 ### Cuerpo humano
 
 | Hombre | Mujer | Con piel y músculos transparentes |
@@ -341,7 +396,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 
 Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`, `modelos/africa/`,
 `modelos/refri/`, `modelos/santafe/`, `modelos/rio/`, `modelos/jeep/`, `modelos/rubicon_jk/` y
-`modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas; `modelos/rio_yb/` hace lo mismo con las del Rio Sedán). Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
+`modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas; `modelos/rio_yb/` hace lo mismo con las del Rio Sedán). `modelos/bluebird/` arma los dos buses con los mismos módulos. Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
 cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
 `puertasCerradas` empiezan cerradas.
 
@@ -512,6 +567,27 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Se eligieron las cuatro puertas, el motor V6 con caja automática y el techo rígido negro.
 - Aproximado: la forma y el lugar exactos de cada pieza. No se trabajó sobre planos ni se pudo comparar
   con fotos reales.
+
+## Fuentes de los buses Blue Bird
+
+- Exterior: dos láminas de referencia con las vistas de cada bus. La placa dice THINGS3D.
+- Con cofre: se tomó como un Blue Bird Conventional sobre [International 3800](https://en.wikipedia.org/wiki/International_3800)
+  (de 1989 a 2004), por la forma del cofre y la parrilla. Las láminas no dicen el modelo ni el año. Distancia entre ejes
+  de 7.01 m y ancho de 2.44 m. [Blue Bird Conventional](https://en.wikipedia.org/wiki/Blue_Bird_Conventional).
+- Motor [DT466E](https://en.wikipedia.org/wiki/Navistar_DT_engine): seis cilindros en línea, 7.6 litros, 117 × 119 mm,
+  inyección hidráulica controlada por computadora (HEUI). Caja [Allison 2000](https://en.wikipedia.org/wiki/Allison_1000_transmission)
+  de cinco marchas.
+- Sin cofre: se tomó como un [All American de motor trasero](https://en.wikipedia.org/wiki/Blue_Bird_All_American) T3RE
+  (de 2014 en adelante), por el parabrisas, la toma de aire con ranuras y los faros redondos. Medidas de la
+  [ficha de Blue Bird](https://d20zhcxsm1cs5t.cloudfront.net/uploads/documents/type-d-blue-bird-aare/Blue-Bird-T3RE-Diesel-Spec-Sheet.pdf):
+  6.93 m entre ejes, 2.44 m de ancho, llantas 11R22.5, ballestas adelante y frenos de tambor con aire.
+- Motor [Cummins ISL](https://en.wikipedia.org/wiki/Cummins_L9): seis cilindros en línea, 8.9 litros, 114 × 144.5 mm y 24
+  válvulas. Caja Allison 3000 de seis marchas ([medidas](https://www.rvtechlibrary.com/transmissions/specs.pdf)).
+- Equipo escolar y techo blanco: [especificación de Florida](https://www.fldoe.org/file/7585/2026FLSchoolBusSpec.pdf). La señal
+  de alto y el brazo de cruce solo están en el bus sin cofre; la lámina del bus con cofre no los trae.
+- Aproximado: las láminas solo muestran el exterior. El interior, la estructura, el despiece de los motores y de las cajas,
+  los dientes de los engranes, parte de las cantidades y el lugar exacto de cada pieza son una estimación. Los tonos son
+  aproximados, y los rieles amarillos y el blanco no se comprobaron contra un catálogo de Blue Bird.
 
 ## Fuentes del cuerpo humano
 
