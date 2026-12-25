@@ -202,6 +202,6 @@ cable("cableFreno", "Cable del freno delantero", "control", S,
       ("Cable de acero con resorte, pasador y tuerca de ajuste.", "Lleva la fuerza de la mano al freno delantero.",
        "Va de la palanca derecha al brazo del freno."), ["palanca1", "palancaFrenoDel"], F)
 cable("cableVel", "Cable del velocímetro", "control", S,
-      [d(13.6, 94.6, -5), d(10.6, 90.4, -8), d(8.4, 80, -12), d(6, 70, -12.4), d(3, 62, -12), d(2, 48, -11.8), (60.6, 36, -8), (61.6, 30.6, -4.8)],
+      [d(14.8, 95, -5.4), d(10.6, 90.4, -8.2), d(8.4, 80, -12), d(6, 70, -12.4), d(3, 62, -12), d(2, 48, -11.8), (60.6, 36, -8), (61.6, 30.6, -4.8)],
       ("Cable que gira dentro de una funda.", "Lleva el giro de la rueda hasta el velocímetro.",
        "Va del plato del freno delantero al tablero."), ["sinfinVel", "velocimetro"], F)

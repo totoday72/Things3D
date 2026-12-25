@@ -56,7 +56,7 @@ cable("cablePositivo", "Cable del motor de arranque", "tierra", S,
 S = "Interruptores"
 pieza("switchPrincipal", "Interruptor principal con llave", "interruptorPrincipal", S,
       ("Chapa de contacto con seguro de dirección.", "Conecta la electricidad (ON), la corta (OFF) y traba el manubrio (LOCK).",
-       "Se atornilla al puente superior."), ["puenteSuperior"], EF, (), "dir", (6.8, 87.4, 0), sujeta="2 pernos")
+       "Se atornilla al puente superior."), ["puenteSuperior"], EF, (), "dir", (5.6, 89.4, 0), sujeta="2 pernos")
 for s, clave, lado, uso in (
         (-1, "mandoIzq", "izquierdos", "Manejan la luz alta y baja, las direccionales y la bocina."),
         (1, "mandoDer", "derechos", "Llevan el botón verde que arranca el motor.")):
@@ -94,14 +94,14 @@ pieza("cajaTableroAbajo", "Caja inferior del tablero", "cajaTablero", S,
       ["puenteSuperior"], EF, ("abajo",), "dir", sujeta="2 pernos con brida")
 pieza("velocimetro", "Velocímetro con odómetro", "velocimetro", S,
       ("Reloj de aguja con contador de kilómetros y luces testigo.",
-       "Muestra la velocidad, el recorrido, el neutro, la luz alta y las direccionales.",
+       "Muestra la velocidad, el recorrido y tres testigos: neutro, direccionales y luz alta.",
        "Va dentro de la caja del tablero."), ["cajaTableroAbajo"], EF, (), "dir")
 for i in range(4):
-    x, z = 1.6, (-7, -3.6, 4, 7)[i]
+    x, z = 1.6, (-7.6, 2.4, 5.1, 7.8)[i]
     pieza(f"focoTablero{i + 1}", f"Foco del tablero {i + 1} (1.7 W)", "foco", S,
           ("Bombilla muy pequeña.", "Ilumina la carátula o una de las luces testigo.",
            "Entra por debajo del velocímetro."), ["velocimetro"], EF, ("tablero",), "dir",
-          (13 + x * 0.99, 102 + x * 0.1 - 1.7, z), (0, 0, 6), tipo="focoTablero", cantidad=4, acostar="x")
+          (14 + x * 0.99, 102.4 + x * 0.1 - 1.7, z), (0, 0, 6), tipo="focoTablero", cantidad=4, acostar="x")
 pieza("arnesTablero", "Arnés del tablero", "arnesTablero", S,
       ("Grupo de cables con cuatro portafocos.", "Lleva corriente a los focos del tablero.",
        "Va por debajo del velocímetro."), ["velocimetro"], EF, (), "dir")
