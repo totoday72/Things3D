@@ -38,6 +38,8 @@ export const P = {
   mica: mat('#e9f1f5', 0, 0.04, { transparent: true, opacity: 0.28, depthWrite: false }),
   micaRoja: mat('#c0101a', 0, 0.16),
   micaAmbar: mat('#ee8210', 0, 0.18),
+  micaClara: mat('#e9f1f5', 0, 0.03, { transparent: true, opacity: 0.07, depthWrite: false }),
+  aguja: mat('#e23a26', 0, 0.5, { emissive: '#e23a26', emissiveIntensity: 0.12 }),
   filamento: mat('#6b4a10', 0, 0.4, { emissive: '#ffb940', emissiveIntensity: 1.2 }),
   porcelana: mat('#f4f2ec', 0, 0.25),
   bobinado: mat('#b4602c', 0.7, 0.4),
@@ -303,4 +305,16 @@ export function correa([ax, ay], ra, [bx, by], rb) {
   arco(bx, by, rb, base - f, base + f);
   recta(pts.at(-1), pts[0]);
   return pts;
+}
+
+// Emblema de los tres diapasones dentro de un aro, dibujado en un lienzo.
+export function diapasones(c, x, y, r, color = '#eef1f3') {
+  c.save(); c.translate(x, y); c.scale(r / 118, r / 118);
+  c.strokeStyle = color; c.lineWidth = 12; c.beginPath(); c.arc(0, 0, 112, 0, 7); c.stroke();
+  for (let i = 0; i < 3; i++) {
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -32); c.stroke();
+    c.beginPath(); c.moveTo(-25, -96); c.lineTo(-25, -57); c.arc(0, -57, 25, Math.PI, 0, true); c.lineTo(25, -96); c.stroke();
+    c.rotate(Math.PI * 2 / 3);
+  }
+  c.restore();
 }

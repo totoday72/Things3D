@@ -1,7 +1,7 @@
 // Sistema electrico. Cada pieza se dibuja en el origen, en su posicion natural.
 import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
-import { Moto, P, contorno, rect, circulo, hueco, conHuecos, polar, anillo } from './forma.js';
+import { Moto, P, contorno, rect, circulo, hueco, conHuecos, polar, anillo, rad } from './forma.js';
 
 const etiqueta = (clave, w, h, pintar) => impreso(`moto-e-${clave}`, w, h, pintar, { roughness: 0.5 });
 const conector = (d, x, y, z, m = P.blanco) => d.suave(m, [2.4, 1.6, 1.6], [x, y, z], 0.15);
@@ -94,8 +94,15 @@ export function bocina() {
 }
 export function interruptorPrincipal() {
   const d = new Moto(); // llave arriba
-  d.cil(P.fundicion, 1.7, 5, [0, -2, 0], 'y', 28).cil(P.negro, 2, 1.3, [0, 1, 0], 'y', 30).cil(P.cromo, 1.35, 0.2, [0, 1.72, 0], 'y', 28).caja(P.negroMate, [0.9, 0.06, 0.18], [0, 1.84, 0]);
-  d.lamina(etiqueta('llave', 256, 256, (c, w) => { c.fillStyle = '#17191c'; c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, 7); c.fill(); texto(c, 'ON', 190, 60, 32, '#fff', { alinear: 'center' }); texto(c, 'OFF', 128, 34, 32, '#e43', { alinear: 'center' }); texto(c, 'LOCK', 56, 74, 28, '#fff', { alinear: 'center' }); c.fillStyle = '#c9ced1'; c.beginPath(); c.arc(w / 2, w / 2, 80, 0, 7); c.fill(); }), 3.9, 3.9, [0, 1.67, 0], '+y');
+  d.cil(P.fundicion, 1.7, 5, [0, -2, 0], 'y', 28).torno(P.plastico, [[2.1, -0.6], [2.4, -0.4], [2.4, 1.3], [2.1, 1.6], [0, 1.6]], [0, 0, 0], 'y', 44);
+  d.geo(impreso('moto-chapa', 512, 512, (c, w) => { // se lee desde el asiento
+    const o = w / 2;
+    c.fillStyle = '#1d1f22'; c.fillRect(0, 0, w, w);
+    const g = c.createRadialGradient(o, o, 10, o, o, 150); g.addColorStop(0, '#d9dde0'); g.addColorStop(1, '#a9afb3');
+    c.fillStyle = g; c.beginPath(); c.arc(o, o, 150, 0, 7); c.fill();
+    c.fillStyle = '#17191b'; c.fillRect(o - 16, o - 62, 32, 124);
+    for (const [t, a] of [['LOCK', -58], ['OFF', 0], ['ON', 50]]) { c.save(); c.translate(o, o); c.rotate(rad(a)); texto(c, t, 0, -198, 62, '#f1f3f3', { alinear: 'center', peso: 700 }); c.restore(); }
+  }, { roughness: 0.45 }), new THREE.CircleGeometry(2.05, 44), [0, 1.62, 0], [-90, 0, -90]);
   d.caja(P.aceroPulido, [0.8, 3, 0.16], [0, 3, 0]).suave(P.negro, [2.4, 2.4, 0.6], [0, 5.4, 0], 0.5);
   d.extr(P.fundicion, conHuecos(rect(6, 1.8, 0.8, 0, -1.4), hueco(0.4, -2.4, -1.4), hueco(0.4, 2.4, -1.4)), -2.2, -1.4);
   return d.tubo(P.rojo, [[0.4, -4.4, 0], [0.8, -6, 0.4], [2, -8, 0.6]], 0.18).tubo(P.naranja, [[-0.4, -4.4, 0], [0, -6, 0.4], [1.4, -8.2, 0.6]], 0.18);

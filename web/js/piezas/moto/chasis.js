@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { impreso, texto } from './../taller.js';
 import { tinta } from './../pintura.js';
-import { Moto, P, contorno, rect, circulo, hueco, conHuecos, encoger, polar, anillo, aMoto, rad, EJE_TRASERO } from './forma.js';
+import { Moto, P, diapasones, contorno, rect, circulo, hueco, conHuecos, encoger, polar, anillo, aMoto, rad, EJE_TRASERO } from './forma.js';
 
 export const PIVOTE = [-17.2, 31.5];
 export const AMORT = { arriba: [-49, 63], abajo: [-57.5, 32.6], z: 12.2 };
@@ -292,15 +292,8 @@ export function graficoTanque(s) {
 export function emblema(s) { // tres diapasones dentro de un aro
   const r = 2.3, cx = 21.8, cy = 77.4;
   const m = grafico('diapasones', 256, 256, (c, w) => {
-    const o = w / 2;
-    c.fillStyle = '#15181c'; c.beginPath(); c.arc(o, o, 126, 0, 7); c.fill();
-    c.strokeStyle = '#eef1f3'; c.lineWidth = 12; c.beginPath(); c.arc(o, o, 112, 0, 7); c.stroke();
-    for (let i = 0; i < 3; i++) {
-      c.save(); c.translate(o, o); c.rotate(i * Math.PI * 2 / 3); c.lineWidth = 12;
-      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -32); c.stroke();
-      c.beginPath(); c.moveTo(-25, -96); c.lineTo(-25, -57); c.arc(0, -57, 25, Math.PI, 0, true); c.lineTo(25, -96); c.stroke();
-      c.restore();
-    }
+    c.fillStyle = '#15181c'; c.beginPath(); c.arc(w / 2, w / 2, 126, 0, 7); c.fill();
+    diapasones(c, w / 2, w / 2, 118);
   });
   const g = laminaTanque(s, 14, 14, cx - r, cx + r, () => cy - r, () => cy + r, 0.22, (x, y) => [0.5 + s * (x - cx) / (2 * r), 0.5 + (y - cy) / (2 * r)]);
   return new Moto().geo(m, g);
