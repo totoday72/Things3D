@@ -24,6 +24,8 @@ export const H = {
   gris: mat('#33363a', 0.3, 0.5, { side: THREE.DoubleSide }),
   rinNegro: mat('#1c1d20', 0.55, 0.36),
   disco: mat('#c3c7ca', 0.95, 0.3),
+  aguja: mat('#e02808', 0, 0.5, { emissive: '#ff2a00', emissiveIntensity: 0.25 }),
+  micaClara: mat('#ffffff', 0, 0.03, { transparent: true, opacity: 0.05, depthWrite: false }),   // la del tablero
   luzBlanca: mat('#dfe9f2', 0, 0.3, { emissive: '#dcebff', emissiveIntensity: 0.55 }),
   luzRoja: mat('#a30d14', 0, 0.25, { emissive: '#c01018', emissiveIntensity: 0.5 }),
 };

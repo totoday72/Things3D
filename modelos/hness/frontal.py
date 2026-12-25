@@ -52,20 +52,20 @@ for i, (s, lado, lado_f) in enumerate(DER_IZQ, 1):
 for i, s in enumerate((1, -1), 1):
     pieza(f"soporteFaro{i}", f"Soporte {'derecho' if s > 0 else 'izquierdo'} del faro", "hSoporteFaro", "Faro", ("Placa negra con dos abrazaderas.", "Sostiene el faro delante de la horquilla.", "Abraza la barra, entre los dos puentes."), [f"barra{i}"], EF, (s,), DIR)
 S = "Dirección"
-pieza("puenteSup", "Puente superior", "hPuenteSuperior", S, ("Placa de aluminio negra.", "Une por arriba las barras y el eje, y sostiene el manubrio.", "Va encima de todo el conjunto."), ["barra1", "barra2", "tuercaB", "soporteFaro1", "soporteFaro2"], F, (), DIR, sujeta="pernos con brida",
+pieza("puenteSup", "Puente superior", "hPuenteSuperior", S, ("Pieza de aluminio fundido, plateada.", "Une por arriba las barras y el eje. También sostiene el manubrio y el interruptor de la llave.", "Va encima de todo el conjunto."), ["barra1", "barra2", "tuercaB", "soporteFaro1", "soporteFaro2"], F, (), DIR, sujeta="pernos con brida",
       tapa=["tapaPolvo", "tuercaAjuste", "seguroDir", "tuercaB"])
 pieza("arandelaPoste", "Arandela del poste", "hArandelaY", S, ("Disco de acero.", "Reparte la presión de la tuerca.", "Va sobre el puente superior."), ["puenteSup"], F, (2.2, 1.42, 0.25), DIR, (0, 106.6, 0))
 pieza("tuercaPoste", "Tuerca del poste", "hTuercaPoste", S, ("Tuerca grande cromada.", "Aprieta el puente superior contra el eje.", "Va en el centro del puente."), ["arandelaPoste"], F, (), DIR, (0, 106.85, 0))
 for i, s in enumerate((1, -1), 1):
     pieza(f"oringBarra{i}", f"Anillo O de la barra {i}", "anilloO", "Horquilla", ("Aro de hule.", "Sella la tapa de la barra.", "Va en la rosca de la tapa."), [f"barra{i}", "puenteSup"], F, (1.72, 0.14), DIR, (X, 106.4, s * Z), tipo="oringBarra", cantidad=2)
-    pieza(f"tapaBarra{i}", f"Tapa de la barra {i}", "hEnBarra", "Horquilla", ("Tapa cromada con rosca.", "Cierra la barra y aprieta el resorte.", "Va en la punta de arriba de la barra."), [f"oringBarra{i}", f"collarH{i}"], F, ("tapa",), DIR, (X, 106.5, s * Z), tipo="tapaBarra", cantidad=2)
+    pieza(f"tapaBarra{i}", f"Tapa de la barra {i}", "hEnBarra", "Horquilla", ("Tapa cromada con rosca y un hexágono hundido.", "Cierra la barra y aprieta el resorte.", "Va en la punta de arriba de la barra."), [f"oringBarra{i}", f"collarH{i}"], F, ("tapa",), DIR, (X, 106.5, s * Z), tipo="tapaBarra", cantidad=2)
 
 # ---------- Manubrio ----------
 S = "Manubrio"
-pieza("manubrio", "Manubrio", "hManubrio", S, ("Tubo de acero negro, alto y ancho.", "Con él se dirige la moto. Sostiene los mandos.", "Se apoya en el puente superior."), ["puenteSup"], F, (), DIR)
-pieza("tapaManubrio", "Sujetador superior del manubrio", "hTapaManubrio", S, ("Pieza de aluminio.", "Aprieta el manubrio.", "Va encima del manubrio."), ["manubrio"], F, (), DIR, sujeta="4 pernos hexagonales")
-serie(4, "taponPerno", "Tapa de perno", "hTaponPerno", S, ("Tapón de hule.", "Tapa la cabeza del perno para que no se llene de agua.", "Va sobre cada perno del sujetador."), ["tapaManubrio"], F, marco=DIR, pos=lambda i: ((-1, 1.8)[i % 2], 111.75, (5, -5)[i // 2]))
-pieza("emblemaSup", "Emblema del manubrio", "hEmblemaRedondo", S, ("Placa redonda cromada.", "Es un adorno con la marca.", "Va en el sujetador del manubrio."), ["tapaManubrio"], F, (1.7, "CB"), DIR, (0.4, 111.35, 0))
+pieza("manubrio", "Manubrio", "hManubrio", S, ("Tubo de acero cromado, alto y ancho.", "Con él se dirige la moto. Sostiene los mandos.", "Se apoya en el puente superior."), ["puenteSup"], F, (), DIR)
+pieza("tapaManubrio", "Sujetador superior del manubrio", "hTapaManubrio", S, ("Pieza de aluminio plateada, con cuatro puntas redondeadas.", "Aprieta el manubrio.", "Va encima del manubrio."), ["manubrio"], F, (), DIR, sujeta="4 pernos hexagonales")
+serie(4, "taponPerno", "Tapa de perno", "hTaponPerno", S, ("Tapón redondo cromado.", "Tapa la cabeza del perno para que no se llene de agua.", "Va sobre cada perno del sujetador."), ["tapaManubrio"], F, marco=DIR, pos=lambda i: ((-1.5, 2.3)[i % 2], 111.45, (5, -5)[i // 2]))
+pieza("emblemaSup", "Emblema del manubrio", "hEmblemaAla", S, ("Placa cuadrada negra con el ala y el nombre de Honda.", "Es un adorno con la marca.", "Va en el centro del sujetador del manubrio."), ["tapaManubrio"], F, (), DIR, (0.4, 111.08, 0))
 for i, (s, lado, lado_f) in enumerate(DER_IZQ, 1):
     pieza(f"puno{i}", f"Puño {lado}" + (" (acelerador)" if s > 0 else ""), "hPuno", S, ("Puño de hule con relieve.", "Al girarlo, abre el paso del aire al motor." if s > 0 else "Da agarre a la mano izquierda.", f"Va en el lado {lado} del manubrio."), ["manubrio"], F, (s,), DIR)
     pieza(f"pesa{i}", f"Contrapeso {lado}", "hContrapesoManubrio", S, ("Pieza maciza de acero.", "Reduce la vibración en las manos.", "Va en la punta del manubrio."), [f"puno{i}"], F, (s,), DIR, tipo=f"pesa{i}", cantidad=2, sujeta="1 tornillo")
@@ -199,17 +199,17 @@ S = "Tablero"
 for clave, nombre, parte, info, apoyos in (
         ("soporteTab", "Soporte del tablero", "soporte", ("Placa de acero.", "Sostiene el tablero.", "Se atornilla al puente superior."), ["puenteSup"]),
         ("gomaTab", "Goma del tablero", "goma", ("Pieza de hule.", "Quita la vibración para leer bien.", "Va entre el soporte y la caja."), ["soporteTab"]),
-        ("cajaTabAbajo", "Caja inferior del tablero", "abajo", ("Copa de plástico negro.", "Protege el tablero por debajo.", "Va sobre el soporte."), ["gomaTab"]),
-        ("tablero", "Velocímetro con pantalla digital", "reloj", ("Reloj de aguja con una pantalla.", "Muestra la velocidad, la velocidad puesta, la gasolina, el ABS y el control de tracción.", "Va dentro de la caja."), ["cajaTabAbajo"]),
-        ("cajaTabArriba", "Caja superior del tablero", "arriba", ("Aro cromado con mica transparente.", "Protege la carátula del agua.", "Cierra el tablero por arriba."), ["tablero"]),
+        ("cajaTabAbajo", "Caja inferior del tablero", "abajo", ("Plástico negro: una copa para el reloj y, a la derecha, la caja de los testigos.", "Protege el tablero por debajo.", "Va sobre el soporte."), ["gomaTab"]),
+        ("tablero", "Velocímetro con pantalla digital", "reloj", ("Reloj con aguja roja de 0 a 160 km/h, pantalla azul y testigos de colores a la derecha.", "La aguja marca la rapidez. La pantalla muestra kilómetros, gasolina, hora y velocidad puesta. Los testigos avisan del control de tracción, el motor, el neutro y el ABS.", "Va dentro de la caja."), ["cajaTabAbajo"]),
+        ("cajaTabArriba", "Caja superior del tablero", "arriba", ("Aro cromado con mica transparente, unido al marco negro de los testigos.", "Protege la carátula del agua.", "Cierra el tablero por arriba."), ["tablero"]),
         ("guiaTab", "Guía de cables del tablero", "guia", ("Alambre doblado.", "Ordena los cables detrás del faro.", "Va debajo del tablero."), ["soporteTab"])):
     pieza(clave, nombre, "hMedidor", S, info, apoyos, EF, (parte,), DIR, sujeta={"soporte": "2 pernos y 3 arandelas", "abajo": "3 tornillos", "arriba": "6 tornillos"}.get(parte))
 S = "Llave y cerraduras"
-pieza("switchLlave", "Interruptor principal", "hInterruptorLlave", S, ("Cerradura eléctrica con seguro de manubrio.", "Conecta la electricidad, la corta y traba la dirección.", "Va delante del puente superior."), ["puenteSup"], EF, (), DIR, (7.4, 106.8, -5.4), sujeta="2 pernos")
-pieza("baseContacto", "Base de contactos", "hAnillo", S, ("Disco de plástico con contactos de cobre.", "Cierra el circuito al girar la llave.", "Va debajo del interruptor principal."), ["switchLlave"], EF, ("plastico", 1.5, 0.3, 1.2, "y"), DIR, (7.4, 100.8, -5.4), sujeta="tornillos")
-pieza("llaves", "Llave", "hLlaves", S, ("Llave de acero con cabeza de plástico.", "Abre el tanque, la tapa lateral y el encendido.", "Entra en el interruptor principal."), ["switchLlave"], EF, (), DIR, (7.4, 108.5, -5.4))
-pieza("emblemaLlave", "Emblema de la llave", "hEmblemaRedondo", S, ("Placa pequeña.", "Lleva la marca.", "Va en la cabeza de la llave."), ["llaves"], EF, (0.55, "H"), DIR, (7.4, 113, -5), (90, 0, 0))
-pieza("usb", "Toma USB", "hUsb", "Tablero", ("Conector tipo C con tapa.", "Carga el teléfono con la moto encendida.", "Va junto al tablero."), ["puenteSup"], EF, (), DIR, (4.2, 107.6, 6.4))
+pieza("switchLlave", "Interruptor principal", "hInterruptorLlave", S, ("Cerradura eléctrica con seguro de manubrio.", "Conecta la electricidad, la corta y traba la dirección.", "Entra en el collar del puente superior, detrás del tablero."), ["puenteSup"], EF, (), DIR, (6.9, 107.9, 2.9), sujeta="2 pernos")
+pieza("baseContacto", "Base de contactos", "hAnillo", S, ("Disco de plástico con contactos de cobre.", "Cierra el circuito al girar la llave.", "Va debajo del interruptor principal."), ["switchLlave"], EF, ("plastico", 1.5, 0.3, 1.2, "y"), DIR, (6.9, 100.8, 2.9), sujeta="tornillos")
+pieza("llaves", "Llave", "hLlaves", S, ("Llave de acero con cabeza de plástico.", "Abre el tanque, la tapa lateral y el encendido.", "Entra en el interruptor principal."), ["switchLlave"], EF, (), DIR, (6.9, 107.9, 2.9))
+pieza("emblemaLlave", "Emblema de la llave", "hEmblemaRedondo", S, ("Placa pequeña.", "Lleva la marca.", "Va en la cabeza de la llave."), ["llaves"], EF, (0.55, "H"), DIR, (6.9, 112.4, 3.3), (90, 0, 0))
+pieza("usb", "Toma USB", "hUsb", "Tablero", ("Conector tipo C con tapa.", "Carga el teléfono con la moto encendida.", "Va a la derecha del tablero."), ["cajaTabAbajo"], EF, (), DIR, (14.9, 108.6, 7.7))
 
 # ---------- Cables de control ----------
 S = "Cables de control"

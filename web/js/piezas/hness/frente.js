@@ -5,6 +5,7 @@ import { impreso, texto } from './../taller.js';
 import { contorno, rect, circulo, hueco, conHuecos, polar, anillo, rad } from './../moto/forma.js';
 import { arcoGuarda } from './../moto/chasis.js';
 import { Moto, H, DEL, MARCOS_HNESS, lados } from './medidas.js';
+import { escribirHonda } from './rotulos.js';
 
 const X = 4.64, Z = 9.6, EJE = 34.9;     // barras de la horquilla y altura del eje
 const orden = (a, b) => [Math.min(a, b), Math.max(a, b)];
@@ -35,7 +36,11 @@ export function hEnBarra(que) { // piezas interiores: el centro de la barra en x
   if (que === 'cilindro') { d.buje(H.aceroPulido, 0.8, 0.55, 0, 25, [0, 0], 'y').buje(H.aceroPulido, 1.6, 0.6, 23.6, 25, [0, 0], 'y'); for (const [y, a] of [[4, 0], [6, 1.6], [20, 3], [21.6, 4.6]]) d.cil(H.negroMate, 0.2, 0.06, [Math.cos(a) * 0.8, y, Math.sin(a) * 0.8], 'x', 10); return d; }
   if (que === 'aro') return d.buje(H.negroMate, 1.72, 1.55, 0, 0.6, [0, 0], 'y');
   if (que === 'tope') return d.torno(H.aluminio, [[0.8, 0], [1.75, 0], [1.75, 0.5], [1.5, 0.8], [1.1, 3.4], [0.8, 3.4], [0.8, 0]], [0, 0, 0], 'y', 32);
-  if (que === 'tapa') return d.cil(H.cromo, 2, 0.7, [0, 0.35, 0], 'y', 36).cil(H.cromo, 1.35, 0.9, [0, 1, 0], 'y', 6).cil(H.zinc, 1.68, 1.6, [0, -0.8, 0], 'y', 30);
+  if (que === 'tapa') { // domo cromado con un hexagono hundido
+    d.cil(H.zinc, 1.68, 1.6, [0, -0.8, 0], 'y', 30).torno(H.cromo, [[2.05, 0], [2.05, 0.45]], [0, 0, 0], 'y', 44).tornoSuave(H.cromo, [[2.05, 0.45], [1.95, 0.72], [1.6, 0.98], [1.05, 1.15]], [0, 0, 0], 'y', 44);
+    const hexagono = new THREE.Path(Array.from({ length: 6 }, (_, i) => new THREE.Vector2(...polar(0.86, -i * Math.PI / 3))));
+    return d.placa(H.cromo, conHuecos(circulo(1.06), hexagono), 0.6, 1.15).cil(H.oscuroMetal, 1, 0.1, [0, 0.62, 0], 'y', 6);
+  }
   if (que === 'deslizante' || que === 'guia') { const r = que === 'guia' ? 2.4 : 2.3, s = new THREE.Shape(); s.absarc(0, 0, r, rad(8), rad(352), false); s.absarc(0, 0, r - 0.2, rad(352), rad(8), true); s.closePath(); return d.placa(que === 'guia' ? H.laton : H.oscuroMetal, s, 0, que === 'guia' ? 2 : 1.6); }
   if (que === 'seguro') return new Moto().geo(H.acero, new THREE.TorusGeometry(2.5, 0.1, 8, 34, rad(325)), [0, 0, 0], [90, 0, 0]);
   if (que === 'reten') return d.buje(H.hule, 2.75, 2.08, 0, 1.1, [0, 0], 'y').aro(H.acero, 2.3, 0.07, [0, 1.1, 0], 'y');
@@ -57,11 +62,24 @@ export function hPuenteInferior() {
   lados((s) => { for (const y of [80.4, 81.8]) d.perno([X - 3.2, y, s * (Z - 0.6)], '-x', 0.45); });
   return d.suave(H.cuadro, [3, 1.4, 7], [X + 3.4, 80.6, 0], 0.3);
 }
-export function hPuenteSuperior() {
-  const d = new Moto();
-  puente(d, H.tapaNegra, 104, 2);
-  lados((s) => d.suave(H.tapaNegra, [3.6, 2.2, 3.2], [0.4, 106.8, s * 5], 0.5).perno([X - 3.2, 105, s * (Z - 0.6)], '-x', 0.42));
-  return d.buje(H.tapaNegra, 2.9, 2.2, 105.6, 106.6, [0, 0], 'y');
+const LLAVE = [6.9, 2.9];                // interruptor principal: x, z
+const APOYO = { x: 0.4, z: 5, perno: 1.9 };   // apoyos del manubrio y sus pernos
+export function hPuenteSuperior() { // aluminio fundido, con el collar de la llave al frente
+  const d = new Moto(), [lx, lz] = LLAVE;
+  const s = contorno([[-3.2, 3.2], [-2.4, 6.4], [X - 2.9, Z + 1.6], [X - 1.4, Z + 3], [X + 1.4, Z + 3], [X + 3, Z + 1.4], [X + 3, Z - 2], [7.6, 3.4],
+    [lx + 1.6, -lz + 2.9], [lx + 2.8, -lz + 1.2], [lx + 2.8, -lz - 1.2], [lx + 1.4, -lz - 2.8], [X + 3, -Z + 2], [X + 3, -Z - 1.4], [X + 1.4, -Z - 3], [X - 1.4, -Z - 3], [X - 2.9, -Z - 1.6], [-2.4, -6.4], [-3.2, -3.2]], 1.5);
+  s.holes.push(hueco(2.06, X, Z), hueco(2.06, X, -Z), hueco(1.9, lx, -lz), hueco(1.46));
+  d.placa(H.fundicionClara, s, 104, 106, 0.4, 24);
+  d.buje(H.fundicionClara, 2.9, 2.2, 105.6, 106.6, [0, 0], 'y');
+  d.en([lx, 0, lz], [0, 0, 0], (q) => q.torno(H.fundicionClara, [[2.75, 105], [2.75, 107.7], [2.6, 107.95], [2.3, 107.95], [2.15, 107.75], [2.15, 105]], [0, 0, 0], 'y', 48));
+  lados((k) => {
+    d.en([X, 0, k * Z], [0, 0, 0], (q) => q.torno(H.fundicionClara, [[2.75, 105.4], [2.6, 106.3], [2.45, 106.42], [2.06, 106.42]], [0, 0, 0], 'y', 44));
+    const lomo = contorno([[-1.9, -k * 3.6], [-1.9, -k * 6.4], [2.7, -k * 6.4], [2.7, -k * 3.6]], 1.2);
+    d.placa(H.fundicionClara, lomo, 105.4, 108.9, 0.35);                                // apoyo del manubrio
+    d.suave(H.fundicionClara, [5, 1.3, 3.4], [X - 1.6, 105.6, k * (Z - 3.4)], 0.62);     // nervio hacia la barra
+    d.caja(H.negroMate, [1.4, 2.06, 0.18], [X + 2.55, 105, k * Z]).perno([X + 2.4, 105, k * (Z + 2.6)], lado(k), 0.42);   // ranura y perno que aprietan la barra
+  });
+  return d;
 }
 export function hTuercaPoste() { const d = redonda(); return d.cil(H.cromo, 1.75, 1.5, [0, 0.75, 0], 'y', 6).cil(H.cromo, 1.4, 0.4, [0, 1.6, 0], 'y', 28); }
 export function hArandelaY(r, ri, g, m = 'zinc') { const d = redonda(); return d.buje(H[m], r, ri, 0, g, [0, 0], 'y'); }
@@ -73,18 +91,22 @@ export function hBolas(n = 23) { const d = redonda(); for (let i = 0; i < n; i++
 const MITAD = [[0.4, 109, 5], [0.7, 109.6, 9], [1.5, 114.4, 15.6], [1, 118.2, 20.4], [-0.8, 119.2, 25], [-4.4, 119.1, 37.4]];
 export function hManubrio() {
   const d = new Moto();
-  d.tubo(H.tapaNegra, [...MITAD.map(([x, y, z]) => [x, y, -z]).reverse(), [0.4, 109, 0], ...MITAD], 1.12, 160, 20);
+  d.tubo(H.cromo, [...MITAD.map(([x, y, z]) => [x, y, -z]).reverse(), [0.4, 109, 0], ...MITAD], 1.12, 160, 20);
   lados((s) => { for (let i = 0; i < 5; i++) d.aro(H.zinc, 1.12, 0.06, [0.4, 109, s * (4 + i * 0.5)], 'z', 18); });
   d.cajas = [[-1, 115, 25, 7, 10, 26], [-1, 115, -25, 7, 10, 26], [0.4, 109, 0, 3, 3, 20]];
   return d;
 }
-export function hTapaManubrio() { // sujetador superior, una sola pieza
-  const d = new Moto();
-  d.suave(H.tapaNegra, [3.8, 1.7, 13.4], [0.4, 110.4, 0], 0.5);
-  lados((s) => { for (const x of [-1, 1.8]) d.allen([x, 111.1, s * 5], '+y', 0.45); });
+export function hTapaManubrio() { // sujetador superior, una sola pieza de aluminio
+  const d = new Moto(), { x, z, perno } = APOYO, l = perno + 1.5, m = (v) => [v[0] + x, v[1]];
+  const media = [[-l, z + 1.6], [l, z + 1.6], [l, z - 1.3], [1.7, z - 2.2], [1.5, 0]];
+  d.placa(H.fundicionClara, contorno([...media, ...media.slice(0, 4).reverse().map(([a, b]) => [a, -b]), [-1.7, -z + 2.2], [-1.5, 0], [-1.7, z - 2.2], [-l, z - 1.3]].map(m), 1.35), 109.3, 111, 0.45, 20);
+  lados((s) => {
+    d.placa(H.fundicionClara, contorno([[-l, 1.5], [l, 1.5], [l, -1.5], [-l, -1.5]].map(([a, b]) => m([a, b + s * z])), 1.45), 109.2, 111.4, 0.4, 20);
+    for (const k of [-1, 1]) d.allen([x + k * perno, 111.3, s * z], '+y', 0.45);
+  });
   return d;
 }
-export function hTaponPerno() { const d = redonda(); return d.cil(H.hule, 0.6, 0.35, [0, 0, 0], 'y', 20); }
+export function hTaponPerno() { const d = redonda(); return d.buje(H.negroMate, 1.08, 0.9, -0.1, 0.12, [0, 0], 'y').torno(H.cromo, [[0.98, -0.1], [0.98, 0.42]], [0, 0, 0], 'y', 30).tornoSuave(H.cromo, [[0.98, 0.42], [0.9, 0.58], [0.6, 0.68], [0, 0.72]], [0, 0, 0], 'y', 30); }
 // Dibuja a lo largo del puño: z crece hacia la punta.
 const ZP = 31.4;
 const enPuno = (s, f) => new Moto().en([-2.6, 119.15, s * ZP], [0, s > 0 ? -15.6 : 15.6, 0], (d) => f(d, s));
@@ -176,38 +198,107 @@ export function hSoporteFaro(s) { // oreja que abraza la barra
 export function hBaseFaro() { const d = new Moto(); return d.tubo(H.cuadro, [[8, 81, -3], [11, 80.6, -3], [14, 82, -1.6], [14, 82, 1.6], [11, 80.6, 3], [8, 81, 3]], 0.5, 50, 12); }
 
 // ---------- Tablero ----------
-const MED = [9.4, 109.4, 0];
+// Reloj redondo con aro cromado y, a su derecha, la caja de los testigos. Coordenadas propias:
+// [hacia el frente, hacia la derecha], en centimetros desde el centro del reloj.
+const MED = [13.9, 109, -2.2];
 const enTablero = (f) => new Moto().en(MED, [0, 0, -27.5 + 34], f);
+const borde = (pts, r, a0, a1) => [...pts, ...Array.from({ length: 13 }, (_, i) => polar(r, rad(a0 + (a1 - a0) * i / 12)))];   // el final abraza el reloj
+const CAJA = borde([[4.75, 4], [4.3, 8], [1.8, 8.75], [-0.9, 8.95], [-3.4, 8.3], [-4.3, 6.4]], 5.25, 155, 18);
+const CARA = borde([[4.33, 4.4], [3.95, 7.7], [1.7, 8.34], [-0.88, 8.52], [-3.1, 7.95], [-3.9, 6.2]], 5.6, 138, 38);
+const enPlaca = (pts) => pts.map(([x, z]) => [x, -z]);
+const PLANO = [-90, 0, -90];             // acostado, con la parte de arriba hacia el frente
 const caratula = () => impreso('hness-tablero', 1024, 1024, (c, w) => {
-  const m = w / 2; c.fillStyle = '#0b0c0e'; c.fillRect(0, 0, w, w);
-  for (let v = 0; v <= 180; v += 5) {
-    const a = Math.PI * (0.78 + 1.44 * v / 180), g = v % 20 === 0, R = 480;
-    c.strokeStyle = '#eef1f2'; c.lineWidth = g ? 10 : 4; c.beginPath(); c.moveTo(m + Math.cos(a) * R, m + Math.sin(a) * R); c.lineTo(m + Math.cos(a) * (R - (g ? 46 : 24)), m + Math.sin(a) * (R - (g ? 46 : 24))); c.stroke();
-    if (g) texto(c, String(v), m + Math.cos(a) * (R - 92), m + Math.sin(a) * (R - 92), 58, '#eef1f2', { alinear: 'center' });
+  const m = w / 2, R = 440; c.fillStyle = '#08090b'; c.fillRect(0, 0, w, w);
+  const punto = (a, r) => [m + Math.sin(a) * r, m - Math.cos(a) * r];
+  const raya = (a, r0, r1, ancho, color) => { c.strokeStyle = color; c.lineWidth = ancho; c.beginPath(); c.moveTo(...punto(a, r0)); c.lineTo(...punto(a, r1)); c.stroke(); };
+  c.strokeStyle = '#1b1d20'; c.lineWidth = 50; c.beginPath(); c.arc(m, m, 482, 0, 7); c.stroke();
+  for (let v = 0; v <= 160; v += 2) {
+    const a = angulo(v);
+    if (v % 20 === 0) raya(a, R, R - 58, 15, '#f4f6f7'); else if (v % 10 === 0) raya(a, R, R - 36, 10, '#e4e7e9'); else if (v < 100) raya(a, R, R - 20, 3, '#7e8488');
+    if (v % 20 === 0) texto(c, String(v), ...punto(a, R - 112), 72, '#f4f6f7', { alinear: 'center', peso: 700 });
   }
-  texto(c, 'km/h', m, 300, 44, '#b9c0c4', { alinear: 'center' });
-  c.fillStyle = '#c9d6d2'; c.fillRect(300, 580, 424, 210); texto(c, 'N', 366, 648, 104, '#14181a', { alinear: 'center', peso: 800 });
-  texto(c, '12:35', 570, 632, 70, '#14181a', { alinear: 'center' }); texto(c, '000350 km', 512, 740, 58, '#14181a', { alinear: 'center' });
-  [['ABS', '#e8a21c'], ['HSTC', '#e8a21c'], ['◄ ►', '#35d06a'], ['≡D', '#4aa3ff']].forEach(([t, col], i) => texto(c, t, 290 + i * 150, 868, 38, col, { alinear: 'center' }));
-  c.strokeStyle = '#e5351f'; c.lineWidth = 13; c.beginPath(); c.moveTo(m, m); c.lineTo(m + Math.cos(Math.PI * 0.78) * 400, m + Math.sin(Math.PI * 0.78) * 400); c.stroke();
-  c.fillStyle = '#2a2d31'; c.beginPath(); c.arc(m, m, 46, 0, 7); c.fill();
-}, { emite: 0.35, roughness: 0.4 });
+  texto(c, 'km/h', m, m - 205, 52, '#e4e7e9', { alinear: 'center' });
+}, { emite: 0.5, roughness: 0.4 });
+const angulo = (v) => rad(212 + 183 * v / 160);   // desde arriba, como las agujas de un reloj
+const PANTALLA = { x: -1.62, z: 2.62, alto: 3.6, ancho: 2.25 };
+const pantalla = () => impreso('hness-pantalla', 450, 720, (c, w, h) => {
+  const f = '#dcecff', u = { fuente: '"Arial Narrow", Arial, sans-serif' };
+  c.fillStyle = '#08090b'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#0626c4'; c.beginPath(); c.moveTo(34, 10); c.lineTo(w - 10, 10); c.lineTo(w - 10, 520); c.lineTo(w - 165, h - 14); c.lineTo(10, h - 14); c.lineTo(10, 46); c.closePath(); c.fill();
+  texto(c, 'TOTAL', 46, 66, 54, f, u); texto(c, '80', w - 34, 170, 118, f, { ...u, alinear: 'right' }); texto(c, 'km', 30, 262, 46, f, u);
+  texto(c, 'E', 26, 334, 48, f, u); texto(c, 'F', w - 84, 334, 48, f, u);
+  c.fillStyle = f; for (let i = 0; i < 9; i++) c.fillRect(66 + i * 33, 312, 27, 42);
+  c.fillRect(w - 50, 312, 22, 42); c.fillRect(w - 26, 322, 6, 30); c.fillStyle = '#0626c4'; c.fillRect(w - 46, 317, 14, 12);
+  texto(c, 'N', 28, 500, 200, f, u); texto(c, '5:26', w - 24, 424, 92, f, { ...u, alinear: 'right' });
+}, { emite: 0.7, roughness: 0.35 });
+// Testigos encendidos en la foto: control de traccion, motor, neutro y ABS.
+const testigos = () => impreso('hness-testigos', 512, 640, (c, w, h) => {
+  const px = w / 4, en = (x, z) => [(z - 5) * px, (2.9 - x) * px], ambar = '#ff9414', verde = '#1fe26a';
+  c.fillStyle = '#050607'; c.fillRect(0, 0, w, h);
+  const arco = (x, y, r, a, b) => { c.beginPath(); c.arc(x, y, r, a, b); c.stroke(); };
+  c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = ambar; c.fillStyle = ambar;
+  let [x, y] = en(1.8, 6.2);                                                     // T dentro de una flecha circular
+  arco(x, y, 32, 0.5, 2.7); arco(x, y, 32, 3.6, 5.8); texto(c, 'T', x, y + 2, 42, ambar, { alinear: 'center', peso: 800 });
+  for (const [a, k] of [[2.7, 1], [5.8, 1]]) { const [p, q] = polar(32, a, x, y); c.beginPath(); c.moveTo(...polar(11, a + 0.2, p, q)); c.lineTo(...polar(11, a + Math.PI + 0.2, p, q)); c.lineTo(...polar(14, a + Math.PI / 2, p, q)); c.fill(); }
+  [x, y] = en(0.7, 7.6);                                                         // motor
+  c.beginPath(); [[-30, -10], [-18, -10], [-10, -20], [16, -20], [16, -8], [26, -8], [26, 20], [10, 20], [4, 26], [-18, 26], [-18, 12], [-30, 12]].forEach(([a, b], i) => (i ? c.lineTo(x + a, y + b) : c.moveTo(x + a, y + b))); c.closePath(); c.stroke();
+  c.beginPath(); c.moveTo(x - 8, y - 32); c.lineTo(x + 10, y - 32); c.moveTo(x + 1, y - 32); c.lineTo(x + 1, y - 20); c.moveTo(x - 36, y - 10); c.lineTo(x - 36, y + 12); c.stroke();
+  [x, y] = en(-0.4, 7.6); texto(c, 'N', x, y, 76, verde, { alinear: 'center', peso: 700 });
+  [x, y] = en(-1.6, 7.6);                                                        // ABS
+  c.lineWidth = 6; arco(x, y, 25, 0, 7); arco(x, y, 37, -0.75, 0.75); arco(x, y, 37, Math.PI - 0.75, Math.PI + 0.75); texto(c, 'ABS', x, y + 1, 21, ambar, { alinear: 'center', peso: 800 });
+}, { emite: 1, roughness: 0.18 });
+function aguja(q) { // roja, apuntando al cero, con su contrapeso corto
+  const a = angulo(0), en = (r, t) => [Math.cos(a) * r - Math.sin(a) * t, -(Math.sin(a) * r + Math.cos(a) * t)];
+  q.placa(H.aguja, new THREE.Shape([[0.4, -0.13], [3.35, -0.07], [3.35, 0.07], [0.4, 0.13]].map((p) => new THREE.Vector2(...en(...p)))), 0.5, 0.58);
+  q.placa(H.aguja, new THREE.Shape([[-0.4, -0.17], [-1.4, -0.17], [-1.4, 0.17], [-0.4, 0.17]].map((p) => new THREE.Vector2(...en(...p)))), 0.5, 0.58);
+  return q.cil(H.negro, 0.64, 0.4, [0, 0.5, 0], 'y', 32);
+}
 export function hMedidor(parte) {
   return enTablero((q) => {
-    if (parte === 'reloj') return q.cil(H.negro, 4.9, 2.6, [0, -1, 0], 'y', 48).geo(caratula(), new THREE.CircleGeometry(4.9, 60), [0, 0.32, 0], [-90, 0, -90]);
-    if (parte === 'arriba') return q.torno(H.cromoDoble, [[4.9, 0.4], [5.1, 1.5], [5.7, 1.6], [5.9, 0.8], [5.9, -1]], [0, 0, 0], 'y', 64).cil(H.mica, 5, 0.15, [0, 1.2, 0], 'y', 48);
-    if (parte === 'abajo') return q.tornoSuave(H.plastico, [[0, -5], [3, -4.9], [5, -3.6], [5.7, -1]], [0, 0, 0], 'y', 56).cil(H.plastico, 1.2, 1.4, [1, -5.4, 0], 'y', 20);
-    if (parte === 'goma') return q.cil(H.hule, 1.5, 1.2, [1, -6.1, 0], 'y', 24);
-    if (parte === 'guia') return q.tubo(H.zinc, [[3, -5, 3], [4, -7, 3.4], [5.4, -7.6, 2], [5.4, -7.6, -1]], 0.22);
-    lados((s) => q.tubo(H.cuadro, [[-1.4, -4.4, s * 3], [-3.6, -5, s * 4], [-6.6, -4.4, s * 4.6]], 0.45)); // soporte
-    return q.suave(H.cuadro, [5, 0.35, 8.6], [-0.6, -5.4, 0], 0.12).perno([-1.6, -5.6, 2.6], '-y', 0.36).perno([-1.6, -5.6, -2.6], '-y', 0.36);
+    if (parte === 'reloj') {
+      q.cil(H.negro, 4.6, 2.2, [0, -0.86, 0], 'y', 48).geo(caratula(), new THREE.CircleGeometry(4.6, 60), [0, 0.27, 0], PLANO);
+      q.geo(pantalla(), new THREE.PlaneGeometry(PANTALLA.ancho, PANTALLA.alto), [PANTALLA.x, 0.3, PANTALLA.z], PLANO);
+      q.placa(H.negroBrillante, contorno(enPlaca(CARA), 1), -0.9, 0.16, 0, 18);
+      return aguja(q.geo(testigos(), new THREE.PlaneGeometry(2.9, 5 * 0.72), [0.1, 0.19, 6.9], PLANO));
+    }
+    if (parte === 'arriba') {
+      q.torno(H.negroBrillante, [[5.45, -1], [5.55, 0.9], [5.4, 1.45], [5.2, 1.5]], [0, 0, 0], 'y', 72);
+      q.torno(H.cromoDoble, [[5.3, 1.42], [5.2, 1.6], [5, 1.62], [4.55, 0.95], [4.45, 0.85]], [0, 0, 0], 'y', 72).torno(H.negroMate, [[4.45, 0.85], [4.4, 0.3]], [0, 0, 0], 'y', 72);
+      const marco = contorno(enPlaca(CAJA), 1.3); marco.holes.push(contorno(enPlaca(CARA), 1));
+      return q.placa(H.negroBrillante, marco, -1, 0.42, 0.18, 18).cil(H.micaClara, 4.5, 0.1, [0, 0.95, 0], 'y', 48);
+    }
+    if (parte === 'abajo') return q.tornoSuave(H.plastico, [[0, -4], [3.2, -3.9], [4.8, -3], [5.45, -1]], [0, 0, 0], 'y', 56).placa(H.plastico, contorno(enPlaca(CAJA), 1.3), -2.8, -0.95, 0.5, 18).cil(H.plastico, 1.2, 1.2, [-1, -4.4, 0], 'y', 20);
+    if (parte === 'goma') return q.cil(H.hule, 1.5, 0.9, [-1, -5.3, 0], 'y', 24);
+    if (parte === 'guia') return q.tubo(H.zinc, [[1, -4.6, 3], [2, -6.6, 3.4], [3.4, -7.2, 2], [3.4, -7.2, -1]], 0.22);
+    for (const z of [-2.4, 2.2]) q.tubo(H.cuadro, [[-1.4, -5.9, z], [-3.6, -5.8, z], [-6.6, -4.4, z]], 0.45); // soporte
+    return q.suave(H.cuadro, [5, 0.35, 7], [-0.6, -5.9, 0], 0.12).perno([-1.6, -6.1, 2.6], '-y', 0.36).perno([-1.6, -6.1, -2.6], '-y', 0.36);
   });
 }
-export function hInterruptorLlave() {
-  const d = new Moto(); // va a un lado del puente superior
-  d.cil(H.negro, 1.8, 5, [0, -2.2, 0], 'y', 30).cil(H.negro, 2.1, 1.2, [0, 0.9, 0], 'y', 32).cil(H.cromo, 1.35, 0.2, [0, 1.6, 0], 'y', 28).caja(H.negroMate, [0.9, 0.06, 0.18], [0, 1.72, 0]);
-  return d.extr(H.fundicion, conHuecos(rect(6, 1.8, 0.8, 0, -1.4), hueco(0.4, -2.4, -1.4), hueco(0.4, 2.4, -1.4)), -2.2, -1.4);
+const caraLlave = () => impreso('hness-llave', 512, 512, (c, w) => {
+  const m = w / 2; c.fillStyle = '#0d0e10'; c.fillRect(0, 0, w, w); c.strokeStyle = '#d9dcde'; c.lineWidth = 6; c.beginPath(); c.arc(m, m, 142, 0, 7); c.stroke();
+  const curvo = (t, centro, paso) => [...t].forEach((l, i) => { const a = centro + (i - (t.length - 1) / 2) * paso; c.save(); c.translate(...polar(196, a, m, m)); c.rotate(a + Math.PI / 2); texto(c, l, 0, 0, 58, '#e9ecee', { alinear: 'center', peso: 700 }); c.restore(); });
+  curvo('IGNITION', 0.35, 0.21); curvo('OFF', -Math.PI / 2 - 0.1, 0.22); curvo('ON', -2.6, 0.23); curvo('LOCK', 2.7, 0.22);
+}, { roughness: 0.45 });
+export function hInterruptorLlave() { // entra en el collar del puente superior; origen al nivel del collar
+  const d = new Moto();
+  d.cil(H.negro, 1.8, 6, [0, -3.1, 0], 'y', 30).cil(H.negro, 2.1, 0.5, [0, -0.35, 0], 'y', 40).geo(caraLlave(), new THREE.CircleGeometry(2.08, 48), [0, -0.09, 0], PLANO);
+  d.torno(H.negroBrillante, [[1.15, -0.1], [1.1, 0.25], [0.95, 0.32], [0, 0.32]], [0, 0, 0], 'y', 36).caja(H.negroMate, [0.95, 0.06, 0.2], [0, 0.33, 0]);
+  return d.extr(H.fundicion, conHuecos(rect(5, 1.8, 0.8, 0, -4.6), hueco(0.4, -2, -4.6), hueco(0.4, 2, -4.6)), -2.2, -1.4);
 }
+const placaAla = () => impreso('hness-ala', 512, 512, (c, w) => {
+  c.fillStyle = '#c3c7ca'; c.fillRect(0, 0, w, w); c.fillStyle = '#0b0c0e'; c.beginPath(); c.roundRect(12, 12, w - 24, w - 24, 34); c.fill();
+  c.fillStyle = '#cfd3d6';
+  // Seis plumas: raiz a la izquierda, punta arriba a la derecha; la de arriba es la mas larga.
+  [[168, 206, 432, 52], [146, 238, 428, 112], [130, 268, 414, 166], [122, 296, 392, 214], [126, 322, 364, 258], [150, 342, 330, 298]].forEach(([x0, y0, x1, y1], i) => {
+    const g = 30 - i * 1.5, mx = x0 + (x1 - x0) * 0.42, my = y0 + (y1 - y0) * 0.62;
+    c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx - 14, my - g, x1, y1); c.quadraticCurveTo(mx + 60, my + g * 1.1, x0 - 4, y0 + 17); c.closePath(); c.fill();
+  });
+  c.strokeStyle = '#0b0c0e'; c.lineWidth = 8; c.lineCap = 'round';    // separacion entre plumas
+  [[428, 100, 196, 262], [414, 156, 184, 290], [396, 206, 178, 314], [368, 250, 178, 334], [334, 292, 192, 350]].forEach(([x0, y0, x1, y1]) => { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 - 60, y0 + (y1 - y0) * 0.62, x1, y1); c.stroke(); });
+  c.beginPath(); c.moveTo(150, 204); c.bezierCurveTo(70, 270, 66, 340, 150, 362); c.bezierCurveTo(200, 370, 250, 352, 286, 332); c.bezierCurveTo(200, 352, 108, 340, 150, 204); c.closePath(); c.fill();
+  escribirHonda(c, w / 2, 412, 372, 62, '#dfe2e4');
+}, { metalness: 0.3, roughness: 0.35 });
+export function hEmblemaAla() { const d = redonda(); return d.suave(H.cromo, [2.5, 0.16, 2.5], [0, 0, 0], 0.07).geo(placaAla(), new THREE.PlaneGeometry(2.4, 2.4), [0, 0.09, 0], PLANO); }
 export function hLlaves() { const d = new Moto(); return d.caja(H.pulido, [0.85, 3.2, 0.18], [0, 1.6, 0]).suave(H.negro, [2.8, 2.8, 0.7], [0, 4.4, 0], 0.6).cil(H.cromo, 0.7, 0.72, [0, 4.5, 0], 'z', 20).aro(H.zinc, 1.3, 0.1, [0, 6.6, 0], 'z', 24); }
 export function hEmblemaRedondo(r, t) { const d = redonda(); return d.cil(H.cromo, r, 0.12, [0, 0, 0], 'y', 28).geo(impreso(`hness-em-${t}`, 128, 128, (c, w) => { c.fillStyle = '#17181a'; c.fillRect(0, 0, w, w); texto(c, t, w / 2, w / 2, 40, '#f1f2f3', { alinear: 'center', peso: 800 }); }), new THREE.CircleGeometry(r * 0.88, 28), [0, 0.07, 0], [-90, 0, -90]); }
 

@@ -156,6 +156,8 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Kia Rio, el Jeep, 
 | --- | --- | --- |
 | ![Detalle del lado derecho](docs/imagenes/hness-lateral.jpg) | ![Lado izquierdo](docs/imagenes/hness-izquierda.jpg) | ![Motor abierto](docs/imagenes/hness-motor.jpg) |
 
+![Tablero visto desde el asiento](docs/imagenes/hness-tablero.jpg)
+
 ![Colores de la H'ness](docs/imagenes/colores-hness.jpg)
 
 ### TVS Apache RTR 200 4V
@@ -454,6 +456,9 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
   exacto son aproximados, porque los catálogos no traen planos.
 - Costados: el lado derecho (motor, tapas, tanque, soporte del reposapiés) sigue una foto de la
   moto real. El izquierdo repite ese estilo, sin foto de referencia.
+- Tablero, puente superior, sujetador y manubrio: siguen otra foto de una moto real. El cromo y
+  el aluminio de esa foto se aplican a los diez colores. La toma USB se colocó donde la foto
+  muestra una pieza negra, junto al tablero, sin confirmar que sea esa.
 
 ## Fuentes de la Apache
 
