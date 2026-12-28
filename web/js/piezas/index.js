@@ -60,6 +60,13 @@ import * as bbTransmision from './bluebird/transmision.js';
 import * as bbChasis from './bluebird/chasis.js';
 import * as bbInterior from './bluebird/interior.js';
 import { MARCOS_BLUEBIRD } from './bluebird/medidas.js';
+import * as cvForma from './corvette/forma.js';
+import * as cvCarroceria from './corvette/carroceria.js';
+import * as cvMotor from './corvette/motor.js';
+import * as cvTransmision from './corvette/transmision.js';
+import * as cvChasis from './corvette/chasis.js';
+import * as cvInterior from './corvette/interior.js';
+import { MARCOS_CORVETTE } from './corvette/medidas.js';
 import * as cuerpo from './cuerpo/index.js';
 import * as rkAdaptar from './rubicon-jk/adaptar.js';
 import * as rkCarroceria from './rubicon-jk/carroceria.js';
@@ -104,9 +111,11 @@ Object.assign(MOTO, rkAdaptar, rkCarroceria, rkChasis);
 Object.assign(MOTO, jlForma, jlCarroceria, jlMecanica, jlInterior);
 // Las de los buses Blue Bird empiezan con bb.
 Object.assign(MOTO, bbForma, bbCarroceria, bbMotor, bbTransmision, bbChasis, bbInterior);
+// Las del Corvette empiezan con cv; usa ademas algunas piezas mecanicas sf y las de la caja jp.
+Object.assign(MOTO, cvForma, cvCarroceria, cvMotor, cvTransmision, cvChasis, cvInterior);
 // Las del cuerpo humano empiezan con cu; sus mallas se leen de web/datos/cuerpo/.
 Object.assign(MOTO, cuerpo);
-const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_AFRICA, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_RIO, ...MARCOS_JEEP, ...MARCOS_JL, ...MARCOS_BLUEBIRD };
+const MARCOS = { ...MARCOS_CRUX, ...MARCOS_HNESS, ...MARCOS_APACHE, ...MARCOS_AFRICA, ...MARCOS_REFRI, ...MARCOS_SANTAFE, ...MARCOS_RIO, ...MARCOS_JEEP, ...MARCOS_JL, ...MARCOS_BLUEBIRD, ...MARCOS_CORVETTE };
 
 const EJES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const vector = (e) => new THREE.Vector3(...EJES[e[1]]).multiplyScalar(e[0] === '-' ? -1 : 1);

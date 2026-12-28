@@ -84,6 +84,12 @@ Modelos incluidos:
   ruedas (236), la carrocería (369), el interior (249) o el sistema eléctrico y las luces (122). Son 1422 piezas
   distintas. *Abrir puertas* abre la puerta de pasajeros, la de emergencia lateral, la ventana de emergencia, la tapa
   del motor, la señal de alto y el brazo de cruce.
+- **Vehículos › Chevrolet Corvette 1998 (C5)**: cupé de luneta grande y techo desmontable, motor LS1 V8 de 5.7 litros
+  y caja manual T56 de seis marchas, montada atrás junto al diferencial. El mismo submenú: todo el auto (584 piezas; el
+  motor cuenta como una), el motor (335), el embrague, el tubo de torsión, la caja y el diferencial (111), la suspensión,
+  dirección, frenos y ruedas (222), la carrocería (136), el interior (110) o el sistema eléctrico y las luces (169). Son
+  918 piezas distintas. *Abrir puertas* abre las dos puertas, el cofre y la luneta, y levanta los faros escondidos. Ver
+  *Fuentes del Corvette*.
 
 - **Cuerpo humano › Hombre** y **Mujer**: el cuerpo completo (1112 y 1120 piezas) y un submenú para verlo por partes:
   esqueleto (265), huesos con ligamentos y discos (466), músculos (384), corazón (50), cerebro (242), médula espinal (38),
@@ -106,6 +112,7 @@ El Kia Rio Sedán y el Hatchback tienen ocho colores de fábrica de 2017 cada un
 El Jeep Sahara tiene diez colores de fábrica de 2016. La Rubicon JK tiene esos diez y el gris de las fotos.
 La Rubicon 2026 tiene los diez de su guía de pedidos, siempre con techo y aletas negros.
 Los dos buses Blue Bird tienen cuatro combinaciones: amarillo escolar, con techo blanco, con rieles amarillos y blanco.
+El Corvette tiene los once colores que llevó el cupé en 1998, con interior negro, gris, roble claro o rojo.
 
 El cuerpo humano tiene seis tonos: cinco de piel y uno gris, de maniquí.
 
@@ -332,6 +339,24 @@ El botón *Ver de cerca* de las motocicletas, el Santa Fe, el Kia Rio, el Jeep, 
 | --- | --- |
 | ![Caja automática](docs/imagenes/bus-frontal-transmision.jpg) | ![Suspensión, frenos y ruedas](docs/imagenes/bus-frontal-chasis.jpg) |
 
+### Chevrolet Corvette 1998
+
+![Chevrolet Corvette 1998](docs/imagenes/corvette.jpg)
+
+| Por atrás | Abierto, con los faros arriba | Luneta abierta |
+| --- | --- | --- |
+| ![Por atrás](docs/imagenes/corvette-atras.jpg) | ![Abierto, con los faros arriba](docs/imagenes/corvette-abierto.jpg) | ![Luneta abierta](docs/imagenes/corvette-abierto-atras.jpg) |
+
+| Interior | Suspensión, frenos y ruedas | Sistema eléctrico |
+| --- | --- | --- |
+| ![Interior](docs/imagenes/corvette-interior.jpg) | ![Suspensión, frenos y ruedas](docs/imagenes/corvette-chasis.jpg) | ![Sistema eléctrico](docs/imagenes/corvette-electrico.jpg) |
+
+| Motor LS1 | Embrague, caja y diferencial |
+| --- | --- |
+| ![Motor LS1](docs/imagenes/corvette-motor.jpg) | ![Embrague, caja y diferencial](docs/imagenes/corvette-transmision.jpg) |
+
+![Colores del Corvette](docs/imagenes/colores-corvette.jpg)
+
 ### Cuerpo humano
 
 | Hombre | Mujer | Con piel y músculos transparentes |
@@ -398,7 +423,7 @@ En Linux o macOS: `pip install -r requirements.txt` y luego `python app.py`.
 
 Un modelo con `partes` muestra un submenú; mira `modelos/crux/`, `modelos/hness/`, `modelos/apache/`, `modelos/africa/`,
 `modelos/refri/`, `modelos/santafe/`, `modelos/rio/`, `modelos/jeep/`, `modelos/rubicon_jk/` y
-`modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas; `modelos/rio_yb/` hace lo mismo con las del Rio Sedán). `modelos/bluebird/` arma los dos buses con los mismos módulos. Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
+`modelos/jl/` (los dos últimos parten de las piezas del primer Jeep y cambian las que son distintas; `modelos/rio_yb/` hace lo mismo con las del Rio Sedán). `modelos/bluebird/` arma los dos buses con los mismos módulos. `modelos/corvette/` es el Corvette. Los carros comparten `modelos/_vehiculo.py`. Un modelo con `puertas` muestra el botón para abrirlas y
 cerrarlas: giran sobre un eje vertical o, con `"eje": "z"`, sobre uno horizontal, como un cofre. Con
 `puertasCerradas` empiezan cerradas.
 
@@ -593,6 +618,24 @@ los colores de las calcomanías se piden con `tinta()`, ambos en `web/js/piezas/
 - Aproximado: las láminas solo muestran el exterior. El interior, la estructura, el despiece de los motores y de las cajas,
   los dientes de los engranes, parte de las cantidades y el lugar exacto de cada pieza son una estimación. Los tonos son
   aproximados, y los rieles amarillos y el blanco no se comprobaron contra un catálogo de Blue Bird.
+
+## Fuentes del Corvette
+
+- Exterior: dos fotos de referencia de un Corvette C5 azul. Se hizo el cupé de fábrica de 1998. La placa dice THINGS3D.
+- Medidas y llantas: [ficha de 1998](https://www.corvetteactioncenter.com/specs/c5/1998/98specs.html) y
+  [CorvSport](https://www.corvsport.com/1998-c5-corvette/): 265.4 cm entre ejes, 456.4 de largo, 186.9 de ancho y 121.2
+  de alto. Llantas P245/45ZR17 adelante y P275/40ZR18 atrás, que ruedan sin aire; por eso no lleva repuesto.
+- Motor [LS1](https://www.corvetteactioncenter.com/tech/knowledgebase/pdf-386.html): 5,665 cc, 99 × 92 mm, compresión
+  10.1:1, 16 válvulas con varillas de empuje, 345 hp a 5,600 rpm y orden de encendido 1-8-7-2-6-5-4-3.
+- Caja [T56](https://en.wikipedia.org/wiki/T-56): 2.66, 1.78, 1.30, 1.00, 0.74 y 0.50, con diferencial 3.42.
+  La automática fue la más vendida ese año; se eligió la manual.
+- Chasis: [Driving Line](https://www.drivingline.com/) y [Corvette Story](https://www.corvettestory.com/). Módulos
+  eléctricos: [Corvette Forum](https://www.corvetteforum.com/forums/c5-tech/2086558-modules-and-locations.html) y el
+  [manual del dueño](https://www.corvetteactioncenter.com/tech/c5/1998/1998corvette.pdf).
+- Colores y cantidades: las mismas fichas de Corvette Action Center y CorvSport. El morado del Pace Car no está, porque solo
+  se vendió en el convertible.
+- Aproximado: el interior y el compartimiento del motor no se compararon con fotos. El despiece, los dientes de los
+  engranes, parte de las cantidades, el lugar exacto de cada pieza y los tonos son una estimación.
 
 ## Fuentes del cuerpo humano
 
