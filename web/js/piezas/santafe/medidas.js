@@ -157,7 +157,7 @@ export class Moto extends MotoBase {
   perno(p, eje, r, material = F.galvanizado) { return super.perno(p, eje, r, material); }
 
   // Lamina curva: una forma plana (u, v) llevada al espacio por f, con el canto doblado hacia adentro.
-  lamina(material, forma, f, { paso = 6, canto = 1.2, dentro = [0, 60, 0], alza = 0 } = {}) {
+  lamina(material, forma, f, { paso = 6, canto = 1.2, dentro = [0, 60, 0], alza = 0, e = 0.4 } = {}) { // e: tramo con que se mide la inclinacion
     const { shape, holes } = forma.extractPoints(10);
     const bordes = [shape, ...holes].map((b) => (b[0].distanceTo(b.at(-1)) < 1e-6 ? b.slice(0, -1) : b));
     const v = bordes.flat();
@@ -177,7 +177,7 @@ export class Moto extends MotoBase {
       }
       tri = otra; if (!cambio) break;
     }
-    const V = (p) => new THREE.Vector3(...f(p.x, p.y)), centro = new THREE.Vector3(...dentro), e = 0.4;
+    const V = (p) => new THREE.Vector3(...f(p.x, p.y)), centro = new THREE.Vector3(...dentro);
     const memo = new Map();
     const punto = (p) => {
       const k = `${p.x.toFixed(3)},${p.y.toFixed(3)}`;
